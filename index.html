@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bistrô Gourmet - Cardápio Digital</title>
+<script>try { if (localStorage.getItem('bistro_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Poppins', sans-serif; }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .modal { display: none; }
+  .modal.open { display: flex; }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0 } to { transform: none; opacity: 1 } }
+  .modal.open > div { animation: slideUp .22s ease-out; }
+  .toast { transition: all .25s; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { overflow-x: hidden; }
+  button, select, input, textarea { touch-action: manipulation; }
+  input, select, textarea { font-size: 16px; }
+  @media (min-width: 640px) { input, select, textarea { font-size: 14px; } }
+  #bannerWrap { aspect-ratio: 16 / 5; max-height: 340px; }
+  @media (max-width: 479px) { #bannerWrap { aspect-ratio: 16 / 7; } }
+  @media (min-width: 1280px) { #bannerWrap { aspect-ratio: 21 / 5; } }
+  #bannerWrap img { width: 100%; height: 100%; object-fit: cover; }
+  .modal > div { max-height: 92dvh; }
+  @media (min-width: 1024px) { #cartModal > div, #macarraoModal > div { max-width: 40rem; } }
+
+  /* Animação de piscar para o status de atendimento */
+  @keyframes blinkAttention {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.96); }
+  }
+  .animate-blink { animation: blinkAttention 1s infinite ease-in-out; }
+
+  /* Skeletons de carregamento */
+  @keyframes skeletonPulse {
+    0% { background-color: rgba(229, 231, 235, 0.6); }
+    50% { background-color: rgba(209, 213, 219, 0.9); }
+    100% { background-color: rgba(229, 231, 235, 0.6); }
+  }
+  .skeleton { animation: skeletonPulse 1.5s infinite ease-in-out; border-radius: 0.75rem; }
+
+  /* ===== Tema escuro ===== */
+  html.dark { color-scheme: dark; }
+  html.dark body { background:#0f172a; color:#e5e7eb; }
+  html.dark .bg-white { background-color:#1e293b; }
+  html.dark .bg-gray-50 { background-color:#273449; }
+  html.dark .bg-gray-100 { background-color:#2b3a50; }
+  html.dark .bg-gray-200 { background-color:#334155; }
+  html.dark .bg-gray-300 { background-color:#475569; }
+  html.dark .hover\:bg-gray-50:hover, html.dark .hover\:bg-gray-100:hover { background-color:#334155; }
+  html.dark .hover\:bg-gray-200:hover, html.dark .hover\:bg-gray-300:hover { background-color:#475569; }
+  html.dark .bg-amber-50 { background-color:#3a2f1a; }
+  html.dark .bg-amber-100 { background-color:#4a3a1c; }
+  html.dark .bg-red-50 { background-color:#3b1d1d; }
+  html.dark .has-\[\:checked\]\:bg-amber-200:has(:checked) { background-color:#92400e; }
+  html.dark .has-\[\:checked\]\:border-amber-700:has(:checked) { border-color:#f59e0b; }
+  html.dark .text-gray-800, html.dark .text-gray-700 { color:#f1f5f9; }
+  html.dark .text-gray-600, html.dark .text-gray-500, html.dark .text-gray-400 { color:#a3b0c2; }
+  html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800 { color:#fbbf24; }
+  html.dark .bg-yellow-400.text-amber-950, html.dark .bg-yellow-500.text-amber-950 { color:#451a03; }
+  html.dark .text-red-700 { color:#f87171; }
+  html.dark .text-green-700 { color:#4ade80; }
+  html.dark .border-gray-200, html.dark .border-gray-300, html.dark .border-t, html.dark .border-b { border-color:#334155; }
+  html.dark .border:not([class*="border-"]) { border-color:#334155; }
+  html.dark input:not([type=checkbox]):not([type=radio]), html.dark select, html.dark textarea { background-color:#0f172a; color:#f1f5f9; border-color:#475569; }
+  html.dark ::placeholder { color:#64748b; }
+  html.dark .skeleton { background-color: rgba(51, 65, 85, 0.6); }
+</style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col">
+
+<div id="toast" class="toast fixed top-4 left-1/2 -translate-x-1/2 -translate-y-24 opacity-0 z-[70] bg-amber-950 text-yellow-300 text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl border border-yellow-500 max-w-[90vw] text-center pointer-events-none" role="status" aria-live="polite"></div>
+
+<header class="bg-amber-900 text-white shadow-lg sticky top-0 z-40">
+  <div id="netBanner" class="hidden bg-red-600 text-white text-[11px] font-bold text-center py-1 px-3">
+    <i class="fa-solid fa-wifi"></i> Sem conexão — seu pedido será enviado assim que a internet voltar.
+  </div>
+  <div id="syncNote" class="hidden bg-amber-700 text-white text-[10px] font-semibold text-center py-1 px-3"></div>
+  <div id="closedBanner" class="hidden bg-red-700 text-white text-[11px] font-bold text-center py-1.5 px-3">
+    <i class="fa-solid fa-store-slash"></i> Estamos fechados no momento. Você pode ver o cardápio, mas não é possível enviar pedidos.
+  </div>
+  <div id="bannerWrap" class="w-full bg-amber-950 overflow-hidden relative border-b-2 border-yellow-500">
+    <img id="headerBannerImg" src="https://storage.googleapis.com/bistro-gourmet-public-assets/Fabio%20tropical_2.png" alt="Capa" class="w-full h-full object-cover object-center transition-opacity duration-300" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1400&q=80';">
+    <a id="headerPhoneLink" href="#" class="absolute bottom-2 right-3 bg-black/70 backdrop-blur-sm px-3 py-1 rounded-lg text-xs text-yellow-400 font-semibold flex items-center gap-1.5 shadow">
+      <i class="fa-solid fa-phone"></i> <span id="headerPhone"></span>
+    </a>
+    <div id="tableBadge" class="hidden absolute top-2 left-2 bg-yellow-400 text-amber-950 font-extrabold px-3 py-1.5 rounded-xl text-xs shadow-xl items-center gap-2 border-2 border-amber-800">
+      <i class="fa-solid fa-qrcode text-sm"></i>
+      <span id="tableLabelDisplay"></span>
+    </div>
+  </div>
+
+  <div class="max-w-4xl lg:max-w-6xl 2xl:max-w-7xl mx-auto px-4 py-2 flex items-center justify-between bg-amber-950 gap-2">
+    <div class="flex items-center gap-2 text-xs flex-wrap">
+      <span id="openBadge" class="bg-yellow-500 text-amber-950 font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
+        <span id="openDot" class="w-2 h-2 rounded-full bg-green-600 animate-pulse"></span> <span id="openText">Aberto</span>
+      </span>
+      <a id="googleReviewBtn" href="#" target="_blank" rel="noopener" class="hidden bg-yellow-500 hover:bg-yellow-400 text-amber-950 px-2.5 py-1 rounded-lg font-bold items-center gap-1.5 transition shadow">
+        <i class="fa-brands fa-google"></i> Avalie-nos
+      </a>
+      <a id="downloadAppBtn" href="#" download target="_blank" rel="noopener" class="hidden bg-yellow-500 hover:bg-yellow-400 text-amber-950 px-2.5 py-1 rounded-lg font-bold items-center gap-1.5 transition shadow">
+        <i class="fa-solid fa-download"></i> Baixar App
+      </a>
+      <button onclick="openWaiterModal()" class="bg-amber-700 hover:bg-amber-600 text-white font-bold px-3 py-1 rounded-lg transition shadow border border-yellow-400">🔔 Garçom</button>
+      <button id="themeBtn" onclick="toggleTheme()" aria-label="Alternar tema escuro" class="bg-amber-700 hover:bg-amber-600 text-white font-bold px-3 py-1 rounded-lg transition shadow border border-yellow-400"><i class="fa-solid fa-moon"></i></button>
+      
+      <!-- Botão de Perfil do Cliente -->
+      <button id="profileHeaderBtn" onclick="openProfileModal()" class="bg-amber-800 hover:bg-amber-700 text-yellow-300 font-bold px-3 py-1 rounded-lg transition shadow border border-yellow-500/50 flex items-center gap-1.5">
+        <i class="fa-solid fa-user-circle"></i> <span id="headerProfileName">Perfil</span>
+      </button>
+    </div>
+    
+    <button onclick="openTrackModal()" id="trackButtonIndicator" class="relative bg-yellow-500 hover:bg-yellow-400 text-amber-950 font-bold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 shadow transition">
+      <i class="fa-solid fa-bell-concierge text-xs"></i> Acompanhar
+      <span id="trackDot" class="hidden absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-amber-950"></span>
+    </button>
+  </div>
+
+  <div class="bg-amber-900/90 backdrop-blur-md border-t border-amber-800/40">
+    <div id="catBar" class="max-w-4xl lg:max-w-6xl 2xl:max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto px-4 py-2.5 hide-scrollbar text-xs font-semibold"></div>
+  </div>
+</header>
+
+<div class="max-w-4xl lg:max-w-6xl 2xl:max-w-7xl mx-auto w-full px-4 pt-4">
+  <div class="relative">
+    <input type="search" id="searchInput" placeholder="Buscar macarrão, cuscuz, tapioca, drink..." class="w-full bg-white border border-gray-300 rounded-xl pl-10 pr-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-700">
+    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+  </div>
+</div>
+
+<main class="max-w-4xl lg:max-w-6xl 2xl:max-w-7xl mx-auto w-full px-4 py-4 flex-grow mb-28">
+  <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <!-- Skeletons iniciais -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col justify-between">
+      <div class="flex gap-3"><div class="skeleton w-20 h-20 flex-shrink-0"></div><div class="space-y-2 w-full"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-3 w-full"></div><div class="skeleton h-3 w-1/2"></div></div></div>
+      <div class="pt-3 border-t mt-3"><div class="skeleton h-9 w-full"></div></div>
+    </div>
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col justify-between">
+      <div class="flex gap-3"><div class="skeleton w-20 h-20 flex-shrink-0"></div><div class="space-y-2 w-full"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-3 w-full"></div><div class="skeleton h-3 w-1/2"></div></div></div>
+      <div class="pt-3 border-t mt-3"><div class="skeleton h-9 w-full"></div></div>
+    </div>
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col justify-between">
+      <div class="flex gap-3"><div class="skeleton w-20 h-20 flex-shrink-0"></div><div class="space-y-2 w-full"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-3 w-full"></div><div class="skeleton h-3 w-1/2"></div></div></div>
+      <div class="pt-3 border-t mt-3"><div class="skeleton h-9 w-full"></div></div>
+    </div>
+  </div>
+</main>
+
+<div id="cartBar" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-30 py-3 px-4" style="padding-bottom:max(.75rem,env(safe-area-inset-bottom))">
+  <div class="max-w-4xl lg:max-w-6xl 2xl:max-w-7xl mx-auto flex items-center justify-between">
+    <div>
+      <span class="text-xs text-gray-500 font-medium block">Total do pedido</span>
+      <span id="cartTotal" class="text-lg sm:text-xl font-extrabold text-amber-900">R$ 0,00</span>
+    </div>
+    <button onclick="openCartModal()" class="bg-gradient-to-r from-amber-700 to-amber-900 text-white font-bold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 shadow-lg active:scale-95 transition">
+      <i class="fa-solid fa-cart-shopping"></i> Ver carrinho (<span id="cartCount">0</span>)
+    </button>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL DE AUTENTICAÇÃO / CADASTRO NO PRIMEIRO ACESSO (QR CODE)             -->
+<!-- ========================================================================= -->
+<div id="authFirstAccessModal" class="modal fixed inset-0 bg-black/80 z-[60] justify-center items-center p-4 backdrop-blur-md">
+  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border-2 border-yellow-500 flex flex-col">
+    <div class="bg-amber-950 text-white px-5 py-4 flex items-center gap-3 border-b-2 border-yellow-500">
+      <div class="w-10 h-10 rounded-full bg-yellow-400 text-amber-950 font-black flex items-center justify-center text-base shadow">
+        <i class="fa-solid fa-utensils"></i>
+      </div>
+      <div>
+        <h3 class="font-extrabold text-base text-yellow-400 leading-tight">Bem-vindo ao Bistrô Gourmet!</h3>
+        <p class="text-[11px] text-amber-200">Identifique-se para agilizar seus pedidos e criar seu perfil</p>
+      </div>
+    </div>
+
+    <div class="p-5 overflow-y-auto space-y-4 text-xs">
+      <!-- Botão Login com Google -->
+      <button type="button" id="btnGoogleLogin" onclick="loginWithGoogle()" class="w-full bg-white hover:bg-gray-50 text-gray-800 border-2 border-gray-300 font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-3 shadow-sm transition active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Entrar com Conta Google</span>
+      </button>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-gray-300"></div>
+        <span class="flex-shrink mx-3 text-gray-400 font-semibold text-[11px] uppercase">ou cadastro rápido</span>
+        <div class="flex-grow border-t border-gray-300"></div>
+      </div>
+
+      <!-- Formulário Manual -->
+      <div class="space-y-3">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1" for="regName">Nome Completo *</label>
+          <input type="text" id="regName" autocomplete="name" placeholder="Ex: Maria Oliveira" class="w-full p-2.5 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1" for="regPhone">WhatsApp / Telefone *</label>
+          <input type="tel" id="regPhone" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-9999" class="w-full p-2.5 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1" for="regAddress">Endereço <span class="text-gray-400 font-normal">(Opcional)</span></label>
+          <input type="text" id="regAddress" autocomplete="street-address" placeholder="Rua, número, bairro..." class="w-full p-2.5 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+        </div>
+      </div>
+
+      <button type="button" id="btnManualRegister" onclick="registerManualCustomer()" class="w-full bg-amber-900 hover:bg-amber-950 text-yellow-400 font-extrabold py-3 rounded-xl text-sm shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-check-circle"></i> Criar Meu Perfil e Acessar Cardápio
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL DE PERFIL DO CLIENTE                                                -->
+<!-- ========================================================================= -->
+<div id="profileModal" class="modal fixed inset-0 bg-black/70 z-50 justify-center items-end sm:items-center p-0 sm:p-4 backdrop-blur-sm">
+  <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-2 border-amber-900">
+    <div class="bg-amber-900 text-white px-5 py-4 flex justify-between items-center border-b-2 border-yellow-500">
+      <h3 class="font-extrabold text-base text-yellow-400 flex items-center gap-2">
+        <i class="fa-solid fa-id-card"></i> Meu Perfil
+      </h3>
+      <button onclick="closeProfileModal()" aria-label="Fechar" class="text-gray-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+
+    <div class="p-5 overflow-y-auto space-y-4 text-xs">
+      <div class="flex items-center gap-3 bg-amber-50 p-3 rounded-xl border border-amber-200">
+        <img id="profAvatar" src="https://ui-avatars.com/api/?name=Cliente&background=78350f&color=facc15" alt="Avatar" class="w-12 h-12 rounded-full object-cover border-2 border-amber-900">
+        <div class="min-w-0">
+          <span id="profBadgeType" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-900 text-yellow-300">Perfil Ativo</span>
+          <p id="profEmailDisplay" class="text-gray-600 truncate mt-1 font-medium"></p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1" for="profName">Nome Completo *</label>
+          <input type="text" id="profName" class="w-full p-2.5 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1" for="profPhone">WhatsApp / Telefone *</label>
+          <input type="tel" id="profPhone" inputmode="tel" placeholder="(62) 99999-9999" class="w-full p-2.5 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1" for="profAddress">Endereço <span class="text-gray-400 font-normal">(Opcional)</span></label>
+          <input type="text" id="profAddress" placeholder="Rua, número, bairro..." class="w-full p-2.5 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-col gap-2">
+        <button type="button" onclick="saveProfileChanges()" class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 rounded-xl text-sm shadow transition">
+          <i class="fa-solid fa-floppy-disk"></i> Salvar Dados do Perfil
+        </button>
+        <button type="button" onclick="logoutCustomer()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 rounded-xl text-xs transition">
+          <i class="fa-solid fa-right-from-bracket"></i> Sair / Trocar Conta
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Escolha de Opção -->
+<div id="productOptionsModal" class="modal fixed inset-0 bg-black/70 z-50 justify-center items-end sm:items-center p-0 sm:p-4 backdrop-blur-sm">
+  <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border-2 border-amber-900">
+    <div class="bg-amber-900 text-white px-5 py-3.5 flex justify-between items-center border-b-2 border-yellow-500">
+      <div>
+        <h3 id="optModalTitle" class="font-extrabold text-sm text-yellow-400">Escolha uma opção</h3>
+        <p id="optModalDesc" class="text-[11px] text-amber-200">Selecione qual produto deseja levar</p>
+      </div>
+      <button onclick="closeOptionsModal()" aria-label="Fechar" class="text-gray-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+    <div id="optModalList" class="p-4 overflow-y-auto space-y-2.5 text-xs bg-gray-50 flex-grow"></div>
+    <div class="p-3.5 bg-white border-t flex justify-end">
+      <button onclick="closeOptionsModal()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 rounded-xl text-xs transition">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Macarrão -->
+<div id="macarraoModal" class="modal fixed inset-0 bg-black/75 z-50 justify-center items-end sm:items-center p-0 sm:p-4 backdrop-blur-sm">
+  <div class="bg-white w-full max-w-xl rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border-2 border-amber-900">
+    <div class="bg-amber-950 text-white px-5 py-3 flex justify-between items-center border-b-2 border-yellow-500">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-yellow-500 text-amber-950 font-black flex items-center justify-center text-xs">BG</div>
+        <div>
+          <h3 id="macTitle" class="font-black text-sm uppercase text-yellow-400">Bistrô Gourmet</h3>
+          <p class="text-[10px] text-amber-200 uppercase font-semibold">Monte o seu macarrão</p>
+        </div>
+      </div>
+      <button onclick="closeMacarraoModal()" aria-label="Fechar" class="text-gray-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+
+    <div class="p-4 overflow-y-auto flex-grow space-y-4 text-xs bg-gray-50">
+      <div class="bg-white p-3.5 rounded-xl border border-gray-300 shadow-sm">
+        <label class="font-extrabold text-amber-950 block text-xs uppercase mb-2 border-b pb-1">1. Tamanho *</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center justify-center gap-2 bg-amber-50 p-2.5 rounded-lg border-2 border-amber-300 cursor-pointer font-extrabold text-amber-900 has-[:checked]:bg-amber-200 has-[:checked]:border-amber-700">
+            <input type="radio" name="macSize" value="MEIO" checked onchange="updateMacarraoPrice()" class="accent-amber-900 w-4 h-4"> MEIO (<span class="pHalf">R$ 18,00</span>)
+          </label>
+          <label class="flex items-center justify-center gap-2 bg-amber-50 p-2.5 rounded-lg border-2 border-amber-300 cursor-pointer font-extrabold text-amber-900 has-[:checked]:bg-amber-200 has-[:checked]:border-amber-700">
+            <input type="radio" name="macSize" value="INTEIRO" onchange="updateMacarraoPrice()" class="accent-amber-900 w-4 h-4"> INTEIRO (<span class="pFull">R$ 22,00</span>)
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white p-3 rounded-xl border border-gray-300 shadow-sm space-y-2">
+          <h4 class="font-extrabold text-red-700 uppercase border-b pb-1">2. Macarrão *</h4>
+          <label class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-100 cursor-pointer font-semibold"><input type="radio" name="macPasta" value="Penne" checked class="accent-red-700 w-4 h-4"> Penne</label>
+          <label class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-100 cursor-pointer font-semibold"><input type="radio" name="macPasta" value="Espaguete" class="accent-red-700 w-4 h-4"> Espaguete</label>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-gray-300 shadow-sm space-y-1.5">
+          <div class="flex justify-between items-center border-b pb-1">
+            <h4 class="font-extrabold text-red-700 uppercase">3. Molho</h4>
+            <span class="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-bold">Opcional</span>
+          </div>
+          <label class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-100 cursor-pointer font-semibold"><input type="checkbox" class="macSauce accent-red-700 w-4 h-4" value="Branco"> Branco</label>
+          <label class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-100 cursor-pointer font-semibold"><input type="checkbox" class="macSauce accent-red-700 w-4 h-4" value="Bolonhesa"> Bolonhesa</label>
+          <label class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-100 cursor-pointer font-semibold"><input type="checkbox" class="macSauce accent-red-700 w-4 h-4" value="Alho e Óleo"> Alho e Óleo</label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white p-3 rounded-xl border border-gray-300 shadow-sm space-y-1">
+          <h4 class="font-extrabold text-red-700 uppercase border-b pb-1">4. Temperos</h4>
+          <div id="macSeasonings"></div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-gray-300 shadow-sm space-y-1">
+          <h4 class="font-extrabold text-red-700 uppercase border-b pb-1">5. Ingredientes</h4>
+          <div id="macIngredients"></div>
+        </div>
+      </div>
+
+      <div class="bg-amber-100 p-3 rounded-xl border border-amber-300 shadow-sm space-y-2">
+        <h4 class="font-extrabold text-red-700 uppercase">6. Adicional</h4>
+        <div class="flex justify-between items-center">
+          <label class="font-bold text-amber-950 flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="macBaconCheck" onchange="updateMacarraoPrice()" class="accent-red-700 w-4 h-4"> 🥓 Bacon
+          </label>
+          <span class="text-amber-950 font-black text-sm">+ <span class="pBacon">R$ 2,00</span></span>
+        </div>
+        <div class="flex justify-between items-center">
+          <label class="font-bold text-amber-950 flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="macCarneCheck" onchange="updateMacarraoPrice()" class="accent-red-700 w-4 h-4"> 🥩 Carne seca
+          </label>
+          <span class="text-amber-950 font-black text-sm">+ <span class="pCarne">R$ 6,00</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 bg-white border-t-2 border-gray-200 flex justify-between items-center">
+      <div class="border-2 border-amber-900 rounded-xl px-4 py-1.5 bg-amber-50">
+        <span class="text-[10px] text-red-700 font-extrabold uppercase block">Valor</span>
+        <span id="macarraoModalTotalPrice" class="text-xl font-black text-amber-950">R$ 18,00</span>
+      </div>
+      <button onclick="addMacarraoToCart()" class="bg-amber-900 hover:bg-amber-950 text-yellow-400 border border-yellow-500 font-black px-6 py-3 rounded-xl text-xs uppercase shadow-lg active:scale-95 transition flex items-center gap-2">
+        <i class="fa-solid fa-check-circle text-base"></i> Adicionar ao pedido
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Carrinho -->
+<div id="cartModal" class="modal fixed inset-0 bg-black/60 z-50 justify-center items-end sm:items-center p-0 sm:p-4 backdrop-blur-sm">
+  <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-amber-900 text-white px-5 py-4 flex justify-between items-center">
+      <h3 class="font-bold text-base text-yellow-400 flex items-center gap-2"><i class="fa-solid fa-bag-shopping"></i> Seu pedido</h3>
+      <button onclick="closeCartModal()" aria-label="Fechar" class="text-gray-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+
+    <div class="p-5 overflow-y-auto flex-grow space-y-4 text-xs">
+      <div id="closedNote" class="hidden bg-red-50 border border-red-200 text-red-700 font-bold rounded-xl p-3 text-center">
+        <i class="fa-solid fa-circle-exclamation"></i> No momento não estamos aceitando pedidos.
+      </div>
+      <div>
+        <h4 class="font-bold text-gray-700 text-sm mb-3 border-b pb-1">Itens</h4>
+        <div id="cartItemsList" class="space-y-3"></div>
+      </div>
+
+      <div id="checkoutFields" class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3">
+        <div class="flex justify-between items-center">
+          <h4 class="font-bold text-amber-900 text-sm">Dados do pedido</h4>
+          <button type="button" onclick="openProfileModal()" class="text-[11px] text-amber-800 underline font-semibold">Editar perfil</button>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1" for="custName">Seu nome *</label>
+          <input type="text" id="custName" autocomplete="name" placeholder="Ex: João da Silva" class="w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1" for="custPhone">WhatsApp / Telefone *</label>
+          <input type="tel" id="custPhone" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-9999" class="w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1" for="deliveryType">Tipo de pedido</label>
+          <select id="deliveryType" onchange="toggleOrderTypeFields()" class="w-full p-2.5 border rounded-lg outline-none text-sm">
+            <option value="Consumo na Mesa">Atendimento na mesa</option>
+            <option value="Retirada no Balcão">Retirada no balcão</option>
+          </select>
+        </div>
+        <div id="tableSelectGroup">
+          <label class="block font-semibold text-gray-600 mb-1" for="custTable">Mesa *</label>
+          <input type="text" id="custTable" placeholder="Ex: 5" class="w-full p-2.5 border rounded-lg outline-none text-sm">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1" for="paymentMethod">Forma de pagamento *</label>
+          <select id="paymentMethod" onchange="toggleChangeField()" class="w-full p-2.5 border rounded-lg outline-none text-sm">
+            <option value="PIX">PIX</option>
+            <option value="Cartão de Débito">Cartão de Débito</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+            <option value="Dinheiro">Dinheiro</option>
+          </select>
+        </div>
+        <div id="changeField" class="hidden">
+          <label class="block font-semibold text-gray-600 mb-1" for="changeAmount">Troco para quanto?</label>
+          <input type="text" id="changeAmount" inputmode="decimal" placeholder="Ex: 50,00" class="w-full p-2.5 border rounded-lg outline-none text-sm">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1" for="orderObs">Observações</label>
+          <textarea id="orderObs" placeholder="Ex: Sem cebola, caprichar no molho..." class="w-full p-2.5 border rounded-lg outline-none h-16 resize-none text-sm"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 bg-gray-100 border-t flex flex-col gap-2">
+      <div class="flex justify-between items-center font-bold text-gray-800">
+        <span class="text-sm">Total a pagar</span>
+        <span id="modalCartTotal" class="text-xl text-amber-900">R$ 0,00</span>
+      </div>
+      <button id="submitBtn" onclick="submitOrder()" class="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg transition">
+        <i class="fa-brands fa-whatsapp text-xl"></i> Enviar pedido
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmação -->
+<div id="confirmModal" class="modal fixed inset-0 bg-black/70 z-50 justify-center items-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+    <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-3xl"><i class="fa-solid fa-circle-check"></i></div>
+    <h3 class="text-xl font-bold text-gray-800">Pedido enviado!</h3>
+    <p id="confMsg" class="text-xs text-gray-600">Já chegou na cozinha.</p>
+    <div class="bg-gray-50 p-3 rounded-xl border text-left text-xs space-y-1">
+      <p><strong>Comanda:</strong> <span id="confOrderNum" class="text-amber-900 font-bold"></span></p>
+      <p><strong>Total:</strong> <span id="confTotal" class="font-bold text-green-700"></span></p>
+    </div>
+    <a id="confWhatsLink" href="#" target="_blank" rel="noopener" class="block w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+      <i class="fa-brands fa-whatsapp"></i> Enviar também pelo WhatsApp
+    </a>
+    <button onclick="closeConfirmAndTrack()" class="w-full bg-amber-900 hover:bg-amber-950 text-white font-bold py-2.5 rounded-xl text-sm transition">Acompanhar status</button>
+  </div>
+</div>
+
+<!-- Modal Rastreamento -->
+<div id="trackModal" class="modal fixed inset-0 bg-black/60 z-50 justify-center items-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-5">
+    <button onclick="closeTrackModal()" aria-label="Fechar" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+    <h3 class="text-base font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-bell-concierge text-amber-900"></i> Status do pedido</h3>
+    <div id="trackContent"></div>
+  </div>
+</div>
+
+<!-- Modal Garçom -->
+<div id="waiterModal" class="modal fixed inset-0 bg-black/60 z-50 justify-center items-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3">
+    <h3 class="font-bold text-gray-800 flex items-center gap-2">🔔 Chamar garçom</h3>
+    <div>
+      <label class="block text-xs font-semibold text-gray-600 mb-1" for="waiterTable">Número da mesa</label>
+      <input type="text" id="waiterTable" inputmode="numeric" placeholder="Ex: 5" class="w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeWaiterModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 font-bold py-2.5 rounded-xl text-sm">Cancelar</button>
+      <button onclick="callWaiter()" class="flex-1 bg-amber-900 hover:bg-amber-950 text-yellow-400 font-bold py-2.5 rounded-xl text-sm">Chamar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function syncThemeIcon() {
+  var b = document.getElementById('themeBtn');
+  if (b) b.innerHTML = document.documentElement.classList.contains('dark') ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+}
+function toggleTheme() {
+  var dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('bistro_theme', dark ? 'dark' : 'light'); } catch (e) {}
+  syncThemeIcon();
+}
+syncThemeIcon();
+</script>
+<script type="module">
+let initializeApp, getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+    collection, doc, setDoc, addDoc, getDoc, onSnapshot, serverTimestamp;
+let getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged;
+let fbLoadError = null;
+
+try {
+  const A = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
+  const F = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+  const AU = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js");
+  ({ initializeApp } = A);
+  ({ getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+     collection, doc, setDoc, addDoc, getDoc, onSnapshot, serverTimestamp } = F);
+  ({ getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = AU);
+} catch (e) { fbLoadError = e; console.error('Falha ao carregar o Firebase', e); }
+
+const FB = {
+  orders: 'orders',
+  waiterCalls: 'waiterCalls',
+  products: 'products',
+  customers: 'customers',
+  settingsPath: ['settings', 'storeConfig']
+};
+
+const DEFAULTS = {
+  name: "Bistrô Gourmet",
+  whatsapp: "5562993067443",
+  bannerUrl: "https://storage.googleapis.com/bistro-gourmet-public-assets/Fabio%20tropical_2.png",
+  pasta: { half: 18, full: 22, bacon: 2, carneSeca: 6 }
+};
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDT9Rd0fSWkHJ15tFHp3lvpEJFt3ybJR6U",
+  authDomain: "tropical-lanches-d30b6.firebaseapp.com",
+  projectId: "tropical-lanches-d30b6",
+  storageBucket: "tropical-lanches-d30b6.firebasestorage.app",
+  messagingSenderId: "1021231264333",
+  appId: "1:1021231264333:web:d29bca6f754f08644ba204"
+};
+
+const CAT_LABELS = {
+  macarrao: '🍝 Monte seu Macarrão', cuscuz: '🍲 Cuscuz', tapioca: '🌮 Tapioca',
+  porcoes: '🍟 Porções', frios: '🧀 Frios', drinks: '🍹 Drinks',
+  suco: '🥤 Sucos', creme: '🍨 Cremes'
+};
+const CAT_ORDER = Object.keys(CAT_LABELS);
+const SEASONINGS = ['Alho', 'Cebola', 'Orégano', 'Pimenta Calabresa', 'Cheiro Verde'];
+const INGREDIENTS = ['Calabresa', 'Salsicha', 'Azeitona', 'Milho', 'Tomate', 'Mussarela', 'Presunto', 'Uvas Passas'];
+const STATUS_STEPS = [
+  { n: 1, label: 'Recebido', icon: 'fa-receipt' },
+  { n: 2, label: 'Em preparo', icon: 'fa-fire-burner' },
+  { n: 3, label: 'Pronto', icon: 'fa-circle-check' }
+];
+const FALLBACK_IMG = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80';
+const IMG = {
+  cuscuz: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=400&q=80',
+  tapioca: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=80'
+};
+
+const LOCAL_MENU = [
+  { id: 'pasta', category: 'macarrao', name: '🍝 Monte o seu Macarrão', desc: 'Escolha tamanho, macarrão, molho, temperos e ingredientes!', price: 18, isCustomPasta: true, img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=400&q=80' },
+  { id: '10', category: 'cuscuz', name: 'Cuscuz c/ Carne Seca e Queijo', desc: 'Cuscuz nordestino recheado', price: 18, img: IMG.cuscuz },
+  { id: '11', category: 'cuscuz', name: 'Cuscuz c/ Frango e Catupiry', desc: 'Cuscuz quentinho com frango e catupiry', price: 15, img: IMG.cuscuz },
+  { id: '12', category: 'cuscuz', name: 'Cuscuz c/ Queijo', desc: 'Cuscuz simples recheado com queijo derretido', price: 12, img: IMG.cuscuz },
+  { id: '13', category: 'cuscuz', name: 'Cuscuz s/ Recheio', desc: 'Cuscuz tradicional amanteigado', price: 8, img: IMG.cuscuz },
+  { id: '14', category: 'cuscuz', name: 'Cuscuz Completo', desc: 'Com carne seca, frango, queijo e ovos', price: 25, img: IMG.cuscuz },
+  { id: '20', category: 'tapioca', name: 'Tapioca de Frango c/ Catupiry', desc: 'Recheio farto de frango desfiado e catupiry', price: 15, img: IMG.tapioca },
+  { id: '21', category: 'tapioca', name: 'Tapioca de Carne Seca e Queijo', desc: 'Carne seca artesanal com queijo derretido', price: 18, img: IMG.tapioca },
+  { id: '30', category: 'porcoes', name: 'Batata Especial c/ Cheddar e Bacon 500g', desc: 'Batata frita crocante com cheddar e bacon', price: 30, img: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=400&q=80' },
+  { id: '40', category: 'frios', name: 'Tábua de Frios Média', desc: 'Mussarela, presunto, salaminho, tomate cereja, azeitonas e ovos de codorna', price: 30, img: 'https://images.unsplash.com/photo-1630384060421-cb3f1b40449d?auto=format&fit=crop&w=400&q=80' },
+  { id: '50', category: 'drinks', name: 'Caipirinha Limão', desc: 'Açúcar, gelo e 51', price: 15, img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=400&q=80' }
+];
+
+const $ = id => document.getElementById(id);
+const brl = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  const n = parseFloat(String(v ?? '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
+  return isFinite(n) ? n : 0;
+};
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+const digits = s => String(s ?? '').replace(/\D/g, '');
+const capitalize = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.transform = 'translate(-50%, 0)'; t.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.transform = 'translate(-50%, -6rem)'; t.style.opacity = '0'; }, 2400);
+}
+const openModal = id => { $(id).classList.add('open'); document.body.style.overflow = 'hidden'; };
+const closeModal = id => {
+  $(id).classList.remove('open');
+  if (!document.querySelector('.modal.open')) document.body.style.overflow = '';
+};
+
+let db = null;
+let auth = null;
+let settings = {};
+let products = [];
+let menuSource = 'loading';
+let cart = load('bistro_cart', []);
+let tracker = load('bistro_tracker', null);
+let unsubTracker = null;
+let currentCat = 'todos';
+let tableFromQR = '';
+let tableType = '';
+let submitting = false;
+let storeOpen = true;
+let PRICES = { ...DEFAULTS.pasta };
+let WHATS = DEFAULTS.whatsapp;
+let STORE_NAME = DEFAULTS.name;
+
+// Perfil do cliente em memória
+let customerProfile = load('bistro_customer_profile', null);
+
+try {
+  if (fbLoadError) throw fbLoadError;
+  const app = initializeApp(firebaseConfig);
+  try {
+    db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+  } catch (e) {
+    db = getFirestore(app);
+  }
+  if (getAuth) auth = getAuth(app);
+} catch (e) { db = null; console.warn('Firebase indisponível, modo offline', e); }
+
+const syncIssues = new Set();
+function setSync(key, msg) {
+  if (msg) syncIssues.add(key + ': ' + msg); else [...syncIssues].forEach(s => s.startsWith(key + ':') && syncIssues.delete(s));
+  const el = document.getElementById('syncNote');
+  if (!el) return;
+  el.textContent = [...syncIssues].join(' • ');
+  el.classList.toggle('hidden', syncIssues.size === 0);
+}
+const errMsg = e => (e && (e.code || e.message)) || 'erro';
+
+// =========================================================================
+// GESTÃO DE PERFIL E AUTENTICAÇÃO NO PRIMEIRO ACESSO
+// =========================================================================
+
+function syncProfileToUI() {
+  if (!customerProfile) {
+    $('headerProfileName').textContent = 'Entrar';
+    return;
+  }
+  const firstName = customerProfile.name ? customerProfile.name.split(' ')[0] : 'Perfil';
+  $('headerProfileName').textContent = firstName;
+
+  // Preenche automaticamente os campos do checkout
+  if (customerProfile.name) $('custName').value = customerProfile.name;
+  if (customerProfile.phone) $('custPhone').value = customerProfile.phone;
+
+  // Preenche modal de perfil
+  $('profName').value = customerProfile.name || '';
+  $('profPhone').value = customerProfile.phone || '';
+  $('profAddress').value = customerProfile.address || '';
+  $('profEmailDisplay').textContent = customerProfile.email || 'Cadastro Rápido (Local)';
+  $('profBadgeType').textContent = customerProfile.authProvider === 'google' ? 'Conta Google Vinculada' : 'Perfil Cadastrado';
+  
+  if (customerProfile.photoURL) {
+    $('profAvatar').src = customerProfile.photoURL;
+  } else {
+    const encoded = encodeURIComponent(customerProfile.name || 'Cliente');
+    $('profAvatar').src = `https://ui-avatars.com/api/?name=${encoded}&background=78350f&color=facc15`;
+  }
+}
+
+async function saveProfileToCloud(profile) {
+  customerProfile = { ...profile, updatedAtMs: Date.now() };
+  save('bistro_customer_profile', customerProfile);
+  save('bistro_customer', { name: customerProfile.name, phone: customerProfile.phone });
+  syncProfileToUI();
+
+  if (db && customerProfile.uid) {
+    try {
+      await setDoc(doc(db, FB.customers, customerProfile.uid), {
+        ...customerProfile,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } catch (e) {
+      console.warn('Não foi possível sincronizar perfil na nuvem:', e);
+    }
+  }
+}
+
+window.loginWithGoogle = async function () {
+  if (!auth || !GoogleAuthProvider || !signInWithPopup) {
+    return toast('Autenticação Google indisponível neste ambiente. Use o cadastro rápido abaixo.');
+  }
+  const btn = $('btnGoogleLogin');
+  const origHTML = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Conectando ao Google...';
+
+  try {
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+
+    // Verifica se já existe perfil salvo no Firestore para este UID
+    let existingData = {};
+    if (db) {
+      try {
+        const snap = await getDoc(doc(db, FB.customers, user.uid));
+        if (snap.exists()) existingData = snap.data();
+      } catch (e) {}
+    }
+
+    const newProfile = {
+      uid: user.uid,
+      name: existingData.name || user.displayName || 'Cliente',
+      email: user.email || '',
+      phone: existingData.phone || customerProfile?.phone || '',
+      address: existingData.address || customerProfile?.address || '',
+      photoURL: user.photoURL || '',
+      authProvider: 'google',
+      createdAtMs: existingData.createdAtMs || Date.now()
+    };
+
+    await saveProfileToCloud(newProfile);
+    closeModal('authFirstAccessModal');
+    toast(`Bem-vindo(a), ${newProfile.name.split(' ')[0]}! Perfil ativado ✔`);
+
+    // Se a conta Google não retornou telefone, abre o perfil suavemente para completar o WhatsApp se desejar
+    if (!newProfile.phone) {
+      setTimeout(() => {
+        toast('Complete seu WhatsApp no perfil para agilizar o pedido.');
+        openProfileModal();
+      }, 900);
+    }
+  } catch (e) {
+    console.error('Erro no login Google:', e);
+    toast('Não foi possível entrar com o Google. Tente o cadastro rápido.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origHTML;
+  }
+};
+
+window.registerManualCustomer = async function () {
+  const name = $('regName').value.trim();
+  const phone = $('regPhone').value.trim();
+  const address = $('regAddress').value.trim();
+
+  if (!name) {
+    $('regName').focus();
+    return toast('Por favor, informe seu nome.');
+  }
+  if (digits(phone).length < 10) {
+    $('regPhone').focus();
+    return toast('Informe um WhatsApp/Telefone válido com DDD.');
+  }
+
+  const btn = $('btnManualRegister');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Criando perfil...';
+
+  const uid = customerProfile?.uid || ('local_' + digits(phone) + '_' + Date.now().toString(36));
+  const profile = {
+    uid,
+    name,
+    phone,
+    address,
+    email: '',
+    photoURL: '',
+    authProvider: 'manual',
+    createdAtMs: Date.now()
+  };
+
+  await saveProfileToCloud(profile);
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Criar Meu Perfil e Acessar Cardápio';
+  closeModal('authFirstAccessModal');
+  toast(`Perfil criado com sucesso, ${name.split(' ')[0]}! ✔`);
+};
+
+window.openProfileModal = function () {
+  if (!customerProfile) {
+    openModal('authFirstAccessModal');
+    return;
+  }
+  syncProfileToUI();
+  openModal('profileModal');
+};
+
+window.closeProfileModal = function () {
+  closeModal('profileModal');
+};
+
+window.saveProfileChanges = async function () {
+  const name = $('profName').value.trim();
+  const phone = $('profPhone').value.trim();
+  const address = $('profAddress').value.trim();
+
+  if (!name) return toast('O nome não pode ficar vazio.');
+  if (digits(phone).length < 10) return toast('Informe um WhatsApp válido com DDD.');
+
+  await saveProfileToCloud({
+    ...customerProfile,
+    name,
+    phone,
+    address
+  });
+
+  closeProfileModal();
+  toast('Perfil atualizado com sucesso ✔');
+};
+
+window.logoutCustomer = async function () {
+  if (auth && signOut) {
+    try { await signOut(auth); } catch (e) {}
+  }
+  customerProfile = null;
+  localStorage.removeItem('bistro_customer_profile');
+  localStorage.removeItem('bistro_customer');
+  $('custName').value = '';
+  $('custPhone').value = '';
+  syncProfileToUI();
+  closeProfileModal();
+  openModal('authFirstAccessModal');
+  toast('Você saiu do perfil.');
+};
+
+function checkFirstAccessAuth() {
+  // Verifica se já existe perfil salvo (ou migra cadastro legado se existir)
+  if (!customerProfile) {
+    const legacy = load('bistro_customer', null);
+    if (legacy && legacy.name && legacy.phone) {
+      customerProfile = {
+        uid: 'migrated_' + Date.now(),
+        name: legacy.name,
+        phone: legacy.phone,
+        address: '',
+        authProvider: 'manual',
+        createdAtMs: Date.now()
+      };
+      save('bistro_customer_profile', customerProfile);
+    }
+  }
+
+  syncProfileToUI();
+
+  // Se o cliente ainda não tem perfil cadastrado (primeiro acesso via QR code ou link direto)
+  if (!customerProfile) {
+    openModal('authFirstAccessModal');
+  }
+}
+
+// =========================================================================
+// NORMALIZAÇÃO E SINCRONIZAÇÃO DO CARDÁPIO
+// =========================================================================
+
+function normalizeProduct(d, id) {
+  const rawOptions = Array.isArray(d.options) ? d.options : [];
+  const options = rawOptions
+    .filter(o => o && o.name)
+    .map(o => ({ name: String(o.name).trim(), price: num(o.price) }));
+
+  return {
+    id: String(id),
+    category: String(d.category || d.categoria || 'outros').toLowerCase().trim(),
+    name: String(d.name || d.title || d.nome || 'Item'),
+    desc: String(d.desc ?? d.description ?? d.descricao ?? ''),
+    price: options.length ? Math.min(...options.map(o => o.price)) : num(d.price ?? d.preco),
+    options,
+    img: d.img || d.image || d.imageUrl || d.imagem || FALLBACK_IMG,
+    isCustomPasta: !!d.isCustomPasta,
+    available: d.available !== false && d.disponivel !== false && d.soldOut !== true,
+    active: d.active !== false && d.ativo !== false && d.hidden !== true,
+    order: Number.isFinite(Number(d.order ?? d.sort)) ? Number(d.order ?? d.sort) : 999
+  };
+}
+
+function setProducts(list, source) {
+  let items = list.filter(p => p.active);
+  const pastaOn = settings.pasta?.enabled !== false;
+  if (pastaOn && !items.some(p => p.isCustomPasta)) {
+    const lp = normalizeProduct(LOCAL_MENU[0], 'pasta');
+    lp.order = -1;
+    items.unshift(lp);
+  }
+  if (!pastaOn) items = items.filter(p => !p.isCustomPasta);
+  items.sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name, 'pt-BR'));
+  products = items;
+  menuSource = source;
+  buildCategoryBar();
+  if (source === 'firestore' && repriceCart()) toast('Cardápio atualizado: confira seu carrinho.');
+  applyFilters();
+  updateCartUI();
+}
+
+function startProductsSync() {
+  const fallbackTimer = setTimeout(() => {
+    if (menuSource === 'loading') setProducts(LOCAL_MENU.map(p => normalizeProduct(p, p.id)), 'local');
+  }, 3500);
+
+  if (!db) {
+    clearTimeout(fallbackTimer);
+    setSync('firebase', 'sem conexão com o Firebase (cardápio local)');
+    setProducts(LOCAL_MENU.map(p => normalizeProduct(p, p.id)), 'local');
+    return;
+  }
+
+  onSnapshot(collection(db, FB.products), snap => {
+    clearTimeout(fallbackTimer);
+    setSync('produtos', '');
+    const list = snap.docs.map(d => normalizeProduct(d.data(), d.id));
+    if (list.some(p => p.active)) setProducts(list, 'firestore');
+    else setProducts(LOCAL_MENU.map(p => normalizeProduct(p, p.id)), 'local');
+  }, err => {
+    console.warn('Erro ao sincronizar produtos', err);
+    setSync('produtos', errMsg(err));
+    clearTimeout(fallbackTimer);
+    if (menuSource !== 'firestore') setProducts(LOCAL_MENU.map(p => normalizeProduct(p, p.id)), 'local');
+  });
+}
+
+function startSettingsSync() {
+  applySettings();
+  if (!db) return;
+  onSnapshot(doc(db, ...FB.settingsPath), snap => {
+    setSync('config', '');
+    settings = snap.exists() ? snap.data() : {};
+    applySettings();
+  }, err => { console.warn('Erro ao sincronizar configurações', err); setSync('config', errMsg(err)); });
+}
+
+function applySettings() {
+  STORE_NAME = String(settings.name || settings.nome || DEFAULTS.name);
+  document.title = `${STORE_NAME} - Cardápio Digital`;
+  $('macTitle').textContent = STORE_NAME;
+
+  const p = settings.pasta || {};
+  PRICES = {
+    half: num(p.half ?? settings.pastaHalf ?? DEFAULTS.pasta.half) || DEFAULTS.pasta.half,
+    full: num(p.full ?? settings.pastaFull ?? DEFAULTS.pasta.full) || DEFAULTS.pasta.full,
+    bacon: num(p.bacon ?? settings.pastaBacon ?? DEFAULTS.pasta.bacon),
+    carne: num(p.carneSeca ?? p.carne ?? settings.pastaCarneSeca ?? DEFAULTS.pasta.carneSeca)
+  };
+  document.querySelectorAll('.pHalf').forEach(e => e.textContent = brl(PRICES.half));
+  document.querySelectorAll('.pFull').forEach(e => e.textContent = brl(PRICES.full));
+  document.querySelectorAll('.pBacon').forEach(e => e.textContent = brl(PRICES.bacon));
+  document.querySelectorAll('.pCarne').forEach(e => e.textContent = brl(PRICES.carne));
+  updateMacarraoPrice();
+
+  let w = digits(settings.whatsapp || settings.phone || settings.telefone);
+  if (w.length >= 10 && w.length <= 11) w = '55' + w;
+  WHATS = w.length >= 12 ? w : DEFAULTS.whatsapp;
+  const local = WHATS.replace(/^55/, '');
+  $('headerPhone').textContent = maskPhone(local);
+  $('headerPhoneLink').href = 'tel:+' + WHATS;
+
+  applyBanner();
+
+  const g = $('googleReviewBtn');
+  const gUrl = settings.googleUrl || settings.googleReviewUrl || '';
+  if (/^https?:\/\//i.test(gUrl)) { g.href = gUrl; g.classList.remove('hidden'); g.classList.add('flex'); }
+  else { g.classList.add('hidden'); g.classList.remove('flex'); }
+
+  const dl = $('downloadAppBtn');
+  const dlUrl = settings.downloadUrl || '';
+  if (tableFromQR && /^https?:\/\//i.test(dlUrl)) { dl.href = dlUrl; dl.classList.remove('hidden'); dl.classList.add('flex'); }
+  else { dl.classList.add('hidden'); dl.classList.remove('flex'); }
+
+  refreshOpenState();
+
+  const ver = settings.appVersion ?? settings.version;
+  if (ver != null) {
+    const prev = load('bistro_appver', null);
+    save('bistro_appver', ver);
+    if (prev !== null && prev !== ver) { toast('Atualizando o app...'); setTimeout(() => location.reload(), 1200); return; }
+  }
+
+  if (repriceCart(true)) toast('Preços atualizados: confira seu carrinho.');
+  if (products.length) applyFilters();
+  updateCartUI();
+}
+
+function applyBanner() {
+  const w = window.innerWidth;
+  const cleanUrl = u => (typeof u === 'string' && u.trim()) ? u.trim() : '';
+  const b = cleanUrl(settings.bannerUrl) || cleanUrl(settings.logoImg) || DEFAULTS.bannerUrl;
+  const mobile = cleanUrl(settings.bannerMobile) || cleanUrl(settings.bannerCelular) || b;
+  const tablet = cleanUrl(settings.bannerTablet) || b;
+  const desktop = cleanUrl(settings.bannerDesktop) || cleanUrl(settings.bannerNotebook) || b;
+  const url = w < 640 ? mobile : w < 1024 ? tablet : desktop;
+  const img = $('headerBannerImg');
+  if (!img) return;
+  img.style.objectPosition = settings.bannerPosition || 'center';
+  if (img.getAttribute('src') !== url) {
+    img.onerror = () => {
+      img.onerror = null;
+      if (url !== DEFAULTS.bannerUrl) {
+        img.src = DEFAULTS.bannerUrl;
+      } else {
+        img.src = 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1400&q=80';
+      }
+    };
+    img.src = url;
+  }
+}
+
+const DAY_KEYS = [['0','sun','dom','domingo'],['1','mon','seg','segunda'],['2','tue','ter','terca'],['3','wed','qua','quarta'],['4','thu','qui','quinta'],['5','fri','sex','sexta'],['6','sat','sab','sabado']];
+const toMin = t => { const m = /^(\d{1,2}):?(\d{2})?/.exec(String(t ?? '').trim()); return m ? (+m[1]) * 60 + (+(m[2] || 0)) : null; };
+function inRange(now, o, c) {
+  if (o == null || c == null) return null;
+  if (o === c) return true;
+  return o < c ? (now >= o && now < c) : (now >= o || now < c);
+}
+function computeOpen() {
+  if (settings.storeStatus === 'open') return true;
+  if (settings.storeStatus === 'closed') return false;
+  if (settings.open === false || settings.isOpen === false || settings.aberto === false) return false;
+  const d = new Date(), now = d.getHours() * 60 + d.getMinutes(), dow = d.getDay();
+  const sched = settings.hours || settings.horarios || settings.schedule;
+  if (sched && typeof sched === 'object') {
+    const keys = DAY_KEYS[dow];
+    const key = Object.keys(sched).find(k => keys.includes(String(k).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+    const day = Array.isArray(sched) ? sched[dow] : (key ? sched[key] : undefined);
+    if (day !== undefined) {
+      if (!day || day.closed === true || day.fechado === true || day.open === false) return false;
+      const r = inRange(now, toMin(day.open ?? day.abre ?? day.from), toMin(day.close ?? day.fecha ?? day.to));
+      if (r !== null) return r;
+    }
+  }
+  const r = inRange(now, toMin(settings.openTime ?? settings.abre), toMin(settings.closeTime ?? settings.fecha));
+  return r === null ? true : r;
+}
+function refreshOpenState() {
+  const was = storeOpen;
+  storeOpen = computeOpen();
+  $('openText').textContent = storeOpen ? 'Aberto' : 'Fechado';
+  $('openBadge').className = `${storeOpen ? 'bg-yellow-500 text-amber-950' : 'bg-red-600 text-white'} font-bold px-2.5 py-1 rounded-lg flex items-center gap-1`;
+  $('openDot').className = `w-2 h-2 rounded-full ${storeOpen ? 'bg-green-600 animate-pulse' : 'bg-white'}`;
+  $('closedBanner').classList.toggle('hidden', storeOpen);
+  if (was !== storeOpen) updateCartUI();
+}
+
+function init() {
+  const params = new URLSearchParams(location.search);
+  tableFromQR = (params.get('mesa') || params.get('table') || '').replace(/[^\w\- ]/g, '').slice(0, 20);
+  tableType = (params.get('tipo') || '').toLowerCase();
+  
+  if (tableFromQR) {
+    const isGourmetTable = parseInt(tableFromQR, 10) >= 1 && parseInt(tableFromQR, 10) <= 5;
+    const labelPrefix = (isGourmetTable || tableType === 'massa') ? 'MESA GOURMET ' : 'MESA ';
+    $('tableLabelDisplay').textContent = labelPrefix + tableFromQR;
+    $('tableBadge').classList.remove('hidden'); $('tableBadge').classList.add('flex');
+    $('custTable').value = tableFromQR;
+    $('waiterTable').value = tableFromQR;
+  }
+  toggleOrderTypeFields();
+
+  // Inicia verificação de perfil e primeiro acesso
+  checkFirstAccessAuth();
+
+  const chk = (cls, v) => `<label class="flex items-center gap-2 p-1 rounded hover:bg-gray-50 cursor-pointer"><input type="checkbox" class="${cls} accent-red-700 w-4 h-4" value="${v}"> ${v}</label>`;
+  $('macSeasonings').innerHTML = SEASONINGS.map(v => chk('macSeasoning', v)).join('');
+  $('macIngredients').innerHTML = INGREDIENTS.map(v => chk('macIngredient', v)).join('');
+
+  $('catBar').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) filterCategory(b.dataset.cat); });
+  $('productsGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b || b.disabled) return;
+    if (b.dataset.act === 'pasta') openMacarraoModal();
+    else if (b.dataset.act === 'options') openOptionsModal(b.dataset.id);
+    else if (b.dataset.act === 'add') addToCart(b.dataset.id);
+  });
+  $('cartItemsList').addEventListener('click', e => {
+    const b = e.target.closest('[data-qty]');
+    if (b) changeQty(b.dataset.key, Number(b.dataset.qty));
+  });
+
+  // Debounce de 250ms na busca
+  let st; $('searchInput').addEventListener('input', () => { clearTimeout(st); st = setTimeout(applyFilters, 250); });
+  
+  // Máscara de telefone nos formulários de cadastro, perfil e carrinho
+  ['custPhone', 'regPhone', 'profPhone'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('input', e => e.target.value = maskPhone(e.target.value));
+  });
+
+  // Fecha modais secundários ao clicar fora (não fecha o modal obrigatório de primeiro acesso se não houver perfil)
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => {
+    if (e.target === m && m.id !== 'authFirstAccessModal') closeModal(m.id);
+  }));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal.open').forEach(m => {
+        if (m.id !== 'authFirstAccessModal') closeModal(m.id);
+      });
+    }
+  });
+
+  const net = () => $('netBanner').classList.toggle('hidden', navigator.onLine);
+  addEventListener('online', net); addEventListener('offline', net); net();
+
+  if (tracker && Date.now() - (tracker.createdAtMs || 0) > 24 * 3600 * 1000) { tracker = null; localStorage.removeItem('bistro_tracker'); }
+
+  startSettingsSync();
+  startProductsSync();
+  setInterval(refreshOpenState, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshOpenState(); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(applyBanner, 200); });
+  addEventListener('orientationchange', () => setTimeout(applyBanner, 250));
+  updateCartUI();
+  if (tracker) {
+    subscribeTracker();
+    $('trackDot').classList.remove('hidden');
+    if (Number(tracker.status) === 1) $('trackButtonIndicator').classList.add('animate-blink');
+  }
+}
+
+function maskPhone(v) {
+  const d = digits(v).slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+function buildCategoryBar() {
+  const present = [...new Set(products.map(p => p.category))];
+  present.sort((a, b) => {
+    const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+  });
+  if (currentCat !== 'todos' && !present.includes(currentCat)) currentCat = 'todos';
+  const cats = [['todos', 'Todos'], ...present.map(c => [c, CAT_LABELS[c] || capitalize(c)])];
+  $('catBar').innerHTML = cats.map(([k, label]) => {
+    const on = k === currentCat;
+    return `<button data-cat="${esc(k)}" class="cat-btn px-4 py-1.5 rounded-full whitespace-nowrap transition ${on ? 'bg-yellow-400 text-amber-950 shadow' : 'bg-white/10 text-white hover:bg-white/20'}">${esc(label)}</button>`;
+  }).join('');
+}
+
+function applyFilters() {
+  const q = $('searchInput').value.trim().toLowerCase();
+  renderProducts(products.filter(p =>
+    (currentCat === 'todos' || p.category === currentCat) &&
+    (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) ||
+     (p.options && p.options.some(o => o.name.toLowerCase().includes(q))))));
+}
+
+function filterCategory(cat) { currentCat = cat; buildCategoryBar(); applyFilters(); }
+
+function renderProducts(list) {
+  const grid = $('productsGrid');
+  if (menuSource === 'loading') return;
+  if (!list.length) {
+    grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12"><i class="fa-regular fa-face-frown text-3xl mb-2 block"></i>Nenhum item encontrado.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => {
+    const inCart = cart.filter(i => i.productId === p.id).reduce((s, i) => s + i.qty, 0);
+    const badge = inCart ? `<span class="absolute -top-1.5 -right-1.5 bg-green-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">${inCart}</span>` : '';
+    const hasOpts = Array.isArray(p.options) && p.options.length > 0;
+    const price = p.isCustomPasta ? PRICES.half : (hasOpts ? Math.min(...p.options.map(o => o.price)) : p.price);
+    const descText = hasOpts ? p.options.map(o => o.name).join(', ') : p.desc;
+
+    let btn;
+    if (!p.available) btn = `<button disabled class="w-full bg-gray-300 text-gray-500 font-extrabold py-2.5 rounded-xl text-xs cursor-not-allowed">Indisponível</button>`;
+    else if (p.isCustomPasta) btn = `<button data-act="pasta" class="w-full bg-amber-900 hover:bg-amber-950 text-yellow-400 font-extrabold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-2"><i class="fa-solid fa-utensils"></i> Montar macarrão</button>`;
+    else if (hasOpts) btn = `<button data-act="options" data-id="${esc(p.id)}" class="w-full bg-amber-900 hover:bg-amber-950 text-yellow-400 font-extrabold py-2.5 rounded-xl text-xs transition shadow active:scale-95 flex items-center justify-center gap-2"><i class="fa-solid fa-list-check"></i> Escolher opção</button>`;
+    else btn = `<button data-act="add" data-id="${esc(p.id)}" class="w-full bg-amber-900 hover:bg-amber-950 text-yellow-400 font-extrabold py-2.5 rounded-xl text-xs transition shadow active:scale-95 flex items-center justify-center gap-2"><i class="fa-solid fa-cart-plus"></i> Adicionar</button>`;
+
+    return `
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col justify-between ${p.available ? '' : 'opacity-70'}">
+        <div class="flex gap-3">
+          <div class="relative flex-shrink-0">
+            <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" class="w-20 h-20 object-cover rounded-xl ${p.available ? '' : 'grayscale'}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">
+            ${badge}
+          </div>
+          <div class="space-y-1 w-full min-w-0">
+            <h3 class="font-extrabold text-sm text-gray-800 leading-tight">${esc(p.name)}</h3>
+            <p class="text-xs text-gray-500 line-clamp-2">${esc(descText)}</p>
+            <span class="text-amber-900 font-black text-sm block">${(p.isCustomPasta || hasOpts) ? 'a partir de ' : ''}${brl(price)}</span>
+          </div>
+        </div>
+        <div class="pt-3 border-t mt-3">${btn}</div>
+      </div>`;
+  }).join('');
+}
+
+function openOptionsModal(id) {
+  const p = products.find(x => x.id === String(id));
+  if (!p || !p.available || !Array.isArray(p.options) || !p.options.length) return;
+  $('optModalTitle').textContent = p.name;
+  $('optModalDesc').textContent = p.desc || 'Escolha qual produto deseja adicionar ao carrinho:';
+  $('optModalList').innerHTML = p.options.map((opt, idx) => `
+    <div class="bg-white p-3.5 rounded-xl border border-gray-200 hover:border-amber-700 flex items-center justify-between gap-3 shadow-sm transition">
+      <div class="min-w-0">
+        <strong class="block text-sm text-gray-800 truncate">${esc(opt.name)}</strong>
+        <span class="text-amber-900 font-extrabold text-sm">${brl(opt.price)}</span>
+      </div>
+      <button type="button" onclick="selectProductOption('${esc(p.id)}', ${idx})" class="bg-amber-900 hover:bg-amber-950 text-yellow-400 font-extrabold px-4 py-2.5 rounded-xl text-xs transition shadow active:scale-95 flex items-center gap-1.5 flex-shrink-0">
+        <i class="fa-solid fa-cart-plus"></i> Adicionar
+      </button>
+    </div>
+  `).join('');
+  openModal('productOptionsModal');
+}
+
+function closeOptionsModal() { closeModal('productOptionsModal'); }
+
+function selectProductOption(productId, optionIndex) {
+  const p = products.find(x => x.id === String(productId));
+  if (!p || !p.available || !p.options?.[optionIndex]) return;
+  const opt = p.options[optionIndex];
+  const key = `p${p.id}_opt_${optionIndex}`;
+  const fullName = `${p.name} - ${opt.name}`;
+
+  const ex = cart.find(i => i.key === key);
+  if (ex) {
+    ex.qty++;
+    ex.price = opt.price;
+    ex.name = fullName;
+  } else {
+    cart.push({
+      key,
+      productId: p.id,
+      optionIndex,
+      optionName: opt.name,
+      name: fullName,
+      price: opt.price,
+      detail: '',
+      qty: 1
+    });
+  }
+
+  persistCart();
+  updateCartUI();
+  applyFilters();
+  closeOptionsModal();
+  toast(`${opt.name} (${brl(opt.price)}) adicionado ✔`);
+  if (navigator.vibrate) navigator.vibrate(15);
+}
+
+const macPriceFor = (size, bacon, carne) => (size === 'MEIO' ? PRICES.half : PRICES.full) + (bacon ? PRICES.bacon : 0) + (carne ? PRICES.carne : 0);
+function currentMacSize() { return document.querySelector('input[name="macSize"]:checked').value; }
+function updateMacarraoPrice() { $('macarraoModalTotalPrice').textContent = brl(macPriceFor(currentMacSize(), $('macBaconCheck').checked, $('macCarneCheck').checked)); }
+function openMacarraoModal() {
+  if (!storeOpen) toast('Estamos fechados no momento, mas você pode montar o pedido.');
+  updateMacarraoPrice(); openModal('macarraoModal');
+}
+function closeMacarraoModal() { closeModal('macarraoModal'); }
+
+function addMacarraoToCart() {
+  const size = currentMacSize();
+  const pasta = document.querySelector('input[name="macPasta"]:checked').value;
+  const sauces = [...document.querySelectorAll('.macSauce:checked')].map(c => c.value);
+  const bacon = $('macBaconCheck').checked;
+  const carne = $('macCarneCheck').checked;
+  const seas = [...document.querySelectorAll('.macSeasoning:checked')].map(c => c.value);
+  const ingr = [...document.querySelectorAll('.macIngredient:checked')].map(c => c.value);
+
+  const parts = [`Macarrão: ${pasta}`];
+  if (sauces.length) parts.push(`Molho: ${sauces.join(', ')}`);
+  if (seas.length) parts.push(`Temperos: ${seas.join(', ')}`);
+  if (ingr.length) parts.push(`Ingredientes: ${ingr.join(', ')}`);
+  if (bacon) parts.push(`Adicional: Bacon (+${brl(PRICES.bacon)})`);
+  if (carne) parts.push(`Adicional: Carne seca (+${brl(PRICES.carne)})`);
+  const detail = parts.join(' | ');
+  const name = `🍝 Macarrão (${size === 'MEIO' ? 'Meio' : 'Inteiro'})`;
+
+  const ex = cart.find(i => i.mac && i.detail === detail && i.name === name);
+  if (ex) ex.qty++;
+  else cart.push({ key: 'm' + Date.now(), productId: 'pasta', name, price: macPriceFor(size, bacon, carne), detail, qty: 1, mac: { size, bacon, carne } });
+
+  document.querySelectorAll('#macarraoModal input[type=checkbox]').forEach(c => c.checked = false);
+  document.querySelector('input[name="macSize"][value="MEIO"]').checked = true;
+  document.querySelector('input[name="macPasta"][value="Penne"]').checked = true;
+
+  closeMacarraoModal();
+  persistCart(); updateCartUI(); applyFilters();
+  toast('Macarrão adicionado ao pedido ✔');
+}
+
+function addToCart(id) {
+  const p = products.find(x => x.id === String(id));
+  if (!p || !p.available) return toast('Item indisponível no momento.');
+  if (Array.isArray(p.options) && p.options.length > 0) return openOptionsModal(id);
+
+  const ex = cart.find(i => i.productId === p.id && !i.mac && i.optionIndex === undefined);
+  if (ex) { ex.qty++; ex.price = p.price; }
+  else cart.push({ key: 'p' + p.id, productId: p.id, name: p.name, price: p.price, detail: '', qty: 1 });
+  persistCart(); updateCartUI(); applyFilters();
+  toast(`${p.name} adicionado ✔`);
+  if (navigator.vibrate) navigator.vibrate(15);
+}
+
+function changeQty(key, delta) {
+  const i = cart.findIndex(x => x.key === key);
+  if (i < 0) return;
+  cart[i].qty += delta;
+  if (cart[i].qty <= 0) cart.splice(i, 1);
+  persistCart(); updateCartUI(); applyFilters();
+}
+
+function repriceCart(pricesOnly = false) {
+  let changed = false;
+  cart = cart.filter(i => {
+    if (i.mac) {
+      const np = macPriceFor(i.mac.size, i.mac.bacon, i.mac.carne);
+      if (np !== i.price) { i.price = np; changed = true; }
+      return true;
+    }
+    if (pricesOnly || menuSource !== 'firestore') return true;
+    const p = products.find(x => x.id === i.productId);
+    if (!p || !p.available) { changed = true; return false; }
+
+    if (i.optionIndex !== undefined && Array.isArray(p.options)) {
+      const opt = p.options.find(o => o.name === i.optionName) || p.options[i.optionIndex];
+      if (!opt) { changed = true; return false; }
+      const newName = `${p.name} - ${opt.name}`;
+      if (opt.price !== i.price) { i.price = opt.price; changed = true; }
+      if (newName !== i.name) { i.name = newName; changed = true; }
+      return true;
+    }
+
+    if (p.price !== i.price) { i.price = p.price; changed = true; }
+    if (p.name !== i.name) i.name = p.name;
+    return true;
+  });
+  if (changed) persistCart();
+  return changed;
+}
+
+const persistCart = () => save('bistro_cart', cart);
+const cartTotal = () => cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+function updateCartUI() {
+  const total = cartTotal();
+  $('cartTotal').textContent = brl(total);
+  $('modalCartTotal').textContent = brl(total);
+  $('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+
+  const list = $('cartItemsList');
+  const empty = cart.length === 0;
+  $('checkoutFields').classList.toggle('hidden', empty);
+  $('closedNote').classList.toggle('hidden', storeOpen);
+  $('submitBtn').disabled = empty || !storeOpen || submitting;
+  if (empty) {
+    list.innerHTML = `<div class="text-gray-500 text-center py-6"><i class="fa-solid fa-basket-shopping text-3xl mb-2 block text-gray-300"></i>Seu carrinho está vazio.</div>`;
+    return;
+  }
+  list.innerHTML = cart.map(i => `
+    <div class="flex items-center justify-between bg-white p-3 rounded-xl border shadow-sm gap-2">
+      <div class="min-w-0">
+        <strong class="text-gray-800">${esc(i.name)}</strong>
+        ${i.detail ? `<span class="block text-[10px] text-amber-900 font-semibold mt-0.5">${esc(i.detail)}</span>` : ''}
+        <span class="text-amber-900 font-bold block mt-1">${brl(i.price * i.qty)}</span>
+      </div>
+      <div class="flex items-center gap-2 bg-gray-100 px-2 py-1 rounded-lg flex-shrink-0">
+        <button data-key="${esc(i.key)}" data-qty="-1" aria-label="Diminuir" class="w-6 h-6 bg-white rounded font-bold">−</button>
+        <span class="font-bold w-4 text-center">${i.qty}</span>
+        <button data-key="${esc(i.key)}" data-qty="1" aria-label="Aumentar" class="w-6 h-6 bg-white rounded font-bold">+</button>
+      </div>
+    </div>`).join('');
+}
+
+function openCartModal() {
+  if (customerProfile) {
+    if (customerProfile.name && !$('custName').value) $('custName').value = customerProfile.name;
+    if (customerProfile.phone && !$('custPhone').value) $('custPhone').value = customerProfile.phone;
+  }
+  updateCartUI();
+  openModal('cartModal');
+}
+function closeCartModal() { closeModal('cartModal'); }
+
+function toggleOrderTypeFields() {
+  const t = $('deliveryType').value;
+  $('tableSelectGroup').classList.toggle('hidden', t !== 'Consumo na Mesa');
+}
+function toggleChangeField() { $('changeField').classList.toggle('hidden', $('paymentMethod').value !== 'Dinheiro'); }
+
+function invalid(id, msg) {
+  const el = $(id);
+  el.classList.add('ring-2', 'ring-red-500');
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  el.focus({ preventScroll: true });
+  el.addEventListener('input', () => el.classList.remove('ring-2', 'ring-red-500'), { once: true });
+  toast(msg);
+}
+
+async function submitOrder() {
+  if (submitting) return;
+  if (!storeOpen) return toast('No momento não estamos aceitando pedidos.');
+  if (!cart.length) return toast('Adicione itens ao carrinho.');
+  if (repriceCart()) { updateCartUI(); return toast('Preços atualizados. Confira o total e envie novamente.'); }
+
+  const name = $('custName').value.trim();
+  const phone = $('custPhone').value.trim();
+  const type = $('deliveryType').value;
+  const table = $('custTable').value.trim();
+  const payment = $('paymentMethod').value;
+  const change = $('changeAmount').value.trim();
+  const obs = $('orderObs').value.trim();
+
+  if (!name) return invalid('custName', 'Informe seu nome.');
+  if (digits(phone).length < 10) return invalid('custPhone', 'Informe um telefone válido com DDD.');
+  if (type === 'Consumo na Mesa' && !table) return invalid('custTable', 'Informe o número da mesa.');
+
+  submitting = true;
+  const btn = $('submitBtn');
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+
+  const orderNum = Math.floor(1000 + Math.random() * 9000);
+  const total = cartTotal();
+  const items = cart.map(({ name, price, detail, qty }) => ({ name, price, detail, qty }));
+  
+  const isGourmetTable = (parseInt(table, 10) >= 1 && parseInt(table, 10) <= 5) || tableType === 'massa';
+  const formattedTableNumber = isGourmetTable ? `Mesa Gourmet ${table}` : `Mesa ${table}`;
+
+  const orderData = {
+    id: orderNum,
+    customerUid: customerProfile?.uid || null,
+    name,
+    phone,
+    address: customerProfile?.address || '',
+    deliveryType: type,
+    tableNum: type === 'Consumo na Mesa' ? formattedTableNumber : '',
+    payment, change, obs, items, total, status: 1,
+    timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+    createdAtMs: Date.now()
+  };
+
+  // Atualiza perfil caso o cliente tenha modificado nome/telefone no checkout
+  if (customerProfile) {
+    await saveProfileToCloud({ ...customerProfile, name, phone });
+  } else {
+    save('bistro_customer', { name, phone });
+  }
+
+  let docId = null;
+  if (db) {
+    try {
+      const orderRef = doc(collection(db, FB.orders));
+      docId = orderRef.id;
+      await withTimeout(setDoc(orderRef, { ...orderData, createdAt: serverTimestamp() }), 8000);
+    } catch (e) { console.warn('Falha ao gravar pedido', e); setSync('pedido', errMsg(e)); docId = null; }
+  }
+
+  tracker = { ...orderData, docId };
+  save('bistro_tracker', tracker);
+  subscribeTracker();
+  $('trackDot').classList.remove('hidden');
+  $('trackButtonIndicator').classList.add('animate-blink');
+
+  let text = `*--- PEDIDO ${STORE_NAME.toUpperCase()} #${orderNum} ---*\n*Cliente:* ${name}\n*Telefone:* ${phone}\n*Tipo:* ${type}\n`;
+  if (orderData.tableNum) text += `*Mesa:* ${orderData.tableNum}\n`;
+  if (orderData.address) text += `*Endereço:* ${orderData.address}\n`;
+  text += '\n';
+  items.forEach(i => { text += `• ${i.qty}x ${i.name}${i.detail ? '\n   ' + i.detail : ''} = ${brl(i.price * i.qty)}\n`; });
+  text += `\n*Total:* ${brl(total)}\n*Pagamento:* ${payment}`;
+  if (payment === 'Dinheiro' && change) text += ` (troco para ${change})`;
+  if (obs) text += `\n*Obs:* ${obs}`;
+
+  $('confOrderNum').textContent = '#' + orderNum;
+  $('confTotal').textContent = brl(total);
+  $('confWhatsLink').href = `https://wa.me/${WHATS}?text=${encodeURIComponent(text)}`;
+  $('confMsg').textContent = !docId ? 'Não conseguimos falar com a cozinha. Envie pelo WhatsApp abaixo para garantir seu pedido.'
+    : 'Pedido confirmado e enviado à cozinha.';
+
+  cart = []; persistCart();
+  $('orderObs').value = '';
+  submitting = false;
+  btn.innerHTML = '<i class="fa-brands fa-whatsapp text-xl"></i> Enviar pedido';
+  updateCartUI(); applyFilters();
+  closeCartModal();
+  openModal('confirmModal');
+}
+
+function subscribeTracker() {
+  if (unsubTracker) { unsubTracker(); unsubTracker = null; }
+  if (!db || !tracker?.docId) return;
+  try {
+    unsubTracker = onSnapshot(doc(db, FB.orders, tracker.docId), snap => {
+      if (!snap.exists() || !tracker) return;
+      const status = Number(snap.data().status) || 1;
+      if (status !== tracker.status) {
+        tracker.status = status; save('bistro_tracker', tracker);
+        if (status >= 2) {
+          $('trackButtonIndicator').classList.remove('animate-blink');
+        }
+        if (status >= 3) toast('Seu pedido está pronto! 🎉');
+        else if (status === 2) toast('Seu pedido está em preparo 🍳');
+        if ($('trackModal').classList.contains('open')) renderTrackerUI();
+      }
+    }, err => console.warn('Erro no acompanhamento', err));
+  } catch (e) { console.warn(e); }
+}
+
+function renderTrackerUI() {
+  const c = $('trackContent');
+  if (!tracker) {
+    c.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Nenhum pedido ativo no momento.</p>`;
+    return;
+  }
+  const st = Math.min(Math.max(Number(tracker.status) || 1, 1), 3);
+  const steps = STATUS_STEPS.map(s => {
+    const done = st >= s.n, cur = st === s.n;
+    return `<div class="flex-1 flex flex-col items-center gap-1.5 text-center">
+      <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm ${done ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-400'} ${cur && st < 3 ? 'animate-pulse' : ''}"><i class="fa-solid ${s.icon}"></i></div>
+      <span class="text-[11px] font-semibold ${done ? 'text-green-700' : 'text-gray-400'}">${s.label}</span>
+    </div>`;
+  }).join('<div class="h-0.5 bg-gray-200 flex-1 mt-5 -mx-4"></div>');
+
+  c.innerHTML = `
+    <div class="bg-gray-50 p-4 rounded-xl border text-xs space-y-3">
+      <div class="flex justify-between items-center">
+        <p class="font-bold text-amber-900 text-sm">Pedido #${esc(tracker.id)}</p>
+        <span class="font-bold text-gray-700">${brl(tracker.total)}</span>
+      </div>
+      <div class="flex items-start">${steps}</div>
+      <ul class="text-gray-600 space-y-0.5 border-t pt-2">
+        ${(tracker.items || []).map(i => `<li>${esc(i.qty)}x ${esc(i.name)}</li>`).join('')}
+      </ul>
+      ${tracker.docId ? '' : '<p class="text-[11px] text-amber-700">Acompanhamento automático indisponível para este pedido.</p>'}
+    </div>
+    ${st >= 3 ? `<button onclick="clearTracker()" class="mt-3 w-full bg-gray-100 hover:bg-gray-200 font-bold py-2 rounded-xl text-xs">Limpar pedido</button>` : ''}`;
+}
+
+function openTrackModal() { renderTrackerUI(); openModal('trackModal'); }
+function closeTrackModal() { closeModal('trackModal'); }
+function closeConfirmAndTrack() { closeModal('confirmModal'); openTrackModal(); }
+function clearTracker() {
+  if (unsubTracker) { unsubTracker(); unsubTracker = null; }
+  tracker = null; localStorage.removeItem('bistro_tracker');
+  $('trackDot').classList.add('hidden');
+  $('trackButtonIndicator').classList.remove('animate-blink');
+  renderTrackerUI();
+}
+
+function openWaiterModal() { openModal('waiterModal'); setTimeout(() => $('waiterTable').focus(), 100); }
+function closeWaiterModal() { closeModal('waiterModal'); }
+
+let lastWaiterCall = 0;
+async function callWaiter() {
+  const tableInput = $('waiterTable').value.trim();
+  if (!tableInput) return toast('Informe o número da mesa.');
+  if (Date.now() - lastWaiterCall < 30000) { closeWaiterModal(); return toast('O garçom já foi chamado, aguarde um instante.'); }
+  lastWaiterCall = Date.now();
+  
+  const isGourmetTable = (parseInt(tableInput, 10) >= 1 && parseInt(tableInput, 10) <= 5) || tableType === 'massa';
+  const formattedTable = isGourmetTable ? `Mesa Gourmet ${tableInput}` : `Mesa ${tableInput}`;
+
+  if (!db || !addDoc || !serverTimestamp) {
+    lastWaiterCall = 0;
+    return toast('Sem conexão com o sistema. Não foi possível enviar o chamado. Tente novamente.');
+  }
+  const data = {
+    table: formattedTable,
+    customerName: customerProfile?.name || '',
+    time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+    createdAtMs: Date.now(), createdAt: serverTimestamp()
+  };
+  try {
+    await withTimeout(addDoc(collection(db, FB.waiterCalls), data), 8000);
+    closeWaiterModal();
+    toast(`Garçom chamado para a ${formattedTable}! 🔔`);
+  } catch (e) {
+    console.error('Falha ao chamar garçom:', e);
+    lastWaiterCall = 0;
+    toast('Não foi possível confirmar o chamado. Verifique a conexão e tente novamente.');
+  }
+}
+
+Object.assign(window, {
+  openMacarraoModal, closeMacarraoModal, updateMacarraoPrice, addMacarraoToCart,
+  openOptionsModal, closeOptionsModal, selectProductOption,
+  openCartModal, closeCartModal, toggleOrderTypeFields, toggleChangeField,
+  submitOrder, openTrackModal, closeTrackModal, closeConfirmAndTrack, clearTracker,
+  openWaiterModal, closeWaiterModal, callWaiter
+});
+
+init();
+</script>
+</body>
+</html>
