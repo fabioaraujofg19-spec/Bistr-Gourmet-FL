@@ -96,7 +96,7 @@ label.rot{font-weight:800;display:block;margin-bottom:.35rem;font-size:.92rem}
 .check{display:flex;align-items:center;gap:.6rem;min-height:44px;padding:.35rem .5rem;border-radius:10px;cursor:pointer;font-weight:600}
 .check input{width:22px;height:22px;accent-color:#b91c1c;flex:none}.check:has(:checked){background:var(--warn-bg)}
 .grid2{display:grid;grid-template-columns:1fr;gap:.8rem}@media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
-.toast{position:fixed;left:50%;top:1rem;transform:translate(-50%,-8rem);z-index:90;background:#1c1917;color:#fff;padding:.85rem 1.1rem;border-radius:14px;font-weight:700;max-width:min(92vw,30rem);text-align:center;transition:transform .25s,opacity .25s;opacity:0;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;bottom:calc(6.5rem + env(safe-area-inset-bottom));transform:translate(-50%,8rem);z-index:90;pointer-events:none;max-height:45dvh;overflow-y:auto;line-height:1.4;background:#1c1917;color:#fff;padding:.85rem 1.1rem;border-radius:14px;font-weight:700;width:min(92vw,30rem);text-align:center;transition:transform .25s,opacity .25s;opacity:0;box-shadow:var(--shadow)}
 .toast.mostra{transform:translate(-50%,0);opacity:1}
 .passos{display:flex;align-items:flex-start;gap:.3rem;margin:1rem 0}.passo{flex:1;text-align:center;font-size:.82rem;font-weight:800;color:var(--muted)}
 .passo .bola{width:40px;height:40px;margin:0 auto .35rem;border-radius:50%;background:var(--surface2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1rem}
@@ -324,11 +324,13 @@ label.rot{font-weight:800;display:block;margin-bottom:.35rem;font-size:.92rem}
   <div id="admGate" class="grupo" style="margin-top:1.2rem">
    <h3 style="margin-top:0">Acesso do restaurante</h3>
    <p class="ajuda" id="admGateMsg">Entre com a conta Google do restaurante. Só o e-mail administrador vê pedidos, chamadas e configurações.</p>
+   <div id="admLoginMsg" class="aviso erro hidden" role="alert" style="border-radius:12px;margin:.8rem 0;text-align:left"></div>
    <div class="acoes">
-    <button type="button" class="btn prim" data-act="google" style="width:auto">Entrar com Google</button>
+    <button type="button" class="btn prim" data-act="google" id="admGoogleBtn" style="width:auto">Entrar com Google</button>
     <button type="button" class="btn claro" data-act="logout">Sair desta conta</button>
    </div>
   </div>
+  <div id="admNomeAviso" class="aviso info hidden" role="alert" style="border-radius:12px;margin-top:1rem;text-align:left"></div>
   <div id="admMain" class="hidden">
    <nav class="adm-tabs" id="admTabs" aria-label="Seções do ADM"></nav>
    <div id="admAlerts"></div>
@@ -363,7 +365,9 @@ label.rot{font-weight:800;display:block;margin-bottom:.35rem;font-size:.92rem}
    <div class="adm-pane hidden" data-pane="config">
     <form id="cfgForm" style="display:flex;flex-direction:column;gap:1rem">
      <div class="grid2">
-      <div><label class="rot" for="cfgName">Nome da loja</label><input id="cfgName" class="campo"></div>
+      <div><label class="rot" for="cfgName">Nome da loja</label><input id="cfgName" class="campo">
+       <p class="ajuda" style="margin:.35rem 0 0">A exibição é sempre “Bistrô Gourmet”, mesmo se a configuração compartilhada trouxer outro nome.</p>
+       <div id="cfgNomeAviso" class="aviso info hidden" role="alert" style="border-radius:12px;margin-top:.5rem;text-align:left"></div></div>
       <div><label class="rot" for="cfgWhats">WhatsApp da loja (com DDD)</label><input id="cfgWhats" class="campo" inputmode="tel"></div>
       <div><label class="rot" for="cfgPix">Chave Pix (vazia = Pix some do cardápio)</label><input id="cfgPix" class="campo"></div>
       <div><label class="rot" for="cfgBanner">URL da foto de capa</label><input id="cfgBanner" class="campo" inputmode="url"></div>
@@ -648,7 +652,17 @@ function refreshOpen(){var r=computeOpen();storeOpen=r.aberto!==false;openLabel=
  $('closedBanner').classList.toggle('hidden',storeOpen);
  $('closedNote').classList.toggle('hidden',storeOpen);updateCartUI()}
 function pixKeyAtual(){return String(settings.pixKey||settings.chavePix||settings.pix||'').trim()}
-function applySettings(){STORE_NAME=String(settings.name||settings.nome||DEFAULTS.name);
+function nomeConfigSalvo(){return String(settings.name||settings.nome||'').trim()}
+function nomeDivergente(){var n=nomeConfigSalvo();
+ return !!n&&semAcento(n).replace(/\s+/g,' ').trim()!=='bistro gourmet'}
+function atualizarAvisoNome(){var msg=nomeDivergente()?
+  'Aviso: a configuração compartilhada (settings/storeConfig) traz outro nome ("'+nomeConfigSalvo()+'"). '+
+  'Esse nome foi ignorado na exibição — aqui aparece sempre "Bistrô Gourmet" — e, ao salvar as configurações, '+
+  'o nome compartilhado é preservado (não é sobrescrito).':'';
+ ['admNomeAviso','cfgNomeAviso'].forEach(function(id){var el=$(id);if(!el)return;
+  el.textContent=msg;el.classList.toggle('hidden',!msg)})}
+function applySettings(){STORE_NAME=DEFAULTS.name; /* identidade fixa: settings.name compartilhado nunca troca a loja */
+ atualizarAvisoNome();
  document.title=STORE_NAME+' - Cardápio Digital';
  $('storeName').textContent=STORE_NAME;$('footerName').textContent=STORE_NAME;
  var adm=$('admStoreName');if(adm)adm.textContent=STORE_NAME;
@@ -905,27 +919,80 @@ function sincronizarPerfilNuvem(){if(!db||!profile||profile.authProvider!=='goog
   .then(function(){return true}).catch(function(e){console.warn('perfil nuvem',e);return false})}
 function webviewEmbutido(){var ua=navigator.userAgent||'';
  return /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(ua)}
-async function loginGoogle(){if(!auth||!FBX){toast('Login Google indisponível agora. Use o cadastro rápido ou veja o cardápio sem cadastro.',6000);return}
- var provider=new FBX.GoogleAuthProvider();
+var loginGoogleEmAndamento=false;
+function codigoErroGoogle(e){return e&&e.code?String(e.code):'erro-sem-codigo'}
+function mensagemErroGoogle(e){var c=codigoErroGoogle(e);
+ switch(c){
+  case 'auth/unauthorized-domain':
+   return 'Não consegui entrar com o Google: falta autorizar o domínio fabioaraujofg19-spec.github.io no Firebase '+
+    '(Authentication \u2192 Settings \u2192 Authorized domains \u2192 Add domain). Sem isso o Google não entra neste link. ('+c+')';
+  case 'auth/popup-blocked':
+  case 'auth/operation-not-supported-in-this-environment':
+   return 'A janela do Google foi bloqueada ou não é suportada aqui; abrindo o login por redirecionamento\u2026 ('+c+')';
+  case 'auth/popup-closed-by-user':
+  case 'auth/cancelled-popup-request':
+   return 'Login com o Google cancelado/fechado. Toque em "Entrar com Google" de novo para tentar outra vez. ('+c+')';
+  case 'auth/operation-not-allowed':
+   return 'Não consegui entrar com o Google: o provedor Google está desativado no Firebase Console '+
+    '(Authentication \u2192 Sign-in method \u2192 Google \u2192 Enable). ('+c+')';
+  case 'auth/network-request-failed':
+  case 'timeout':
+   return 'Não consegui entrar com o Google por problema de conexão. Confira a internet e toque em "Entrar com Google" de novo. ('+c+')';
+  case 'firebase-indisponivel':
+   return 'Login Google indisponível agora (sem conexão com o Firebase). Confira a internet, recarregue a página e tente de novo; '+
+    'você também pode usar o cadastro rápido ou ver o cardápio sem cadastro. ('+c+')';
+  default:
+   return 'Não consegui entrar com o Google agora. Toque em "Entrar com Google" de novo ou use o cadastro rápido. ('+c+')'}}
+function mostrarErroLoginGoogle(e){var msg=mensagemErroGoogle(e),box=$('admLoginMsg');
+ if(box){box.textContent=msg;box.classList.remove('hidden')}
+ /* Rodada 2 (26/12): com o gate do ADM visivel, a area persistente
+    #admLoginMsg ja mostra o erro; duplicar no toast cobria o botao
+    "Entrar com Google" em 320/390px. Fora do ADM (cliente) o toast
+    continua sendo o aviso visivel. Toast anterior tambem e escondido
+    para nao ficar sobre o botao. */
+ /* Rodada 3 (26/12): gate so conta como visivel se nenhum modal estiver
+    aberto por cima dele (modal z60 > ADM z55); com modal aberto o erro
+    tambem vai no toast (z90), senao fica escondido atras do modal. */
+ var gateVisivel=!!(box&&typeof adm!=='undefined'&&adm.aberto&&
+  !$('admView').classList.contains('hidden')&&
+  !$('admGate').classList.contains('hidden')&&box.offsetParent!==null&&
+  !document.querySelector('.modal.open'));
+ if(gateVisivel){var t=$('toast');if(t)t.classList.remove('mostra');
+  clearTimeout(toastTimer)}
+ else toast(msg,12000);
+ return msg}
+function limparErroLoginGoogle(){var box=$('admLoginMsg');
+ if(box){box.textContent='';box.classList.add('hidden')}}
+function botoesGoogle(ocupado){document.querySelectorAll('[data-act="google"]').forEach(function(b){
+ if(!b.dataset.rotulo)b.dataset.rotulo=b.textContent;
+ b.disabled=!!ocupado;b.textContent=ocupado?'Abrindo o Google\u2026':b.dataset.rotulo})}
+async function loginGoogle(){if(loginGoogleEmAndamento)return;
+ loginGoogleEmAndamento=true;botoesGoogle(true);limparErroLoginGoogle();
  try{
-  if(webviewEmbutido()){toast('Abrindo o login do Google…',6000);
+  if(!auth||!FBX){mostrarErroLoginGoogle({code:'firebase-indisponivel'});return}
+  var provider=new FBX.GoogleAuthProvider();
+  if(webviewEmbutido()){toast('Abrindo o login do Google\u2026',6000);
    await FBX.signInWithRedirect(auth,provider);return}
   var r=await withTimeout(FBX.signInWithPopup(auth,provider),60000);
-  await depoisLoginGoogle(r.user);
+  limparErroLoginGoogle();await depoisLoginGoogle(r.user);
  }catch(e){console.warn('login google',e);
   if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){
-   try{await FBX.signInWithRedirect(auth,provider);return}catch(e2){console.warn(e2)}}
-  if(e&&e.code==='auth/popup-closed-by-user')toast('Login cancelado. Você pode ver o cardápio sem cadastro.');
-  else toast('Não consegui entrar com o Google agora. Tente de novo ou use o cadastro rápido.',6000)}}
+   mostrarErroLoginGoogle(e);
+   try{await FBX.signInWithRedirect(auth,new FBX.GoogleAuthProvider());return}
+   catch(e2){console.warn('login google redirect',e2);mostrarErroLoginGoogle(e2);return}}
+  mostrarErroLoginGoogle(e);
+ }finally{loginGoogleEmAndamento=false;botoesGoogle(false)}}
 async function depoisLoginGoogle(user){if(!user)return;authUser=user;
  var base=profile||{name:'',phone:'',address:''};
  salvarPerfilLocal({name:user.displayName||base.name,phone:base.phone,address:base.address,
   email:user.email||'',uid:user.uid,authProvider:'google',photoURL:user.photoURL||''});
  var ok=await sincronizarPerfilNuvem();
  closeModal('authModal');closeModal('profileModal');
+ limparErroLoginGoogle();
  toast(ok?'Olá, '+(profile.name.split(' ')[0]||'')+'! Perfil sincronizado.':
         'Olá! Perfil salvo neste aparelho (sincronização pendente).');
- if(isAdmin())entrarAdm()}
+ if(typeof adm!=='undefined'&&adm.aberto)renderAdmGate();
+ else if(isAdmin())entrarAdm()}
 function isAdmin(){return !!(authUser&&authUser.email&&authUser.email.toLowerCase()===ADMIN_EMAIL)}
 async function logout(){if(!confirm('Sair? O carrinho e os pedidos acompanhados neste aparelho serão limpos.'))return;
  try{if(auth&&FBX)await withTimeout(FBX.signOut(auth),5000)}catch(e){}
@@ -953,8 +1020,16 @@ async function salvarPerfil(){var v=validarNomeTelefone('profName','profPhone');
  if(eraGoogle){var ok=await sincronizarPerfilNuvem();
   toast(ok?'Perfil atualizado e sincronizado.':'Perfil salvo neste aparelho; sincronização pendente (sem conexão?).',6000)}
  else toast('Perfil salvo neste aparelho.')}
-function checkFirstAccess(){syncProfileUI();
- if(!profile&&!load('bistro_sem_cadastro',false))openModal('authModal')}
+function entradaAdm(){return new URLSearchParams(location.search).get('adm')==='1'||
+ location.hash==='#adm'||(typeof adm!=='undefined'&&adm.aberto)}
+function checkFirstAccess(voltouAoCardapio){syncProfileUI();
+ /* Rodada 3 (26/12): na entrada ADM (?adm=1/#adm) o cadastro do cliente
+    nao abre: em aparelho novo o modal (z60) cobria o gate do ADM (z55)
+    e o botao "Entrar com Google" nao recebia o clique. Nao marca
+    bistro_sem_cadastro: ao voltar ao cardapio sem perfil e sem ter
+    pulado, o cadastro pulavel aparece (sairAdm(true)). */
+ if(!profile&&!load('bistro_sem_cadastro',false)&&
+    (voltouAoCardapio||!entradaAdm()))openModal('authModal')}
 
 /* ---------- pedido: fila offline idempotente (G2, G3, G6) ---------- */
 function salvarFila(){save('bistro_fila_pedidos',fila)}
@@ -1126,13 +1201,21 @@ var adm={aberto:false,tab:'pedidos',orders:[],waiter:[],productsAll:[],unsubs:[]
  vistosPedidos:{},vistosChamadas:{},primeiraCarga:true,som:!!load('bistro_adm_som',false)};
 var ADM_TABS=[['pedidos','Pedidos'],['garcom','Garçom'],['cardapio','Cardápio'],['config','Configurações'],
  ['impressora','Impressora'],['fechamento','Fechamento'],['backup','Backup']];
-function abrirAdm(){adm.aberto=true;$('admView').classList.remove('hidden');
+function abrirAdm(){adm.aberto=true;
+ /* Rodada 3: cadastro do cliente nunca cobre o gate; fechar sem marcar
+    bistro_sem_cadastro (quem nunca pulou ve o cadastro ao voltar). */
+ ultimoFoco=null;closeModal('authModal');
+ $('admView').classList.remove('hidden');
  document.body.style.overflow='hidden';renderAdmGate();
  if(location.hash!=='#adm')history.replaceState(null,'','#adm')}
-function sairAdm(){adm.aberto=false;$('admView').classList.add('hidden');
+function sairAdm(mostrarCadastro){adm.aberto=false;$('admView').classList.add('hidden');
  document.body.style.overflow='';pararAdmSync();
- if(location.hash==='#adm')history.replaceState(null,'',location.pathname+location.search)}
-function renderAdmGate(){var gate=$('admGate'),main=$('admMain');
+ if(location.hash==='#adm')history.replaceState(null,'',location.pathname+location.search);
+ /* Rodada 3: "Voltar ao cardapio" mostra o cadastro pulavel de quem
+    entrou direto no ADM em aparelho novo e nunca pulou; sair pelo
+    logout nao abre o modal. */
+ if(mostrarCadastro)checkFirstAccess(true)}
+function renderAdmGate(){var gate=$('admGate'),main=$('admMain');atualizarAvisoNome();
  $('admSoundBtn').textContent='Som: '+(adm.som?'ligado':'desligado');
  if(!authChecked){$('admWho').textContent='Conferindo acesso…';return}
  if(isAdmin()){$('admWho').textContent='Administrador: '+authUser.email;
@@ -1282,7 +1365,7 @@ async function admCardapioTodo(ativar){
   catch(e){falha++}}
  toast((ativar?'Reativados: ':'Desativados: ')+ok+(falha?' · falhas: '+falha:''),7000)}
 function preencherConfigAdm(){if(!$('cfgName'))return;
- $('cfgName').value=settings.name||settings.nome||DEFAULTS.name;
+ $('cfgName').value=DEFAULTS.name;atualizarAvisoNome();
  var w=digits(settings.whatsapp||settings.phone||settings.telefone||DEFAULTS.whatsapp);
  $('cfgWhats').value=maskPhone(w.replace(/^55/,''));
  $('cfgPix').value=pixKeyAtual();$('cfgBanner').value=settings.bannerUrl||'';
@@ -1308,7 +1391,8 @@ async function salvarConfig(ev){ev.preventDefault();
   if($('hFechado'+dow).checked){hours[dow]={closed:true};algum=true;continue}
   var abre=$('hAbre'+dow).value,fecha=$('hFecha'+dow).value;
   if(abre&&fecha){hours[dow]={open:abre,close:fecha};algum=true}}
- var dados={name:$('cfgName').value.trim()||DEFAULTS.name,whatsapp:whats,
+ var nomePreservado=nomeDivergente()?nomeConfigSalvo():'';
+ var dados={name:nomePreservado||DEFAULTS.name,whatsapp:whats,
   pixKey:$('cfgPix').value.trim(),bannerUrl:$('cfgBanner').value.trim(),
   mesasTotal:Math.min(200,Math.max(1,Math.floor(num($('cfgMesas').value))||20)),
   storeStatus:$('cfgStatus').value,
@@ -1320,7 +1404,9 @@ async function salvarConfig(ev){ev.preventDefault();
  if(!(dados.pasta.half>0&&dados.pasta.full>0))
   return $('cfgMsg').textContent='Preços do macarrão (meio/inteiro) precisam ser maiores que zero.';
  try{await withTimeout(FBX.setDoc(FBX.doc(db,FB.settingsPath[0],FB.settingsPath[1]),dados,{merge:true}),8000);
-  $('cfgMsg').textContent='Configurações salvas e já valendo no cardápio.';toast('Configurações salvas.')}
+  $('cfgMsg').textContent=nomePreservado?
+   'Configurações salvas. O nome compartilhado ("'+nomePreservado+'") foi preservado; a exibição aqui segue "Bistrô Gourmet".':
+   'Configurações salvas e já valendo no cardápio.';toast('Configurações salvas.')}
  catch(e){$('cfgMsg').textContent='Não consegui salvar ('+(e.code||'erro')+'). Confira conexão e conta administradora.'}}
 </script>
 <script>
@@ -1659,7 +1745,8 @@ async function initFirebase(){
   menuSemFirebase();syncProfileUI();renderAdmGate();return}
  /* auth state sempre conferido (M2) + retorno do redirect (G7) */
  try{var red=await FBX.getRedirectResult(auth);
-  if(red&&red.user)await depoisLoginGoogle(red.user)}catch(e){console.warn('redirect',e)}
+  if(red&&red.user)await depoisLoginGoogle(red.user)}
+ catch(e){console.warn('redirect',e);mostrarErroLoginGoogle(e)}
  FBX.onAuthStateChanged(auth,function(user){authUser=user;authChecked=true;
   syncProfileUI();renderAdmGate();
   if(user&&profile&&profile.authProvider==='google'&&profile.uid!==user.uid)
@@ -1736,7 +1823,7 @@ function acao(act,el){
   case 'copy-link':copiarLinkApp();break;
   case 'install-ios':guiaInstalar('ios');break;
   case 'adm-open':abrirAdm();break;
-  case 'adm-close':sairAdm();break;
+  case 'adm-close':sairAdm(true);break;
   case 'adm-sound':adm.som=!adm.som;save('bistro_adm_som',adm.som);renderAdmGate();
    if(adm.som)beep(880,.25);break;
   case 'adm-tab':adm.tab=el.dataset.tab;buildAdmTabs();
