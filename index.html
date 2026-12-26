@@ -41,7 +41,11 @@ input,select,textarea{font-size:16px}@media(min-width:640px){input,select,textar
 .badge.tel{background:rgba(0,0,0,.65);color:#fde68a}.ponto{width:10px;height:10px;border-radius:50%;background:#16a34a;flex:none}
 .badge.fechado .ponto{background:#fff}
 .toolbar{background:var(--brand);color:#fff;position:sticky;top:0;z-index:25;box-shadow:var(--shadow)}
-.toolbar-in{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.55rem 0}
+/* D1 26/12/2026: padding horizontal = var(--pad) do .wrap (antes 0 anulava
+   o respiro lateral e o #trackBtn.piscando, colado na borda, estourava
+   1-4px p/ fora no scale 1.045 em 768/1024 e p/ esquerda em 320-430 ao
+   quebrar de linha). Com a margem, o piscando cresce dentro da tela. */
+.toolbar-in{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.55rem var(--pad)}
 .tbtn{min-height:44px;padding:.5rem .85rem;border-radius:12px;border:1px solid rgba(250,204,21,.55);background:#5b2a08;color:#fff;font-weight:800;display:inline-flex;gap:.45rem;align-items:center;text-decoration:none;font-size:.9rem}
 .tbtn.amarelo{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .spacer{flex:1}#themeBtn{min-width:44px;justify-content:center}
@@ -58,7 +62,7 @@ textarea.campo{min-height:72px;resize:vertical}.campo.invalido{border-color:var(
 .cat.on{background:var(--accent);color:var(--accent-ink);border-color:#ca8a04}
 .grade{display:grid;grid-template-columns:1fr;gap:1rem;padding:.5rem 0 7.5rem}
 @media(min-width:640px){.grade{grid-template-columns:1fr 1fr}}@media(min-width:1024px){.grade{grid-template-columns:1fr 1fr 1fr}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;box-shadow:0 2px 10px rgba(69,26,3,.07);display:flex;flex-direction:column;gap:.8rem;min-width:0;content-visibility:auto;contain-intrinsic-size:auto 190px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;box-shadow:0 2px 10px rgba(69,26,3,.07);display:flex;flex-direction:column;gap:.8rem;min-width:0}
 .card-top{display:flex;gap:.85rem}.foto{position:relative;flex:none}.foto img{width:var(--foto);height:var(--foto);aspect-ratio:1/1;object-fit:cover;border-radius:14px;background:var(--surface2);display:block}@media(min-width:768px){:root{--foto:96px}}@media(min-width:1200px){:root{--foto:104px}}
 .qtd-selo{position:absolute;top:-8px;right:-8px;background:#16a34a;color:#fff;font-weight:900;min-width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:.8rem;border:2px solid var(--surface)}
 .card h3{margin:0 0 .3rem;font-size:1rem;line-height:1.25}.desc{margin:0;color:var(--muted);font-size:.88rem;line-height:1.4}
@@ -148,6 +152,7 @@ img,canvas{max-width:100%}
 .pedido.st2{border-left-color:#2563eb}.pedido.st3{border-left-color:#16a34a}.pedido.st4{opacity:.75;border-left-color:#78716c}.pedido.st0{opacity:.65;border-left-color:var(--danger)}
 .pedido h3{margin:0 0 .3rem;font-size:clamp(1rem,4.5vw,1.15rem);line-height:1.25}.pedido ul{margin:.5rem 0;padding-left:1.2rem}
 .selo{display:inline-block;padding:.2rem .6rem;border-radius:999px;background:var(--warn-bg);color:var(--warn-ink);font-weight:900;font-size:.8rem}
+.adm-prod-top{display:flex;gap:.85rem;align-items:flex-start;min-width:0}.adm-foto{flex:none}.adm-foto img{width:64px;height:64px;aspect-ratio:1/1;object-fit:cover;border-radius:14px;background:var(--surface2);display:block}@media(min-width:768px){.adm-foto img{width:80px;height:80px}}.adm-prod-txt{min-width:0;flex:1}.pf-preview{display:flex;gap:.85rem;align-items:center}.pf-preview img{width:72px;height:72px;aspect-ratio:1/1;object-fit:cover;border-radius:14px;background:var(--surface2);display:block;flex:none}
 .acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.5rem;margin-top:.7rem}.acoes .btn{width:auto;min-width:0;text-align:center;line-height:1.2}
 .tabela-wrap{overflow-x:auto;border-radius:12px;margin-bottom:1rem}
 .tabela{width:100%;border-collapse:collapse;background:var(--surface)}
@@ -599,6 +604,7 @@ html.dark .sheet-head h2{color:#fbbf24}
    <div><label class="rot" for="pfCat">Categoria</label><input id="pfCat" class="campo" list="catList" placeholder="cuscuz, tapioca…"><datalist id="catList"></datalist></div>
    <div><label class="rot" for="pfPrice">Preço (R$) *</label><input id="pfPrice" class="campo" inputmode="decimal" placeholder="18,00"></div>
    <div><label class="rot" for="pfImg">URL da foto</label><input id="pfImg" class="campo" inputmode="url"></div>
+   <div class="pf-preview"><img id="pfPreview" alt="Prévia da foto do produto" width="176" height="176" data-fallback="1"><p class="ajuda" style="margin:0" id="pfPreviewTxt">Prévia da foto atual do produto.</p></div>
    <div><label class="rot" for="pfOrder">Ordem (menor primeiro)</label><input id="pfOrder" class="campo" inputmode="numeric"></div>
   </div>
   <div><label class="rot" for="pfOptions">Opções (uma por linha: Nome | preço) — vazio = preço único</label>
@@ -671,6 +677,30 @@ var LOCAL_MENU=[
  {id:'50',category:'drinks',name:'Caipirinha Limão',desc:'Açúcar, gelo e 51',price:15,img:'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=400&q=80'}];
 var PLACEHOLDER='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176"><rect width="176" height="176" fill="#78350f"/><circle cx="88" cy="80" r="42" fill="none" stroke="#facc15" stroke-width="7"/><path d="M38 122h100" stroke="#facc15" stroke-width="7" stroke-linecap="round"/><text x="88" y="88" font-family="Arial" font-size="30" font-weight="bold" fill="#facc15" text-anchor="middle">BG</text></svg>');
 
+/* Foto do produto (26/12/2026, relato sem imagens): foto em data URI ja
+   esta no aparelho (veio do Firestore), lazy nao economiza rede e, junto
+   com card fora da tela, deixava a foto branca/placeholder. Data URI =
+   eager (decodifica async, prioridade baixa fora do topo); foto http =
+   lazy fora das primeiras, para nao travar o menu (lista curta, como a
+   referencia do arquivo baixado, carrega tudo de uma vez). Fallback so vazio/
+   quebrado, via data-fallback. */
+function fotoImg(p,idx,cls){
+ var src=(p&&p.img)?String(p.img).trim():'';
+ var eager=!src||idx<6||src.indexOf('data:')===0;
+ return '<img'+(cls?' class="'+cls+'"':'')+' src="'+esc(src||PLACEHOLDER)+'" alt="'+esc(p?p.name:'')+
+  '" width="176" height="176" decoding="async" loading="'+(eager?'eager':'lazy')+'"'+
+  (idx<2?' fetchpriority="high"':(eager?' fetchpriority="low"':''))+' data-fallback="1">'}
+/* Cache do menu sem foto gigante: gravar ~2 MB de data URI no
+   localStorage a cada sincronizacao estoura a cota em aparelho cheio e
+   o save falhava calado, deixando cache velho sem foto na tela. Foto
+   http e data URI pequeno ficam; o resto volta do Firestore (que ja
+   guarda no IndexedDB). Se nem assim couber, apaga o cache velho. */
+function salvarCacheMenu(list){
+ var leve=list.map(function(p){var c=Object.assign({},p);
+  if(c.img&&String(c.img).indexOf('data:')===0&&String(c.img).length>4096)c.img='';
+  return c});
+ try{localStorage.setItem('bistro_menu_cache',JSON.stringify(leve))}
+ catch(e){try{localStorage.removeItem('bistro_menu_cache')}catch(e2){}}}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function brl(n){return (Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
@@ -954,7 +984,7 @@ function setProducts(list,source){var items=list.filter(function(p){return p.act
  items.sort(function(a,b){return(a.order-b.order)||a.name.localeCompare(b.name,'pt-BR')});
  products=items;menuSource=source;
  if(source==='firestore'){menuSyncedOnce=true;save('bistro_menu_synced',true);
-  save('bistro_menu_cache',list)}
+  salvarCacheMenu(list)}
  buildCats();
  if(source==='firestore'&&repriceCart())toast('Cardápio atualizado: confira seu carrinho.');
  renderMenu();updateCartUI();if(window.__admRenderProducts)window.__admRenderProducts()}
@@ -973,7 +1003,8 @@ function renderMenu(){var grid=$('productsGrid');if(menuSource==='loading')retur
    p.options.map(function(o){return o.name}).join(' '));
   return q.split(/\s+/).every(function(parte){return alvo.indexOf(parte)>=0})});
  var assinatura=menuSource+'|'+(menuCarregando?'carregando':'pronto')+'|'+currentCat+'|'+q+'|'+
-  list.map(function(p){return[p.id,p.name,p.desc,p.price,p.available,p.img,
+  list.map(function(p){return[p.id,p.name,p.desc,p.price,p.available,
+   p.img?(p.img.length+':'+p.img.slice(0,24)+':'+p.img.slice(-12)):'',
    p.options.map(function(o){return o.name+':'+o.price}).join(',')].join(':')}).join('|')+'|'+
   cart.map(function(i){return i.productId+'x'+i.qty}).join(',')+'|'+PRICES.half;
  if(assinatura===ultimaAssinatura)return;ultimaAssinatura=assinatura;
@@ -1000,8 +1031,7 @@ function renderMenu(){var grid=$('productsGrid');if(menuSource==='loading')retur
   else if(hasOpts)btn='<button type="button" class="btn prim" data-act="options" data-id="'+esc(p.id)+'">Escolher opção</button>';
   else btn='<button type="button" class="btn prim" data-act="add" data-id="'+esc(p.id)+'">Adicionar</button>';
   return '<article class="card"><div class="card-top"><div class="foto">'+
-   '<img src="'+esc(p.img||PLACEHOLDER)+'" alt="'+esc(p.name)+'" width="176" height="176" decoding="async" '+
-   (idx<4?'loading="eager"':'loading="lazy" fetchpriority="low"')+' data-fallback="1">'+
+   fotoImg(p,list.length<=12?Math.min(idx,5):idx)+
    (inCart?'<span class="qtd-selo" aria-label="'+inCart+' no carrinho">'+inCart+'</span>':'')+
    '</div><div style="min-width:0"><h3>'+esc(p.name)+'</h3><p class="desc">'+esc(desc)+'</p>'+
    '<span class="preco">'+((p.isCustomPasta||hasOpts)?'a partir de ':'')+brl(price)+'</span></div></div>'+btn+'</article>'
@@ -1633,19 +1663,25 @@ function renderAdmProducts(){var box=$('admProducts');if(!box||!adm.aberto)retur
   $('admAlerts').innerHTML='<div class="aviso info" style="border-radius:12px;margin-bottom:.8rem">Sistema do Bistrô separado e cardápio ainda vazio: abra a aba <strong>Cardápio</strong> e toque em <strong>“Importar cardápio atual para o Bistrô”</strong> (copia sem apagar a origem).</div>';
  var dl=$('catList');if(dl)dl.innerHTML=Object.keys(CAT_LABELS).map(function(c){return '<option value="'+c+'">'}).join('');
  if(!adm.productsAll.length){box.innerHTML='<div class="vazio">Nenhum produto no Bistrô ainda. Importe o cardápio atual acima, use “Novo produto” ou importe um backup.</div>';return}
- box.innerHTML=adm.productsAll.map(function(p){
-  return '<article class="pedido"><h3>'+esc(p.name)+' <span class="selo">'+esc(CAT_LABELS[p.category]||p.category)+'</span>'+
+ box.innerHTML=adm.productsAll.map(function(p,idx){
+  return '<article class="pedido"><div class="adm-prod-top"><div class="adm-foto">'+fotoImg(p,idx)+
+  '</div><div class="adm-prod-txt"><h3>'+esc(p.name)+' <span class="selo">'+esc(CAT_LABELS[p.category]||p.category)+'</span>'+
   (p.active?'':' <span class="selo">Inativo</span>')+(p.available?'':' <span class="selo">Indisponível</span>')+
   (p.isCustomPasta?' <span class="selo">Macarrão montável</span>':'')+'</h3>'+
-  '<p class="ajuda" style="margin:.2rem 0">'+esc(p.desc)+'</p><p><strong>'+brl(p.price)+'</strong>'+
-  (p.options.length?' · '+p.options.map(function(o){return esc(o.name)+' '+brl(o.price)}).join(' · '):'')+'</p>'+
+  '<p class="ajuda" style="margin:.2rem 0">'+esc(p.desc)+'</p><p style="margin:.2rem 0"><strong>'+brl(p.price)+'</strong>'+
+  (p.options.length?' · '+p.options.map(function(o){return esc(o.name)+' '+brl(o.price)}).join(' · '):'')+
+  (p.img?'':' · <span class="selo">Sem foto</span>')+'</p></div></div>'+
   '<div class="acoes"><button type="button" class="btn claro" data-act="adm-prod-edit" data-id="'+esc(p.id)+'">Editar</button>'+
   '<button type="button" class="btn claro" data-act="adm-prod-toggle" data-id="'+esc(p.id)+'">'+(p.active?'Desativar':'Ativar')+'</button>'+
   '<button type="button" class="btn claro" data-act="adm-prod-del" data-id="'+esc(p.id)+'">Excluir</button></div></article>'}).join('')}
+function atualizarPreviewFoto(){var img=$('pfPreview');if(!img)return;
+ var v=$('pfImg').value.trim();
+ img.src=(v&&/^(https?:\/\/|data:image\/)/i.test(v))?v:PLACEHOLDER;
+ $('pfPreviewTxt').textContent=v?'Prévia da foto atual do produto.':'Sem foto: o cardápio mostra o desenho BG. Cole o link da foto para trocar.'}
 function abrirProduto(p){$('pfId').value=p?p.id:'';$('prodTitle').textContent=p?'Editar produto':'Novo produto';
  $('pfName').value=p?p.name:'';$('pfDesc').value=p?p.desc:'';
  $('pfCat').value=p?p.category:'outros';$('pfPrice').value=p?String(p.price).replace('.',','):'';
- $('pfImg').value=p?p.img:'';$('pfOrder').value=p?p.order:999;
+ $('pfImg').value=p?p.img:'';$('pfOrder').value=p?p.order:999;atualizarPreviewFoto();
  $('pfOptions').value=p?p.options.map(function(o){return o.name+' | '+String(o.price).replace('.',',')}).join('\n'):'';
  $('pfActive').checked=p?p.active:true;$('pfAvailable').checked=p?p.available:true;
  $('pfPasta').checked=p?p.isCustomPasta:false;$('pfMsg').textContent='';openModal('prodModal')}
@@ -2323,7 +2359,7 @@ document.addEventListener('click',function(e){
   if(e.target.id==='confirmarModal')resolverConfirmacao(false);
   else closeModal(e.target.id)}});
 document.addEventListener('error',function(e){
- var t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.fallback){t.onerror=null;t.src=PLACEHOLDER}},true);
+ var t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.fallback&&t.src!==PLACEHOLDER){t.onerror=null;t.src=PLACEHOLDER}},true);
 document.addEventListener('keydown',function(e){
  if(e.key==='Escape'){
   if($('confirmarModal').classList.contains('open')){resolverConfirmacao(false);return}
@@ -2381,6 +2417,7 @@ function init(){
   clearTimeout(qrTimer);qrTimer=setTimeout(renderQrMesas,250)});
  $('qrMesasTotal').addEventListener('change',function(){
   this.value=qrTotalMesas();renderQrMesas()});
+ $('pfImg').addEventListener('input',atualizarPreviewFoto);
  $('backupFile').addEventListener('change',function(){
   if(this.files&&this.files[0])backupImportar(this.files[0]);this.value=''});
  $('qzPrinterName').addEventListener('change',function(){
