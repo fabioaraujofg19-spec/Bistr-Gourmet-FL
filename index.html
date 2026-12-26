@@ -96,7 +96,12 @@ label.rot{font-weight:800;display:block;margin-bottom:.35rem;font-size:.92rem}
 .check{display:flex;align-items:center;gap:.6rem;min-height:44px;padding:.35rem .5rem;border-radius:10px;cursor:pointer;font-weight:600}
 .check input{width:22px;height:22px;accent-color:#b91c1c;flex:none}.check:has(:checked){background:var(--warn-bg)}
 .grid2{display:grid;grid-template-columns:1fr;gap:.8rem}@media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
-.toast{position:fixed;left:50%;bottom:calc(6.5rem + env(safe-area-inset-bottom));transform:translate(-50%,8rem);z-index:90;pointer-events:none;max-height:45dvh;overflow-y:auto;line-height:1.4;background:#1c1917;color:#fff;padding:.85rem 1.1rem;border-radius:14px;font-weight:700;width:min(92vw,30rem);text-align:center;transition:transform .25s,opacity .25s;opacity:0;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;bottom:calc(5.75rem + env(safe-area-inset-bottom));transform:translate(-50%,8rem);z-index:90;pointer-events:none;max-height:26dvh;overflow-y:auto;line-height:1.35;background:#1c1917;color:#fff;padding:.65rem .85rem;border-radius:12px;font-weight:700;font-size:.92rem;width:min(92vw,24rem);text-align:center;transition:transform .25s,opacity .25s;opacity:0;box-shadow:var(--shadow)}
+.aviso-arquivo{border:2px solid var(--accent);background:var(--warn-bg);border-radius:14px;padding:.9rem;text-align:left;display:flex;flex-direction:column;gap:.65rem}
+.aviso-arquivo p{margin:0;line-height:1.45;font-weight:700}
+.aviso-arquivo .acoes{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.aviso-arquivo .btn{min-height:52px;display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+@media(max-width:359px){.aviso-arquivo .acoes{grid-template-columns:1fr}}
 .toast.mostra{transform:translate(-50%,0);opacity:1}
 .passos{display:flex;align-items:flex-start;gap:.3rem;margin:1rem 0}.passo{flex:1;text-align:center;font-size:.82rem;font-weight:800;color:var(--muted)}
 .passo .bola{width:40px;height:40px;margin:0 auto .35rem;border-radius:50%;background:var(--surface2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1rem}
@@ -294,6 +299,8 @@ html.dark .sheet-head h2{color:#fbbf24}
  <div class="sheet"><div class="sheet-head"><div><h2 id="authTitle">Bem-vindo ao Bistrô Gourmet</h2><p>Identifique-se para agilizar — ou veja o cardápio sem cadastro.</p></div>
  <button type="button" class="fechar" data-act="close" data-m="authModal" aria-label="Fechar">×</button></div>
  <div class="sheet-body">
+<div id="arquivoAvisoCliente" class="aviso-arquivo hidden" role="alert"><p>Você abriu o arquivo baixado. O login do Google e o painel só funcionam no link online.</p><div class="acoes"><a class="btn prim" href="https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/">Abrir cardápio online</a><button type="button" class="btn claro" data-act="copy-online-link" data-link="https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/" data-msg="copyOnlineMsgCliente">Copiar link</button></div><p class="ajuda" id="copyOnlineMsgCliente" role="status" style="margin:0"></p></div>
+  <div id="authLoginMsg" class="aviso erro hidden" role="alert" style="border-radius:12px;text-align:left"></div>
   <button type="button" class="btn claro" data-act="google" id="btnGoogleLogin" style="width:100%">Entrar com Conta Google</button>
   <p class="ajuda" style="text-align:center;margin:0">ou cadastro rápido (fica só neste aparelho)</p>
   <div><label class="rot" for="regName">Nome completo *</label><input id="regName" class="campo" autocomplete="name" placeholder="Ex.: Maria Oliveira"></div>
@@ -314,6 +321,8 @@ html.dark .sheet-head h2{color:#fbbf24}
   <div><label class="rot" for="profPhone">WhatsApp / celular com DDD *</label><input id="profPhone" class="campo" type="tel" inputmode="tel"></div>
   <div><label class="rot" for="profAddress">Endereço (opcional)</label><input id="profAddress" class="campo"></div>
   <button type="button" class="btn verde" data-act="save-profile">Salvar perfil</button>
+  <div id="arquivoAvisoPerfil" class="aviso-arquivo hidden" role="alert"><p>Você abriu o arquivo baixado. O login do Google e o painel só funcionam no link online.</p><div class="acoes"><a class="btn prim" href="https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/">Abrir cardápio online</a><button type="button" class="btn claro" data-act="copy-online-link" data-link="https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/" data-msg="copyOnlineMsgPerfil">Copiar link</button></div><p class="ajuda" id="copyOnlineMsgPerfil" role="status" style="margin:0"></p></div>
+  <div id="profileLoginMsg" class="aviso erro hidden" role="alert" style="border-radius:12px;text-align:left"></div>
   <button type="button" class="btn claro" data-act="google" style="width:100%">Entrar com Conta Google</button>
   <button type="button" class="btn claro" data-act="logout" style="width:100%">Sair / trocar conta (limpa carrinho e pedidos deste aparelho)</button>
  </div></div>
@@ -441,6 +450,7 @@ html.dark .sheet-head h2{color:#fbbf24}
   <div id="admGate" class="grupo" style="margin-top:1.2rem">
    <h3 style="margin-top:0">Acesso do restaurante</h3>
    <p class="ajuda" id="admGateMsg">Entre com a conta Google do restaurante. Só o e-mail administrador vê pedidos, chamadas e configurações.</p>
+   <div id="arquivoAvisoAdm" class="aviso-arquivo hidden" role="alert"><p>Você abriu o arquivo baixado. O login do Google e o painel só funcionam no link online.</p><div class="acoes"><a class="btn prim" href="https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/?adm=1">Abrir painel online</a><button type="button" class="btn claro" data-act="copy-online-link" data-link="https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/?adm=1" data-msg="copyOnlineMsgAdm">Copiar link</button></div><p class="ajuda" id="copyOnlineMsgAdm" role="status" style="margin:0"></p></div>
    <div id="admLoginMsg" class="aviso erro hidden" role="alert" style="border-radius:12px;margin:.8rem 0;text-align:left"></div>
    <div class="acoes">
     <button type="button" class="btn prim" data-act="google" id="admGoogleBtn" style="width:auto">Entrar com Google</button>
@@ -1133,6 +1143,14 @@ function sincronizarPerfilNuvem(){if(!db||!profile||profile.authProvider!=='goog
  return withTimeout(FBX.setDoc(FBX.doc(db,FB.customers,profile.uid),
   Object.assign({},profile,{updatedAt:FBX.serverTimestamp()}),{merge:true}),5000)
   .then(function(){return true}).catch(function(e){console.warn('perfil nuvem',e);return false})}
+/* Arquivo baixado (file:/content:/blob: ou qualquer origem fora de
+   https): o Google/Firebase recusa login fora do dominio autorizado.
+   Aviso persistente com link online; nunca tenta popup nesse estado. */
+function arquivoBaixado(){return location.protocol!=='https:'&&
+ location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'}
+function aplicarAvisoArquivo(){var fora=arquivoBaixado();
+ document.querySelectorAll('.aviso-arquivo').forEach(function(el){
+  el.classList.toggle('hidden',!fora)});return fora}
 function webviewEmbutido(){var ua=navigator.userAgent||'';
  return /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(ua)}
 var loginGoogleEmAndamento=false;
@@ -1154,47 +1172,43 @@ function mensagemErroGoogle(e){var c=codigoErroGoogle(e);
   case 'auth/network-request-failed':
   case 'timeout':
    return 'Não consegui entrar com o Google por problema de conexão. Confira a internet e toque em "Entrar com Google" de novo. ('+c+')';
+  case 'arquivo-baixado':
+   return 'Você abriu o arquivo baixado. O login do Google e o painel só funcionam no link online. '+
+    'Toque em \u201cAbrir painel online\u201d ou \u201cAbrir cardápio online\u201d acima. ('+c+')';
   case 'firebase-indisponivel':
    return 'Login Google indisponível agora (sem conexão com o Firebase). Confira a internet, recarregue a página e tente de novo; '+
     'você também pode usar o cadastro rápido ou ver o cardápio sem cadastro. ('+c+')';
   default:
    return 'Não consegui entrar com o Google agora. Toque em "Entrar com Google" de novo ou use o cadastro rápido. ('+c+')'}}
-function mostrarErroLoginGoogle(e){var msg=mensagemErroGoogle(e),box=$('admLoginMsg');
- if(box){box.textContent=msg;box.classList.remove('hidden')}
- /* Rodada 2 (26/12): com o gate do ADM visivel, a area persistente
-    #admLoginMsg ja mostra o erro; duplicar no toast cobria o botao
-    "Entrar com Google" em 320/390px. Fora do ADM (cliente) o toast
-    continua sendo o aviso visivel. Toast anterior tambem e escondido
-    para nao ficar sobre o botao. */
- /* Rodada 3 (26/12): gate so conta como visivel se nenhum modal estiver
-    aberto por cima dele (modal z60 > ADM z55); com modal aberto o erro
-    tambem vai no toast (z90), senao fica escondido atras do modal. */
- var gateVisivel=!!(box&&typeof adm!=='undefined'&&adm.aberto&&
-  !$('admView').classList.contains('hidden')&&
-  !$('admGate').classList.contains('hidden')&&box.offsetParent!==null&&
-  !document.querySelector('.modal.open'));
- if(gateVisivel){var t=$('toast');if(t)t.classList.remove('mostra');
-  clearTimeout(toastTimer)}
- else toast(msg,12000);
+function mostrarErroLoginGoogle(e){var msg=mensagemErroGoogle(e);
+ /* Erro de login fica persistente na tela (gate ADM, cadastro e perfil),
+    nunca em toast gigante cobrindo campos/botoes no celular. */
+ ['admLoginMsg','authLoginMsg','profileLoginMsg'].forEach(function(id){
+  var box=$(id);if(box){box.textContent=msg;box.classList.remove('hidden')}});
+ var t=$('toast');if(t)t.classList.remove('mostra');clearTimeout(toastTimer);
  return msg}
-function limparErroLoginGoogle(){var box=$('admLoginMsg');
- if(box){box.textContent='';box.classList.add('hidden')}}
+function limparErroLoginGoogle(){['admLoginMsg','authLoginMsg','profileLoginMsg']
+ .forEach(function(id){var box=$(id);
+  if(box){box.textContent='';box.classList.add('hidden')}})}
 function botoesGoogle(ocupado){document.querySelectorAll('[data-act="google"]').forEach(function(b){
  if(!b.dataset.rotulo)b.dataset.rotulo=b.textContent;
  b.disabled=!!ocupado;b.textContent=ocupado?'Abrindo o Google\u2026':b.dataset.rotulo})}
 async function loginGoogle(){if(loginGoogleEmAndamento)return;
+ if(aplicarAvisoArquivo()){mostrarErroLoginGoogle({code:'arquivo-baixado'});
+  var alvo=document.querySelector('.aviso-arquivo:not(.hidden) a.btn');
+  if(alvo)alvo.focus();return}
  loginGoogleEmAndamento=true;botoesGoogle(true);limparErroLoginGoogle();
  try{
   if(!auth||!FBX){mostrarErroLoginGoogle({code:'firebase-indisponivel'});return}
   var provider=new FBX.GoogleAuthProvider();
   if(webviewEmbutido()){toast('Abrindo o login do Google\u2026',6000);
-   await FBX.signInWithRedirect(auth,provider);return}
-  var r=await withTimeout(FBX.signInWithPopup(auth,provider),60000);
+   await withTimeout(FBX.signInWithRedirect(auth,provider),15000);return}
+  var r=await withTimeout(FBX.signInWithPopup(auth,provider),30000);
   limparErroLoginGoogle();await depoisLoginGoogle(r.user);
  }catch(e){console.warn('login google',e);
   if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){
    mostrarErroLoginGoogle(e);
-   try{await FBX.signInWithRedirect(auth,new FBX.GoogleAuthProvider());return}
+   try{await withTimeout(FBX.signInWithRedirect(auth,new FBX.GoogleAuthProvider()),15000);return}
    catch(e2){console.warn('login google redirect',e2);mostrarErroLoginGoogle(e2);return}}
   mostrarErroLoginGoogle(e);
  }finally{loginGoogleEmAndamento=false;botoesGoogle(false)}}
@@ -1238,7 +1252,7 @@ async function salvarPerfil(){var v=validarNomeTelefone('profName','profPhone');
  else toast('Perfil salvo neste aparelho.')}
 function entradaAdm(){return new URLSearchParams(location.search).get('adm')==='1'||
  location.hash==='#adm'||(typeof adm!=='undefined'&&adm.aberto)}
-function checkFirstAccess(voltouAoCardapio){syncProfileUI();
+function checkFirstAccess(voltouAoCardapio){syncProfileUI();aplicarAvisoArquivo();
  /* Rodada 3 (26/12): na entrada ADM (?adm=1/#adm) o cadastro do cliente
     nao abre: em aparelho novo o modal (z60) cobria o gate do ADM (z55)
     e o botao "Entrar com Google" nao recebia o clique. Nao marca
@@ -1511,7 +1525,7 @@ function sairAdm(mostrarCadastro){adm.aberto=false;$('admView').classList.add('h
     entrou direto no ADM em aparelho novo e nunca pulou; sair pelo
     logout nao abre o modal. */
  if(mostrarCadastro)checkFirstAccess(true)}
-function renderAdmGate(){var gate=$('admGate'),main=$('admMain');atualizarAvisoNome();
+function renderAdmGate(){var gate=$('admGate'),main=$('admMain');atualizarAvisoNome();aplicarAvisoArquivo();
  $('admSoundBtn').textContent='Som: '+(adm.som?'ligado':'desligado');
  if(!authChecked){$('admWho').textContent='Conferindo acesso…';return}
  if(isAdmin()){$('admWho').textContent='Administrador: '+authUser.email;
@@ -2248,6 +2262,13 @@ function acao(act,el){
   case 'qty':changeQty(el.dataset.key,Number(el.dataset.d));break;
   case 'install-android':instalarAndroid();break;
   case 'copy-link':copiarLinkApp();break;
+  case 'copy-online-link':{var msgEl=el.dataset.msg?$(el.dataset.msg):null;
+   copiarTextoHonesto(el.dataset.link,'Link online copiado. Cole no navegador para entrar.',
+    'Não consegui copiar sozinho. Toque e segure no botão do link online para copiar o endereço.')
+   .then(function(ok){if(msgEl)msgEl.textContent=ok?
+     'Link copiado. Cole no navegador (Chrome/Safari) e entre por lá.':
+     'Não consegui copiar sozinho: toque e segure no botão do link online para copiar.'});
+   break}
   case 'install-ios':guiaInstalar('ios');break;
   case 'adm-open':abrirAdm();break;
   case 'adm-close':sairAdm(true);break;
@@ -2316,6 +2337,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- init: UI primeiro, Firebase depois ---------- */
 function init(){
+ aplicarAvisoArquivo();
  lerMesaQR();
  $('waiterBtn').innerHTML=ICO.sino+' Garçom';
  $('themeBtn').innerHTML=document.documentElement.classList.contains('dark')?ICO.sol:ICO.lua;
