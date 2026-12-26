@@ -1,0 +1,19 @@
+{
+  "name": "Bistrô Gourmet",
+  "short_name": "Bistrô Gourmet",
+  "description": "Cardápio do Bistrô Gourmet: peça da mesa pelo QR, monte seu macarrão e acompanhe o pedido.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#451a03",
+  "background_color": "#451a03",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
