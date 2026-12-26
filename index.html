@@ -110,22 +110,128 @@ label.rot{font-weight:800;display:block;margin-bottom:.35rem;font-size:.92rem}
 .guia-num{width:36px;height:36px;flex:none;border-radius:50%;background:var(--brand2);color:var(--accent);font-weight:900;display:flex;align-items:center;justify-content:center}
 .guia-passo svg{width:var(--ico-lg);height:var(--ico-lg)}.link-app{display:flex;flex-direction:column;gap:.55rem;background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:.9rem}.link-app input{width:100%;min-height:48px;padding:.6rem .7rem;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-size:.85rem}.guia-acoes{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}@media(max-width:359px){.guia-acoes{grid-template-columns:1fr}}
 #admView{position:fixed;inset:0;z-index:55;background:var(--bg);overflow-y:auto}
-.adm-head{background:var(--brand);color:#fff;padding:1rem 0;border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:5}
-.adm-head h2{margin:0;color:#fde68a}.adm-tabs{display:flex;gap:.5rem;overflow-x:auto;padding:.8rem 0;scrollbar-width:none}
-.adm-tab{min-height:48px;padding:.55rem 1rem;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:900;white-space:nowrap}
-.adm-tab.on{background:var(--accent);color:var(--accent-ink)}
-.pedido{background:var(--surface);border:1.5px solid var(--line);border-left:8px solid #d97706;border-radius:14px;padding:1rem;margin-bottom:.9rem}
+.adm-head{background:var(--brand);color:#fff;padding:.7rem 0;border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:5}
+.adm-head-in{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.adm-head-txt{flex:1 1 100%;min-width:0}
+.adm-head h2{margin:0;color:#fde68a;font-size:clamp(1.05rem,5vw,1.45rem);line-height:1.15}
+#admWho{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-head-acoes{display:flex;gap:.55rem;flex:1 1 100%}
+.adm-head-acoes .tbtn{flex:1;justify-content:center;min-height:48px}
+@media(min-width:640px){.adm-head-txt{flex:1 1 auto}.adm-head-acoes{flex:0 1 auto}.adm-head-acoes .tbtn{flex:0 1 auto}}
+/* Abas em grade: todas visiveis no celular, sem rolar de lado (26/12) */
+.adm-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;padding:.8rem 0}
+@media(min-width:900px){.adm-tabs{grid-template-columns:repeat(8,1fr)}}
+.adm-tab{min-height:48px;padding:.5rem .2rem;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:900;font-size:clamp(.78rem,3.4vw,.95rem);line-height:1.15;text-align:center;overflow-wrap:break-word;min-width:0}
+.adm-tab.on{background:var(--accent);color:var(--accent-ink);border-color:#ca8a04}
+.adm-pane{min-width:0}.adm-pane h3{font-size:clamp(1rem,4.5vw,1.2rem)}
+fieldset.grupo{min-width:0}
+#cfgHours .linha>*{flex:1;min-width:0}
+.switch input{width:30px;height:30px}.check input{width:26px;height:26px}
+img,canvas{max-width:100%}
+/* QR das mesas */
+.qr-controles{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin-bottom:.8rem}
+.qr-controles .campo{width:7.5rem}
+.qr-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:.8rem}
+@media(min-width:640px){.qr-grade{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.qr-card{background:#fff;color:#1c1917;border:1.5px solid var(--line);border-radius:14px;padding:.9rem;text-align:center;display:flex;flex-direction:column;gap:.5rem;align-items:center;min-width:0}
+.qr-card h3{margin:0;font-size:1.35rem}
+.qr-img{width:min(180px,100%);aspect-ratio:1/1;background:#fff}
+.qr-img img,.qr-img canvas{width:100%;height:100%;display:block}
+.qr-link{display:flex;align-items:center;justify-content:center;align-self:stretch;min-height:44px;padding:.35rem .25rem;text-align:center;font-size:.72rem;word-break:break-all;color:#92400e;font-weight:700;line-height:1.35}
+.qr-card .acoes{width:100%;margin-top:auto}
+.pedido{background:var(--surface);border:1.5px solid var(--line);border-left:8px solid #d97706;border-radius:14px;padding:clamp(.8rem,3.5vw,1rem);margin-bottom:.9rem;min-width:0;overflow-wrap:break-word}
 .pedido.st2{border-left-color:#2563eb}.pedido.st3{border-left-color:#16a34a}.pedido.st4{opacity:.75;border-left-color:#78716c}.pedido.st0{opacity:.65;border-left-color:var(--danger)}
-.pedido h3{margin:0 0 .3rem}.pedido ul{margin:.5rem 0;padding-left:1.2rem}
+.pedido h3{margin:0 0 .3rem;font-size:clamp(1rem,4.5vw,1.15rem);line-height:1.25}.pedido ul{margin:.5rem 0;padding-left:1.2rem}
 .selo{display:inline-block;padding:.2rem .6rem;border-radius:999px;background:var(--warn-bg);color:var(--warn-ink);font-weight:900;font-size:.8rem}
-.acoes{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}.acoes .btn{width:auto;flex:1 1 130px;min-width:0}
-.tabela{width:100%;border-collapse:collapse;background:var(--surface);display:block;overflow-x:auto}.tabela th,.tabela td{word-break:break-word}.tabela th,.tabela td{border:1px solid var(--line);padding:.55rem;text-align:left;font-size:.92rem}
+.acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.5rem;margin-top:.7rem}.acoes .btn{width:auto;min-width:0;text-align:center;line-height:1.2}
+.tabela-wrap{overflow-x:auto;border-radius:12px;margin-bottom:1rem}
+.tabela{width:100%;border-collapse:collapse;background:var(--surface)}
+.tabela th,.tabela td{border:1px solid var(--line);padding:.55rem;text-align:left;font-size:.92rem;overflow-wrap:break-word}
+.tabela th:nth-child(n+2),.tabela td:nth-child(n+2){white-space:nowrap;text-align:right}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:.8rem;margin-bottom:1rem}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem}.kpi small{color:var(--muted);font-weight:800;display:block}.kpi strong{font-size:1.35rem}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem}.kpi small{color:var(--muted);font-weight:800;display:block}.kpi strong{font-size:clamp(1.1rem,5vw,1.35rem)}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:52px;font-weight:800}
 .switch input{width:26px;height:26px;accent-color:#16a34a;flex:none}
-@media print{body>*{display:none!important}#printArea{display:block!important;color:#000;background:#fff;font-family:monospace;white-space:pre-wrap;padding:1rem}}
+@page{size:A4;margin:10mm}
+@media print{body>*{display:none!important}#printArea{display:block!important;color:#000;background:#fff;font-family:monospace;white-space:pre-wrap;padding:1rem}
+#printArea.folha{font-family:system-ui,Arial,sans-serif;white-space:normal;padding:0}
+.qr-folha{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+.qr-folha-card{border:1.5px dashed #78716c;border-radius:4mm;padding:6mm 4mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.qr-folha-card h2{margin:0 0 2mm;font-size:26pt}
+.qr-folha-card p{margin:1mm 0;font-size:11pt}
+.qr-folha-card .qr-folha-link{font-size:8.5pt;word-break:break-all;color:#444}
+.qr-folha-card img{width:58mm;height:58mm}}
 #printArea{display:none}
+/* ===== Layout clean 26/12/2026 (pedido do Fabio) =====
+   Skills: ui-ux-pro-max (toque>=44, sem rolagem lateral, contraste AA,
+   hierarquia), design-system (tokens/raio/sombra/movimento), impeccable
+   Persuade no cliente e Operate no ADM (precisao e contencao), frontend-
+   design/design-taste (identidade propria, sem cara de template),
+   liquid-glass-pill-navigation so onde nao prejudica leitura: badges
+   sobre a foto, toolbar e categorias do cliente, barra do carrinho.
+   ADM sem vidro: operacao legivel primeiro. */
+:root{--bg:#fbf8f1;--surface2:#f6f0e6;--line:#e9dfd0;--radius:18px;
+ --shadow:0 6px 24px rgba(69,26,3,.08);--pad:clamp(.85rem,4vw,1.25rem)}
+html.dark{--bg:#16110e;--surface:#221a15;--surface2:#2b211a;--line:#403227}
+body{line-height:1.5}
+.banner-in{min-height:150px;padding:.9rem 0 1rem;gap:.35rem}
+@media(min-width:768px){.banner-in{min-height:200px}}
+.marca{font-size:clamp(1.55rem,5.5vw,2.4rem)}
+.sub{font-size:.95rem}
+.badge{min-height:44px;padding:.3rem .7rem;font-size:.82rem;
+ background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ border:1px solid rgba(255,255,255,.35);color:#fff}
+.badge.aberto{background:rgba(250,204,21,.92);color:var(--accent-ink);border-color:transparent}
+.badge.fechado{background:rgba(185,28,28,.92);border-color:transparent}
+.badge.inc{background:rgba(255,255,255,.88);color:#92400e;border-color:transparent}
+.badge.mesa{background:rgba(22,163,74,.92);border-color:transparent}
+.badge.tel{background:rgba(0,0,0,.45);color:#fde68a}
+.toolbar{background:rgba(69,26,3,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tbtn{border-radius:999px;border-color:rgba(250,204,21,.35);background:rgba(255,255,255,.08)}
+.tbtn.amarelo{background:var(--accent)}
+.instalar{gap:.7rem;padding-top:1rem}
+.btn-instalar{border:1.5px solid var(--line);border-radius:16px;box-shadow:none;font-size:.92rem}
+.busca{padding:1.1rem 0 .1rem}
+.campo{border-radius:14px;border-width:1.5px}
+.campo:focus{border-color:#b45309;outline:3px solid rgba(250,204,21,.45);outline-offset:0}
+.cats{gap:.45rem;padding:.7rem .15rem .9rem}
+.cat{border-radius:999px;background:var(--surface);border-color:var(--line);
+ padding:.5rem 1.05rem;font-size:.92rem;box-shadow:0 2px 8px rgba(69,26,3,.05)}
+.cat.on{background:var(--brand);color:#fde68a;border-color:var(--brand)}
+.grade{gap:.9rem}
+.card{border-color:var(--line);box-shadow:var(--shadow);padding:1.05rem}
+.card h3{font-size:1.02rem}
+.desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.foto img{border-radius:16px}
+.preco{font-size:1.12rem}
+.btn{border-radius:14px}
+.btn.prim{background:linear-gradient(120deg,#92400e,#78350f)}
+.btn.claro{border-color:var(--line)}
+.cartbar{background:color-mix(in srgb,var(--surface) 88%,transparent);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(69,26,3,.10)}
+.btn-carrinho{border-radius:999px;padding:.7rem 1.35rem}
+.sheet{border-radius:24px 24px 0 0}
+@media(min-width:640px){.sheet{border-radius:24px}}
+.sheet-head{background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line);padding:1.05rem 1.2rem}
+.sheet-head h2{color:var(--brand2);font-size:1.12rem}
+html.dark .sheet-head h2{color:#fbbf24}
+.sheet-head p{color:var(--muted)}
+.fechar{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:999px}
+.grupo{border-color:var(--line);border-radius:16px;background:var(--surface)}
+.check{border-radius:12px}
+.item-carrinho{border-color:var(--line);border-radius:16px}
+.rodape{padding-top:2rem}
+/* ADM Operate: contencao, respiro, status legivel, sem vidro */
+.adm-tab{border-radius:999px;background:var(--surface);border-color:var(--line);box-shadow:none}
+.adm-tab.on{background:var(--brand);color:#fde68a;border-color:var(--brand)}
+.pedido{border:1px solid var(--line);border-left:5px solid #d97706;box-shadow:var(--shadow)}
+.pedido.st2{border-left-color:#2563eb}.pedido.st3{border-left-color:#16a34a}
+.pedido.st4{border-left-color:#a8a29e}.pedido.st0{border-left-color:var(--danger)}
+.kpi{border-color:var(--line);box-shadow:var(--shadow);border-radius:16px}
+.selo{border-radius:999px}
+.qr-card{border-color:var(--line);box-shadow:var(--shadow);border-radius:18px}
+@media(prefers-reduced-motion:reduce){.cat,.tbtn,.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -314,11 +420,13 @@ label.rot{font-weight:800;display:block;margin-bottom:.35rem;font-size:.92rem}
 </div>
 <!-- ADM / balcão: mesmo arquivo, só o e-mail admin opera (G1) -->
 <section id="admView" class="hidden" aria-label="Área do restaurante">
- <div class="adm-head"><div class="wrap" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
-  <div style="flex:1;min-width:200px"><h2>ADM — <span id="admStoreName">Bistrô Gourmet</span></h2>
+ <div class="adm-head"><div class="wrap adm-head-in">
+  <div class="adm-head-txt"><h2>ADM — <span id="admStoreName">Bistrô Gourmet</span></h2>
   <p class="ajuda" id="admWho" style="color:#fde9c8;margin:.25rem 0 0">Conferindo acesso…</p></div>
-  <button type="button" class="tbtn" data-act="adm-sound" id="admSoundBtn">Som: desligado</button>
-  <button type="button" class="tbtn amarelo" data-act="adm-close">Voltar ao cardápio</button>
+  <div class="adm-head-acoes">
+   <button type="button" class="tbtn" data-act="adm-sound" id="admSoundBtn">Som: desligado</button>
+   <button type="button" class="tbtn amarelo" data-act="adm-close">Voltar ao cardápio</button>
+  </div>
  </div></div>
  <div class="wrap" style="padding-bottom:4rem">
   <div id="admGate" class="grupo" style="margin-top:1.2rem">
@@ -360,6 +468,20 @@ label.rot{font-weight:800;display:block;margin-bottom:.35rem;font-size:.92rem}
     </div>
     <p class="ajuda">Desativar todos fecha o cardápio de verdade: o cliente vê “cardápio indisponível”, sem voltar preço antigo de exemplo.</p>
     <div id="admProducts"></div>
+   </div>
+
+   <div class="adm-pane hidden" data-pane="qr">
+    <h3 style="margin-top:0">QR Code das mesas</h3>
+    <p class="ajuda">Um QR para cada mesa, gerado aqui no aparelho (sem serviço externo). Quem escaneia abre o cardápio com a mesa travada. Imprima a folha, recorte e cole um em cada mesa. O link é sempre o publicado da loja, mesmo abrindo o ADM pelo arquivo baixado.</p>
+    <div class="qr-controles">
+     <div><label class="rot" for="qrMesasTotal">Quantidade de mesas</label>
+      <input id="qrMesasTotal" class="campo" inputmode="numeric" aria-describedby="qrMesasAjuda"></div>
+     <button type="button" class="btn prim" data-act="qr-print" style="width:auto;flex:1 1 160px">Imprimir folha de QRs</button>
+     <button type="button" class="btn claro" data-act="qr-download" style="flex:1 1 160px">Baixar folha (HTML)</button>
+    </div>
+    <p class="ajuda" id="qrMesasAjuda">Trocar o número atualiza a grade na hora. Para valer também no cardápio (faixa de mesas aceita), salve o mesmo número em Configurações.</p>
+    <p class="ajuda" id="qrMsg" role="status"></p>
+    <div class="qr-grade" id="qrGrade"></div>
    </div>
 
    <div class="adm-pane hidden" data-pane="config">
@@ -548,9 +670,11 @@ function toast(msg,ms){var t=$('toast');t.textContent=msg;t.classList.add('mostr
 var ultimoFoco=null;
 function openModal(id){ultimoFoco=document.activeElement;var m=$(id);m.classList.add('open');
  document.body.style.overflow='hidden';
- var f=m.querySelector('input,select,textarea,button');if(f)setTimeout(function(){f.focus()},60)}
+ var f=m.querySelector('.fechar')||m.querySelector('input,select,textarea,button');
+ if(f)setTimeout(function(){f.focus()},60)}
 function closeModal(id){$(id).classList.remove('open');
- if(!document.querySelector('.modal.open'))document.body.style.overflow='';
+ if(!document.querySelector('.modal.open'))
+  document.body.style.overflow=(typeof adm!=='undefined'&&adm.aberto)?'hidden':'';
  if(ultimoFoco&&ultimoFoco.focus)ultimoFoco.focus()}
 function beep(freq,dur){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  var ctx=beep.ctx||(beep.ctx=new C());if(ctx.state==='suspended')ctx.resume();
@@ -595,7 +719,7 @@ function mesaValida(m){var n=Number(m);return Number.isInteger(n)&&n>=1&&n<=mesa
 function rotuloMesa(m,tipo){return (Number(m)>=1&&Number(m)<=5)||tipo==='massa'?'Mesa Gourmet '+m:'Mesa '+m}
 function lerMesaQR(){var p=new URLSearchParams(location.search);
  var mesa=digits(p.get('mesa')||p.get('table')||''),qr=p.get('qr'),tipo=(p.get('tipo')||'').toLowerCase();
- if(mesa&&qr){ /* QR de verdade: trava. Digitado sem qr nunca trava. */
+ if(mesa&&qr==='1'){ /* QR de verdade (qr=1 exato): trava. Digitado sem qr, ou qr diferente de 1, nunca trava. */
   if(mesaValida(mesa)||Number(mesa)>=1){mesaQR={mesa:String(Number(mesa)),tipo:tipo==='massa'?'massa':'',ts:Date.now()};
    save('bistro_mesa_qr',mesaQR);return}}
  var salvo=load('bistro_mesa_qr',null);
@@ -687,12 +811,17 @@ function applySettings(){STORE_NAME=DEFAULTS.name; /* identidade fixa: settings.
  if(img.getAttribute('src')!==banner){img.onerror=function(){img.onerror=null;img.removeAttribute('src')};img.src=banner}
  var g=$('googleReviewBtn'),gUrl=String(settings.googleUrl||settings.googleReviewUrl||'');
  if(/^https?:\/\//i.test(gUrl)){g.href=gUrl;g.classList.remove('hidden')}else g.classList.add('hidden');
- PIX_KEY=pixKeyAtual();montarPagamentos();aplicarMesaUI();refreshOpen();
+ PIX_KEY=pixKeyAtual();montarPagamentos();
+ if(mesaQR&&(settings.mesasTotal!=null||settings.tablesCount!=null||settings.mesas!=null)&&
+    !mesaValida(mesaQR.mesa)){mesaQR=null;try{localStorage.removeItem('bistro_mesa_qr')}catch(e){}
+  toast('O QR escaneado é de uma mesa fora da faixa da loja. Confira o número da mesa.',7000)}
+ aplicarMesaUI();refreshOpen();
  var ver=settings.appVersion!=null?settings.appVersion:settings.version;
  if(ver!=null){var prev=load('bistro_appver',null),atual=JSON.stringify(ver);
   save('bistro_appver',ver);
-  if(prev!==null&&JSON.stringify(prev)!==atual&&!sessionStorage.getItem('bistro_reloaded')){
-   sessionStorage.setItem('bistro_reloaded','1');toast('Atualizando o app…');
+  var jaRecarregou=false;try{jaRecarregou=!!sessionStorage.getItem('bistro_reloaded')}catch(e){}
+  if(prev!==null&&JSON.stringify(prev)!==atual&&!jaRecarregou){
+   try{sessionStorage.setItem('bistro_reloaded','1')}catch(e){}toast('Atualizando o app…');
    setTimeout(function(){location.reload()},1200);return}}
  if(repriceCart(true))toast('Preços atualizados: confira seu carrinho.');
  renderMenu();updateCartUI()}
@@ -764,7 +893,9 @@ function renderMenu(){var grid=$('productsGrid');if(menuSource==='loading')retur
  else if(menuSource==='cache'){note.textContent='Sem conexão agora: mostrando o último cardápio sincronizado. Você pode pedir; o pedido fica na fila até a internet voltar.';
   note.classList.remove('hidden')}
  else note.classList.add('hidden');
- if(!list.length){grid.innerHTML='<div class="vazio"><strong>'+esc(menuVazioMsg())+'</strong></div>';return}
+ if(!list.length){var msgVazia=(q||currentCat!=='todos')&&products.length?
+   'Nenhum item encontrado para essa busca. Limpe a busca ou escolha outra categoria.':menuVazioMsg();
+  grid.innerHTML='<div class="vazio"><strong>'+esc(msgVazia)+'</strong></div>';return}
  grid.setAttribute('aria-busy','false');
  grid.innerHTML=list.map(function(p,idx){
   var inCart=cart.filter(function(i){return i.productId===p.id}).reduce(function(s,i){return s+i.qty},0);
@@ -808,6 +939,7 @@ function repriceCart(pricesOnly){var changed=false;
    if(!opt){changed=true;return false}
    if(opt.price!==i.price){i.price=opt.price;changed=true}
    i.name=p.name+' - '+opt.name;return true}
+  if(!(p.price>0)){changed=true;return false}
   if(p.price!==i.price){i.price=p.price;changed=true}
   i.name=p.name;return true});
  if(changed)persistCart();return changed}
@@ -865,7 +997,8 @@ function updatePastaPrice(){var el=$('macTotal');if(!el)return;
 function openPasta(){if(storeOpen===false)toast('Estamos fechados, mas você pode montar e ver o preço.');
  updatePastaPrice();openModal('pastaModal')}
 function addPasta(){var size=pastaSize();
- var pasta=document.querySelector('input[name="macPasta"]:checked').value;
+ var pastaEl=document.querySelector('input[name="macPasta"]:checked');
+ var pasta=pastaEl?pastaEl.value:'Penne';
  var sauces=[].map.call(document.querySelectorAll('.macSauce:checked'),function(c){return c.value});
  var seas=[].map.call(document.querySelectorAll('.macSeasoning:checked'),function(c){return c.value});
  var ingr=[].map.call(document.querySelectorAll('.macIngredient:checked'),function(c){return c.value});
@@ -896,8 +1029,9 @@ function syncProfileUI(){var btn=$('profileBtn');
  if(profile){
   if(profile.name&&!$('custName').value)$('custName').value=profile.name;
   if(profile.phone&&!$('custPhone').value)$('custPhone').value=maskPhone(profile.phone);
-  $('profName').value=profile.name||'';$('profPhone').value=maskPhone(profile.phone||'');
-  $('profAddress').value=profile.address||'';
+  if(!$('profileModal').classList.contains('open')){
+   $('profName').value=profile.name||'';$('profPhone').value=maskPhone(profile.phone||'');
+   $('profAddress').value=profile.address||''}
   var expirada=profile.authProvider==='google'&&authChecked&&!authUser;
   $('profBadgeType').textContent=expirada?'Sessão Google expirada — entre de novo':
    profile.authProvider==='google'?'Conta Google vinculada':'Perfil neste aparelho';
@@ -996,8 +1130,8 @@ async function depoisLoginGoogle(user){if(!user)return;authUser=user;
 function isAdmin(){return !!(authUser&&authUser.email&&authUser.email.toLowerCase()===ADMIN_EMAIL)}
 async function logout(){if(!confirm('Sair? O carrinho e os pedidos acompanhados neste aparelho serão limpos.'))return;
  try{if(auth&&FBX)await withTimeout(FBX.signOut(auth),5000)}catch(e){}
- authUser=null;profile=null;localStorage.removeItem('bistro_customer_profile');
- localStorage.removeItem('bistro_customer');cart=[];persistCart();
+ authUser=null;profile=null;try{localStorage.removeItem('bistro_customer_profile');
+ localStorage.removeItem('bistro_customer')}catch(e){}cart=[];persistCart();
  trackers=[];save('bistro_trackers',[]);pararTrackers();
  syncProfileUI();updateCartUI();ultimaAssinatura='';renderMenu();renderTrackers();
  closeModal('profileModal');sairAdm();toast('Você saiu. Carrinho e acompanhamento limpos neste aparelho.')}
@@ -1064,10 +1198,11 @@ async function submitOrder(){if(submitting)return;
  if(payment==='Dinheiro'&&$('changeAmount').value.trim()){
   var trocoPara=num($('changeAmount').value);
   if(!(trocoPara>=total))return invalido('changeAmount','Troco para valor menor que o total ('+brl(total)+'). Informe um valor maior ou deixe vazio.');
-  change=brl(trocoPara)+' (troco de '+brl(trocoPara-total)+')'}
+  change=brl(trocoPara)+' (troco de '+brl(Math.max(0,trocoPara-total))+')'}
  if(payment==='PIX'&&!PIX_KEY)return toast('Pix indisponível (chave não cadastrada). Escolha outra forma.',6000);
  var items=cart.map(function(i){return{productId:i.productId||'',optionName:i.optionName||'',
   name:i.name.slice(0,160),price:Math.round(i.price*100)/100,detail:(i.detail||'').slice(0,600),qty:i.qty}});
+ total=Math.round(items.reduce(function(s2,i){return s2+i.price*i.qty},0)*100)/100;
  var orderData={id:comandaNova(),
   customerUid:(profile&&profile.authProvider==='google'&&authUser)?authUser.uid:null,
   name:v.nome,phone:v.tel,address:'',deliveryType:type,
@@ -1125,7 +1260,8 @@ function confirmarDaFila(reg){fila=fila.filter(function(f){return f.docId!==reg.
 var processandoFila=false;
 async function processarFila(){if(processandoFila||!fila.length||!navigator.onLine)return;
  processandoFila=true;
- try{for(var i=0;i<fila.length;i++){await tentarEnviar(fila[i])}}
+ try{var pendentes=fila.slice();
+  for(var i=0;i<pendentes.length;i++){await tentarEnviar(pendentes[i])}}
  finally{processandoFila=false}}
 
 /* ---------- acompanhamento (M8, aviso pronto 1×) ---------- */
@@ -1196,10 +1332,88 @@ async function callWaiter(){if(storeOpen===false)return toast('Estamos fechados 
  finally{btn.disabled=false;btn.textContent='Chamar'}}
 </script>
 <script>
+/* QRCodeJS 1.0.0 embutido (mesma biblioteca ja usada na Tropical Lanches):
+   gera o QR no aparelho, sem servico externo nem CDN. */
+var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();
+</script>
+<script>
+/* ---------- QR das mesas (26/12/2026) ---------- */
+var QR_URL_LOJA='https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/';
+function qrUrlMesa(n){return QR_URL_LOJA+'?mesa='+n+'&qr=1'}
+function qrTotalMesas(){var i=$('qrMesasTotal'),n=i?Math.floor(num(i.value)):0;
+ return n>=1&&n<=200?n:mesasMax()}
+function qrDesenhar(el,url,tam){
+ el.innerHTML='';
+ if(typeof QRCode==='undefined'){el.innerHTML='<p class="ajuda">Não consegui gerar o QR neste aparelho. Use o link abaixo.</p>';return false}
+ try{new QRCode(el,{text:url,width:tam||440,height:tam||440,
+  correctLevel:QRCode.CorrectLevel.M});return true}
+ catch(e){el.innerHTML='<p class="ajuda">Não consegui gerar o QR neste aparelho. Use o link abaixo.</p>';return false}}
+var qrMesasEditado=false;
+function renderQrMesas(){var grade=$('qrGrade');if(!grade)return;
+ var inp=$('qrMesasTotal');
+ if(inp&&!qrMesasEditado)inp.value=mesasMax();
+ var total=qrTotalMesas(),html='';
+ for(var n=1;n<=total;n++){var url=qrUrlMesa(n);
+  html+='<article class="qr-card" data-mesa="'+n+'"><h3>Mesa '+n+'</h3>'+
+   '<div class="qr-img" data-qr="'+n+'" role="img" aria-label="QR Code da mesa '+n+'"></div>'+
+   '<p style="margin:0;font-weight:800">Bistrô Gourmet</p>'+
+   '<a class="qr-link" href="'+url+'" target="_blank" rel="noopener">'+url+'</a>'+
+   '<div class="acoes"><button type="button" class="btn claro" data-act="qr-copy" data-mesa="'+n+'">Copiar link</button>'+
+   '<button type="button" class="btn claro" data-act="qr-png" data-mesa="'+n+'">Baixar PNG</button></div></article>'}
+ grade.innerHTML=html;
+ grade.querySelectorAll('[data-qr]').forEach(function(el){
+  qrDesenhar(el,qrUrlMesa(Number(el.dataset.qr)),440)});
+ var msg=$('qrMsg');
+ if(msg)msg.textContent=total+' mesa(s). Confira escaneando um QR com a câmera antes de colar nas mesas.'}
+function qrImagemDataUrl(n){var card=document.querySelector('.qr-card[data-mesa="'+n+'"]');
+ var img=card?card.querySelector('.qr-img img'):null;
+ if(img&&img.src&&img.src.indexOf('data:')===0)return img.src;
+ var cv=card?card.querySelector('.qr-img canvas'):null;
+ try{return cv?cv.toDataURL('image/png'):''}catch(e){return ''}}
+async function copiarTextoHonesto(texto,okMsg,falhaMsg){
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){
+   await navigator.clipboard.writeText(texto);toast(okMsg);return true}
+  throw new Error('sem clipboard')}
+ catch(e){
+  try{var ta=document.createElement('textarea');ta.value=texto;
+   ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
+   ta.focus();ta.select();
+   var ok=document.execCommand&&document.execCommand('copy');ta.remove();
+   if(ok){toast(okMsg);return true}}catch(e2){}
+  toast(falhaMsg||'Não consegui copiar automaticamente. Toque e segure no link para copiar.',7000);
+  return false}}
+function qrFolhaHtml(){var total=qrTotalMesas(),cards='';
+ for(var n=1;n<=total;n++){var url=qrUrlMesa(n),src=qrImagemDataUrl(n);
+  cards+='<div class="qr-folha-card"><h2>Mesa '+n+'</h2>'+
+   (src?'<img src="'+src+'" alt="QR Code da mesa '+n+'">':'<p>QR indisponível neste aparelho</p>')+
+   '<p><strong>Bistrô Gourmet</strong> — escaneie para pedir</p>'+
+   '<p class="qr-folha-link">'+url+'</p></div>'}
+ return '<div class="qr-folha">'+cards+'</div>'}
+function qrImprimirFolha(){var pa=$('printArea');
+ pa.classList.add('folha');pa.innerHTML=qrFolhaHtml();window.print()}
+function qrBaixarFolha(){var doc='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">'+
+ '<title>QR das mesas — Bistrô Gourmet</title><style>@page{size:A4;margin:10mm}'+
+ 'body{font-family:system-ui,Arial,sans-serif;color:#000}'+
+ '.qr-folha{display:grid;grid-template-columns:1fr 1fr;gap:8mm}'+
+ '.qr-folha-card{border:1.5px dashed #78716c;border-radius:4mm;padding:6mm 4mm;text-align:center;break-inside:avoid}'+
+ '.qr-folha-card h2{margin:0 0 2mm;font-size:26pt}.qr-folha-card p{margin:1mm 0;font-size:11pt}'+
+ '.qr-folha-card .qr-folha-link{font-size:8.5pt;word-break:break-all;color:#444}'+
+ '.qr-folha-card img{width:58mm;height:58mm}</style></head><body>'+
+ '<h1 style="text-align:center">QR das mesas — Bistrô Gourmet</h1>'+qrFolhaHtml()+
+ '</body></html>';
+ baixarArquivo('qr-mesas-bistro-gourmet.html',doc,'text/html;charset=utf-8');
+ toast('Folha baixada. Abra o arquivo e imprima em A4.')}
+function qrBaixarPng(n){var src=qrImagemDataUrl(n);
+ if(!src){toast('Não consegui gerar a imagem do QR neste aparelho. Use o link da mesa.',7000);return}
+ var a=document.createElement('a');a.href=src;a.download='qr-mesa-'+n+'-bistro-gourmet.png';
+ document.body.appendChild(a);a.click();a.remove();
+ toast('PNG da mesa '+n+' baixado.')}
+</script>
+<script>
 /* ---------- ADM (G1) ---------- */
 var adm={aberto:false,tab:'pedidos',orders:[],waiter:[],productsAll:[],unsubs:[],
  vistosPedidos:{},vistosChamadas:{},primeiraCarga:true,som:!!load('bistro_adm_som',false)};
-var ADM_TABS=[['pedidos','Pedidos'],['garcom','Garçom'],['cardapio','Cardápio'],['config','Configurações'],
+var ADM_TABS=[['pedidos','Pedidos'],['garcom','Garçom'],['cardapio','Cardápio'],['qr','QR Mesas'],['config','Configurações'],
  ['impressora','Impressora'],['fechamento','Fechamento'],['backup','Backup']];
 function abrirAdm(){adm.aberto=true;
  /* Rodada 3: cadastro do cliente nunca cobre o gate; fechar sem marcar
@@ -1226,10 +1440,14 @@ function renderAdmGate(){var gate=$('admGate'),main=$('admMain');atualizarAvisoN
   $('admGateMsg').textContent=authUser?
    'Esta conta não é a administradora. Saia e entre com a conta Google do restaurante.':
    'Entre com a conta Google do restaurante. Só o e-mail administrador vê pedidos, chamadas e configurações.'}}
-function buildAdmTabs(){$('admTabs').innerHTML=ADM_TABS.map(function(t){
+var admTabsAssinatura='';
+function buildAdmTabs(){var assinatura=adm.tab+'|'+
+ (adm.orders.some(function(o){return o.status===1})?'1':'0')+'|'+adm.waiter.length;
+ if(assinatura!==admTabsAssinatura){admTabsAssinatura=assinatura;
+ $('admTabs').innerHTML=ADM_TABS.map(function(t){
  var extra=t[0]==='pedidos'&&adm.orders.some(function(o){return o.status===1})?' ●':
            t[0]==='garcom'&&adm.waiter.length?' ('+adm.waiter.length+')':'';
- return '<button type="button" class="adm-tab'+(adm.tab===t[0]?' on':'')+'" data-act="adm-tab" data-tab="'+t[0]+'">'+t[1]+extra+'</button>'}).join('');
+ return '<button type="button" class="adm-tab'+(adm.tab===t[0]?' on':'')+'" data-act="adm-tab" data-tab="'+t[0]+'"'+(adm.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+extra+'</button>'}).join('')}
  document.querySelectorAll('.adm-pane').forEach(function(p){
   p.classList.toggle('hidden',p.dataset.pane!==adm.tab)})}
 function pararAdmSync(){adm.unsubs.forEach(function(u){try{u()}catch(e){}});adm.unsubs=[]}
@@ -1272,7 +1490,8 @@ function renderAdmOrders(){var box=$('admOrders');if(!box)return;
   if(['0','1','2','3','4'].indexOf(filtro)>=0&&Number(o.status)!==Number(filtro))return false;
   if(q&&semAcento((o.id||'')+' '+(o.name||'')+' '+(o.tableNum||'')+' '+(o.phone||'')).indexOf(q)<0)return false;
   return true});
- $('cfgWhatsReady').checked=settings.avisoProntoWhatsApp!==false;
+ if(document.activeElement!==$('cfgWhatsReady'))
+  $('cfgWhatsReady').checked=settings.avisoProntoWhatsApp!==false;
  if(!lista.length){box.innerHTML='<div class="vazio">Nenhum pedido neste filtro.</div>';return}
  box.innerHTML=lista.map(function(o){
   var itens=(Array.isArray(o.items)?o.items:[]).map(function(i){
@@ -1282,7 +1501,7 @@ function renderAdmOrders(){var box=$('admOrders');if(!box)return;
   var diverge=Math.abs(soma-num(o.total))>0.01;
   var prox={1:[2,'Começar preparo'],2:[3,'Marcar pronto'],3:[4,'Entregue']}[o.status];
   var whatsPronto=(o.status===3&&settings.avisoProntoWhatsApp!==false&&telefoneValido(o.phone))?
-   '<a class="btn verde" target="_blank" rel="noopener" href="https://wa.me/55'+digits(o.phone)+
+   '<a class="btn verde" target="_blank" rel="noopener" href="https://wa.me/'+(digits(o.phone).length===13?'':'55')+digits(o.phone)+
    '?text='+encodeURIComponent('Olá, '+String(o.name||'').split(' ')[0]+'! Seu pedido #'+o.id+' no '+STORE_NAME+' está pronto.')+
    '">Avisar pronto no WhatsApp (1 toque)</a>':'';
   return '<article class="pedido st'+esc(o.status)+'"><h3>#'+esc(o.id)+' · '+esc(o.tableNum||o.deliveryType||'')+
@@ -1338,10 +1557,14 @@ async function salvarProduto(){var nome=$('pfName').value.trim(),preco=num($('pf
  if(options.some(function(o){return!o.name||!(o.price>0)}))
   return $('pfMsg').textContent='Opção inválida: use “Nome | preço” com preço maior que zero.';
  if(!options.length&&!(preco>0))return $('pfMsg').textContent='Informe um preço maior que zero.';
- var dados={name:nome,desc:$('pfDesc').value.trim(),category:semAcento($('pfCat').value.trim())||'outros',
+ var fotoCfg=$('pfImg').value.trim();
+ if(fotoCfg&&!/^(https?:\/\/|data:image\/)/i.test(fotoCfg))
+  return $('pfMsg').textContent='URL da foto inválida: use um link http(s) ou deixe vazio.';
+ var dados={name:nome,desc:$('pfDesc').value.trim(),
+  category:semAcento($('pfCat').value.trim()).replace(/\s+/g,'-')||'outros',
   price:options.length?Math.min.apply(null,options.map(function(o){return o.price})):preco,
   options:options,img:$('pfImg').value.trim(),
-  order:Math.floor(num($('pfOrder').value))||999,
+  order:$('pfOrder').value.trim()===''?999:Math.floor(num($('pfOrder').value)),
   active:$('pfActive').checked,available:$('pfAvailable').checked,
   isCustomPasta:$('pfPasta').checked,updatedAtMs:Date.now()};
  try{var id=$('pfId').value;
@@ -1364,7 +1587,8 @@ async function admCardapioTodo(ativar){
   try{await withTimeout(FBX.updateDoc(FBX.doc(db,FB.products,adm.productsAll[i].id),{active:ativar}),8000);ok++}
   catch(e){falha++}}
  toast((ativar?'Reativados: ':'Desativados: ')+ok+(falha?' · falhas: '+falha:''),7000)}
-function preencherConfigAdm(){if(!$('cfgName'))return;
+var cfgEditando=false;
+function preencherConfigAdm(){if(!$('cfgName')||cfgEditando)return;
  $('cfgName').value=DEFAULTS.name;atualizarAvisoNome();
  var w=digits(settings.whatsapp||settings.phone||settings.telefone||DEFAULTS.whatsapp);
  $('cfgWhats').value=maskPhone(w.replace(/^55/,''));
@@ -1385,7 +1609,10 @@ function preencherConfigAdm(){if(!$('cfgName'))return;
 async function salvarConfig(ev){ev.preventDefault();
  var whats=digits($('cfgWhats').value);
  if(whats.length>=10&&whats.length<=11)whats='55'+whats;
- if(whats.length<12)return $('cfgMsg').textContent='WhatsApp inválido: informe DDD + número.';
+ if(!telefoneValido(whats))return $('cfgMsg').textContent='WhatsApp inválido: informe DDD + celular (ex.: (62) 99999-9999).';
+ var bannerCfg=$('cfgBanner').value.trim();
+ if(bannerCfg&&!/^https?:\/\//i.test(bannerCfg))
+  return $('cfgMsg').textContent='URL da foto de capa inválida: use um link http(s) ou deixe vazio.';
  var hours={},algum=false;
  for(var dow=0;dow<7;dow++){
   if($('hFechado'+dow).checked){hours[dow]={closed:true};algum=true;continue}
@@ -1403,6 +1630,8 @@ async function salvarConfig(ev){ev.preventDefault();
  if(algum)dados.hours=hours;
  if(!(dados.pasta.half>0&&dados.pasta.full>0))
   return $('cfgMsg').textContent='Preços do macarrão (meio/inteiro) precisam ser maiores que zero.';
+ if(!(dados.pasta.bacon>=0&&dados.pasta.carneSeca>=0))
+  return $('cfgMsg').textContent='Adicionais do macarrão não podem ser negativos.';
  try{await withTimeout(FBX.setDoc(FBX.doc(db,FB.settingsPath[0],FB.settingsPath[1]),dados,{merge:true}),8000);
   $('cfgMsg').textContent=nomePreservado?
    'Configurações salvas. O nome compartilhado ("'+nomePreservado+'") foi preservado; a exibição aqui segue "Bistrô Gourmet".':
@@ -1426,8 +1655,8 @@ function resumoFechamento(dia){var lista=pedidosDoDia(dia);
   porPessoa:agrupar(function(o){return o.name})}}
 function tabelaResumo(titulo,m){var chaves=Object.keys(m).sort();
  if(!chaves.length)return '';
- return '<h3>'+esc(titulo)+'</h3><table class="tabela"><tr><th>Item</th><th>Pedidos</th><th>Total</th></tr>'+
- chaves.map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+m[k].n+'</td><td>'+brl(m[k].total)+'</td></tr>'}).join('')+'</table>'}
+ return '<h3>'+esc(titulo)+'</h3><div class="tabela-wrap"><table class="tabela"><tr><th>Item</th><th>Pedidos</th><th>Total</th></tr>'+
+ chaves.map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+m[k].n+'</td><td>'+brl(m[k].total)+'</td></tr>'}).join('')+'</table></div>'}
 function renderFechamento(){var box=$('closeBody');if(!box||!adm.aberto)return;
  var dia=$('closeDate').value||hojeStr();$('closeDate').value=dia;
  var r=resumoFechamento(dia);
@@ -1451,12 +1680,15 @@ function fechamentoCsv(){var dia=$('closeDate').value||hojeStr(),r=resumoFechame
   num(o.total).toFixed(2).replace('.',','),
   (Array.isArray(o.items)?o.items:[]).map(function(i){return i.qty+'x '+i.name}).join(' + ')])});
  var csv='\ufeff'+linhas.map(function(l){return l.map(function(c){
-  return '"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\n');
+  var v=String(c);if(/^[=+\-@\t\r]/.test(v))v="'"+v;
+  return '"'+v.replace(/"/g,'""')+'"'}).join(';')}).join('\n');
  baixarArquivo('fechamento-bistro-'+dia+'.csv',csv,'text/csv;charset=utf-8')}
 function textoCupom(o,largura){var w=largura||32;
  function linha(c){return String(c||'-').repeat(w)}
  function quebra(t){var out=[],palavras=String(t).split(/\s+/),atual='';
-  palavras.forEach(function(p){if((atual+' '+p).trim().length>w){out.push(atual);atual=p}else atual=(atual+' '+p).trim()});
+  palavras.forEach(function(p){while(p.length>w){if(atual){out.push(atual);atual=''}
+    out.push(p.slice(0,w));p=p.slice(w)}
+   if((atual+' '+p).trim().length>w){out.push(atual);atual=p}else atual=(atual+' '+p).trim()});
   if(atual)out.push(atual);return out}
  var L=[STORE_NAME.toUpperCase(),linha('='),'Comanda #'+(o.id||''),'Hora: '+(o.timestamp||''),
   'Cliente: '+(o.name||''),'Tel: '+(o.phone||''),o.tableNum||o.deliveryType||'',linha('-')];
@@ -1467,7 +1699,7 @@ function textoCupom(o,largura){var w=largura||32;
  if(o.change)L.push('Troco para: '+o.change);
  if(o.obs)L=L.concat(quebra('Obs: '+o.obs));
  L.push(linha('='),'Obrigado!','');return L.join('\n')}
-function imprimirTextoNavegador(texto){$('printArea').textContent=texto;window.print()}
+function imprimirTextoNavegador(texto){var pa=$('printArea');pa.classList.remove('folha');pa.textContent=texto;window.print()}
 function backupExportar(){var dados={app:'bistro-gourmet',versao:1,exportadoEm:new Date().toISOString(),
  products:adm.productsAll.map(function(p){return Object.assign({id:p.id},p.raw||{
   name:p.name,desc:p.desc,category:p.category,price:p.price,options:p.options,img:p.img,
@@ -1496,8 +1728,12 @@ async function backupImportar(file){var msg=$('backupMsg');
    try{if(id)await withTimeout(FBX.setDoc(FBX.doc(db,FB.products,id),p,{merge:true}),8000);
     else await withTimeout(FBX.addDoc(FBX.collection(db,FB.products),p),8000);ok++}
    catch(e){falha++}}
-  if(dados.settings){try{await withTimeout(FBX.setDoc(
-   FBX.doc(db,FB.settingsPath[0],FB.settingsPath[1]),dados.settings,{merge:true}),8000)}
+  if(dados.settings){var cfgImp=Object.assign({},dados.settings);
+   /* nome compartilhado nunca e sobrescrito pela importacao (Tropical) */
+   if(nomeDivergente())cfgImp.name=nomeConfigSalvo();
+   else if(cfgImp.name&&semAcento(cfgImp.name).trim()!=='bistro gourmet')delete cfgImp.name;
+   try{await withTimeout(FBX.setDoc(
+   FBX.doc(db,FB.settingsPath[0],FB.settingsPath[1]),cfgImp,{merge:true}),8000)}
    catch(e){falha++}}
   msg.textContent='Importação concluída: '+ok+' produto(s) gravado(s)'+(falha?', '+falha+' falha(s).':'.');
  }catch(e){msg.textContent='Arquivo corrompido ou ilegível: nada foi alterado.'}}
@@ -1571,6 +1807,7 @@ function carregarQz(){if(window.qz)return Promise.resolve(window.qz);
   s.onload=function(){window.qz?res(window.qz):rej(new Error('qz-nao-carregou'))};
   s.onerror=function(){rej(new Error('qz-cdn'))};
   document.head.appendChild(s)});
+ qzCarregando.catch(function(){qzCarregando=null});
  return qzCarregando}
 function qzAssinar(toSign){var pem='-----BEGIN PRIVATE KEY-----\n'+QZ_CHAVE_PARTES.join('\n')+'\n-----END PRIVATE KEY-----';
  var b64=pem.replace(/-----[^-]+-----/g,'').replace(/\s/g,'');
@@ -1744,7 +1981,7 @@ async function initFirebase(){
   notaSync('Sem conexão com a loja agora. Você pode ver o cardápio; pedidos ficam na fila neste aparelho.');
   menuSemFirebase();syncProfileUI();renderAdmGate();return}
  /* auth state sempre conferido (M2) + retorno do redirect (G7) */
- try{var red=await FBX.getRedirectResult(auth);
+ try{var red=await withTimeout(FBX.getRedirectResult(auth),8000);
   if(red&&red.user)await depoisLoginGoogle(red.user)}
  catch(e){console.warn('redirect',e);mostrarErroLoginGoogle(e)}
  FBX.onAuthStateChanged(auth,function(user){authUser=user;authChecked=true;
@@ -1774,7 +2011,8 @@ function startSettingsSync(){
  FBX.onSnapshot(FBX.doc(db,FB.settingsPath[0],FB.settingsPath[1]),function(snap){
   settingsSynced=true;settings=snap.exists()?snap.data():{};
   save('bistro_settings_cache',settings);applySettings();
-  if(adm.aberto&&isAdmin())preencherConfigAdm();
+  if(adm.aberto&&isAdmin()){preencherConfigAdm();
+   if(adm.tab==='qr'&&!qrMesasEditado)renderQrMesas()}
   renderAdmOrders();
  },function(err){console.warn('config',err);
   notaSync('Não consegui atualizar as informações da loja agora.')})}
@@ -1809,9 +2047,8 @@ function acao(act,el){
    aplicarMesaUI();updateCartUI();openModal('cartModal');break;
   case 'submit':submitOrder();break;
   case 'confirm-track':closeModal('confirmModal');renderTrackers();openModal('trackModal');break;
-  case 'copy-pix':{var v=$('pixKeyView').value;
-   if(navigator.clipboard)navigator.clipboard.writeText(v).then(function(){toast('Chave Pix copiada.')});
-   else{$('pixKeyView').select();document.execCommand('copy');toast('Chave Pix copiada.')}break}
+  case 'copy-pix':copiarTextoHonesto($('pixKeyView').value,'Chave Pix copiada.',
+   'Não consegui copiar a chave Pix. Toque e segure na chave para copiar.');break;
   case 'cat':currentCat=el.dataset.cat;buildCats();ultimaAssinatura='';renderMenu();break;
   case 'add':addToCart(el.dataset.id);break;
   case 'options':openOptions(el.dataset.id);break;
@@ -1827,6 +2064,7 @@ function acao(act,el){
   case 'adm-sound':adm.som=!adm.som;save('bistro_adm_som',adm.som);renderAdmGate();
    if(adm.som)beep(880,.25);break;
   case 'adm-tab':adm.tab=el.dataset.tab;buildAdmTabs();
+   if(adm.tab==='qr'){qrMesasEditado=false;renderQrMesas()}
    if(adm.tab==='config')preencherConfigAdm();
    if(adm.tab==='fechamento')renderFechamento();
    if(adm.tab==='impressora')renderQz();break;
@@ -1847,6 +2085,11 @@ function acao(act,el){
     ' ('+r.vendas.length+' pedidos)\nTicket médio: '+brl(r.ticket)+
     '\nPendentes: '+r.pendentes.length+' · Cancelados: '+r.cancelados.length);break}
   case 'backup-export':backupExportar();break;
+  case 'qr-copy':copiarTextoHonesto(qrUrlMesa(Number(el.dataset.mesa)),
+   'Link da mesa '+el.dataset.mesa+' copiado.');break;
+  case 'qr-png':qrBaixarPng(Number(el.dataset.mesa));break;
+  case 'qr-print':qrImprimirFolha();break;
+  case 'qr-download':qrBaixarFolha();break;
   case 'qz-preset':qzPreset(el.dataset.p);break;
   case 'qz-find':qzProcurar();break;
   case 'qz-choose':{var c=qzConfig();c.printerName=el.dataset.nome;salvarQzConfig(c);
@@ -1913,8 +2156,14 @@ function init(){
    toast('Aviso de pronto pelo WhatsApp '+(settings.avisoProntoWhatsApp?'ligado':'desligado')+'.')}
   catch(e){toast('Não consegui salvar a opção ('+(e.code||'erro')+').',7000);
    $('cfgWhatsReady').checked=settings.avisoProntoWhatsApp=!settings.avisoProntoWhatsApp}});
- $('cfgForm').addEventListener('submit',salvarConfig);
+ $('cfgForm').addEventListener('input',function(){cfgEditando=true});
+ $('cfgForm').addEventListener('submit',function(ev){cfgEditando=false;salvarConfig(ev)});
  $('closeDate').addEventListener('change',renderFechamento);
+ var qrTimer=null;
+ $('qrMesasTotal').addEventListener('input',function(){qrMesasEditado=true;
+  clearTimeout(qrTimer);qrTimer=setTimeout(renderQrMesas,250)});
+ $('qrMesasTotal').addEventListener('change',function(){
+  this.value=qrTotalMesas();renderQrMesas()});
  $('backupFile').addEventListener('change',function(){
   if(this.files&&this.files[0])backupImportar(this.files[0]);this.value=''});
  $('qzPrinterName').addEventListener('change',function(){
