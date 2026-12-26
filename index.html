@@ -467,6 +467,12 @@ html.dark .sheet-head h2{color:#fbbf24}
      <button type="button" class="btn claro" data-act="adm-menu-open">Reativar todos</button>
     </div>
     <p class="ajuda">Desativar todos fecha o cardápio de verdade: o cliente vê “cardápio indisponível”, sem voltar preço antigo de exemplo.</p>
+    <div id="admImportBox" class="grupo hidden" style="margin-bottom:.8rem">
+     <h3 style="margin-top:0">Cardápio do Bistrô ainda vazio (sistema separado)</h3>
+     <p class="ajuda">O Bistrô agora tem coleções próprias (<strong>bistro_products</strong>), separadas da Tropical. Para trazer o cardápio atual, toque abaixo: ele é <strong>copiado</strong> (mesmos IDs, preços e fotos) junto com o WhatsApp/Pix atuais. A origem <strong>não é apagada nem alterada</strong>; nome, status aberto/fechado, endereço, logo e horários da outra loja <strong>não</strong> são copiados.</p>
+     <button type="button" class="btn prim" data-act="adm-import-legacy" style="width:auto">Importar cardápio atual para o Bistrô</button>
+     <p class="ajuda" id="admImportMsg" role="status" style="margin:.6rem 0 0"></p>
+    </div>
     <div id="admProducts"></div>
    </div>
 
@@ -488,7 +494,7 @@ html.dark .sheet-head h2{color:#fbbf24}
     <form id="cfgForm" style="display:flex;flex-direction:column;gap:1rem">
      <div class="grid2">
       <div><label class="rot" for="cfgName">Nome da loja</label><input id="cfgName" class="campo">
-       <p class="ajuda" style="margin:.35rem 0 0">A exibição é sempre “Bistrô Gourmet”, mesmo se a configuração compartilhada trouxer outro nome.</p>
+       <p class="ajuda" style="margin:.35rem 0 0">Configuração só do Bistrô (bistro_settings/config), separada da Tropical. A exibição é sempre “Bistrô Gourmet”.</p>
        <div id="cfgNomeAviso" class="aviso info hidden" role="alert" style="border-radius:12px;margin-top:.5rem;text-align:left"></div></div>
       <div><label class="rot" for="cfgWhats">WhatsApp da loja (com DDD)</label><input id="cfgWhats" class="campo" inputmode="tel"></div>
       <div><label class="rot" for="cfgPix">Chave Pix (vazia = Pix some do cardápio)</label><input id="cfgPix" class="campo"></div>
@@ -551,7 +557,7 @@ html.dark .sheet-head h2{color:#fbbf24}
    <div class="adm-pane hidden" data-pane="backup">
     <div class="grupo" style="display:flex;flex-direction:column;gap:.9rem">
      <h3 style="margin:0">Backup do cardápio e das configurações</h3>
-     <p class="ajuda" style="margin:0">Exporta produtos + configurações em JSON. Importar valida o arquivo antes: arquivo vazio ou corrompido é recusado e <strong>nunca apaga o catálogo</strong>. Importar não exclui produtos que não estejam no arquivo.</p>
+     <p class="ajuda" style="margin:0">Exporta produtos + configurações em JSON. Importar valida o arquivo antes: arquivo vazio ou corrompido é recusado e <strong>nunca apaga o catálogo</strong>. Importar não exclui produtos que não estejam no arquivo. Backup antigo (antes da separação da Tropical): só os produtos entram; das configurações, WhatsApp/Pix só entram se o Bistrô estiver vazio nesses campos — nome, status, horários, capa, mesas e macarrão do arquivo são descartados e a tela mostra o que foi descartado/preservado.</p>
      <div class="acoes">
       <button type="button" class="btn prim" data-act="backup-export" style="width:auto">Exportar backup</button>
       <label class="btn claro" style="flex:1 1 130px">Importar backup<input id="backupFile" type="file" accept="application/json,.json" class="hidden"></label>
@@ -590,14 +596,25 @@ html.dark .sheet-head h2{color:#fbbf24}
 <div id="printArea" aria-hidden="true"></div>
 <script>
 'use strict';
-/* Bistrô Gourmet — cardápio + ADM no mesmo arquivo (correções 26/12/2026).
-   Firebase: tropical-lanches-d30b6 (orders, waiterCalls, products,
-   customers, settings/storeConfig). Regras respeitadas: leitura pública de
-   produtos/config, criação de pedidos/chamadas, próprio pedido por ID,
+/* Bistrô Gourmet — cardápio + ADM no mesmo arquivo (separação 26/12/2026).
+   SEPARADO TOTALMENTE da Tropical Lanches: namespace próprio bistro_*
+   (bistro_products, bistro_orders, bistro_waiterCalls, bistro_customers,
+   bistro_settings/config) dentro do mesmo projeto Firebase por enquanto.
+   Em operação normal ZERO leitura/escrita nas coleções da Tropical
+   (products, orders, waiterCalls, customers, settings/storeConfig).
+   Única exceção: importação guiada 1-toque no ADM (admin logado, clique
+   explícito) LÊ o cardápio antigo em products (+ telefone/Pix do doc
+   antigo) e copia para bistro_* sem apagar nem alterar a origem.
+   Regras necessárias: leitura pública de bistro_products/bistro_settings,
+   criação de bistro_orders/bistro_waiterCalls, próprio pedido por ID,
    só o admin lista/atualiza pedidos, lê/apaga chamadas, edita
-   produtos/config. Nada aqui finge sucesso quando a regra nega. */
+   produtos/config (texto pronto em ferramentas/regras-firestore-bistro).
+   Nada aqui finge sucesso quando a regra nega. */
 var ADMIN_EMAIL='fabioaraujofg19@gmail.com';
-var FB={orders:'orders',waiterCalls:'waiterCalls',products:'products',customers:'customers',settingsPath:['settings','storeConfig']};
+var FB={orders:'bistro_orders',waiterCalls:'bistro_waiterCalls',products:'bistro_products',customers:'bistro_customers',settingsPath:['bistro_settings','config']};
+/* Legado compartilhado: SOMENTE leitura, SOMENTE na importação guiada do
+   ADM (importarCardapioLegado). Nunca em operação normal, nunca escrita. */
+var FB_LEGADO={products:'products',settingsPath:['settings','storeConfig']};
 var DEFAULTS={name:'Bistrô Gourmet',whatsapp:'5562993067443',
  bannerUrl:'https://storage.googleapis.com/bistro-gourmet-public-assets/Fabio%20tropical_2.png',
  pasta:{half:18,full:22,bacon:2,carneSeca:6}};
@@ -701,6 +718,14 @@ function sanitizarPerfil(v){if(!v||typeof v!=='object')return null;
  return{name:String(v.name||'').slice(0,80),phone:String(v.phone||''),address:String(v.address||'').slice(0,200),
   email:String(v.email||''),uid:v.uid?String(v.uid):null,authProvider:v.authProvider==='google'?'google':'local',
   photoURL:String(v.photoURL||'')} }
+/* Separação: caches locais da época compartilhada (config com nome/status
+   da Tropical, cardápio da coleção comum) são descartados 1x; os caches
+   novos nascem só com dados bistro_*. Carrinho/fila/perfil são do aparelho
+   e ficam (fila não enviada vai para bistro_orders). */
+try{if(!load('bistro_separacao_v1',false)){
+ ['bistro_settings_cache','bistro_menu_cache','bistro_menu_synced','bistro_appver']
+  .forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+ save('bistro_separacao_v1',true)}}catch(e){}
 var cart=sanitizarCart(load('bistro_cart',[]));
 var trackers=sanitizarTrackers(load('bistro_trackers',[]));
 if(!trackers.length){var antigo=load('bistro_tracker',null);
@@ -780,12 +805,12 @@ function nomeConfigSalvo(){return String(settings.name||settings.nome||'').trim(
 function nomeDivergente(){var n=nomeConfigSalvo();
  return !!n&&semAcento(n).replace(/\s+/g,' ').trim()!=='bistro gourmet'}
 function atualizarAvisoNome(){var msg=nomeDivergente()?
-  'Aviso: a configuração compartilhada (settings/storeConfig) traz outro nome ("'+nomeConfigSalvo()+'"). '+
-  'Esse nome foi ignorado na exibição — aqui aparece sempre "Bistrô Gourmet" — e, ao salvar as configurações, '+
-  'o nome compartilhado é preservado (não é sobrescrito).':'';
+  'Aviso: a configuração do Bistrô (bistro_settings/config) traz outro nome ("'+nomeConfigSalvo()+'"). '+
+  'Esse nome é ignorado na exibição — aqui aparece sempre "Bistrô Gourmet" — e, ao salvar as configurações, '+
+  'o nome é corrigido para "Bistrô Gourmet" só no documento do Bistrô.':'';
  ['admNomeAviso','cfgNomeAviso'].forEach(function(id){var el=$(id);if(!el)return;
   el.textContent=msg;el.classList.toggle('hidden',!msg)})}
-function applySettings(){STORE_NAME=DEFAULTS.name; /* identidade fixa: settings.name compartilhado nunca troca a loja */
+function applySettings(){STORE_NAME=DEFAULTS.name; /* identidade fixa do Bistrô, separada da Tropical */
  atualizarAvisoNome();
  document.title=STORE_NAME+' - Cardápio Digital';
  $('storeName').textContent=STORE_NAME;$('footerName').textContent=STORE_NAME;
@@ -806,7 +831,7 @@ function applySettings(){STORE_NAME=DEFAULTS.name; /* identidade fixa: settings.
  var tel=$('headerPhoneLink');
  tel.href='tel:+'+WHATS;$('headerPhone').textContent=maskPhone(WHATS.replace(/^55/,''));
  tel.classList.remove('hidden');
- var banner=String(settings.bannerUrl||settings.bannerMobile||settings.logoImg||DEFAULTS.bannerUrl);
+ var banner=String(settings.bannerUrl||settings.bannerMobile||DEFAULTS.bannerUrl); /* capa só do Bistrô: sem logoImg compartilhado */
  var img=$('headerBannerImg');
  if(img.getAttribute('src')!==banner){img.onerror=function(){img.onerror=null;img.removeAttribute('src')};img.src=banner}
  var g=$('googleReviewBtn'),gUrl=String(settings.googleUrl||settings.googleReviewUrl||'');
@@ -868,7 +893,9 @@ function setProducts(list,source){var items=list.filter(function(p){return p.act
  buildCats();
  if(source==='firestore'&&repriceCart())toast('Cardápio atualizado: confira seu carrinho.');
  renderMenu();updateCartUI();if(window.__admRenderProducts)window.__admRenderProducts()}
-function menuVazioMsg(){if(menuSource==='firestore'||menuSource==='cache')
+function menuVazioMsg(){if(menuSource==='firestore'&&!products.length)
+  return'Cardápio do Bistrô Gourmet ainda não cadastrado neste sistema. Fale com a loja pelo WhatsApp.';
+ if(menuSource==='firestore'||menuSource==='cache')
   return'Cardápio indisponível no momento. Volte em instantes ou fale com a loja.';
  return'Nenhum item encontrado.'}
 var ultimaAssinatura='';
@@ -1532,8 +1559,11 @@ async function admWaiterDone(docId){try{await withTimeout(FBX.deleteDoc(FBX.doc(
  catch(e){toast('Não consegui apagar a chamada ('+(e.code||'erro')+').',7000)}}
 window.__admRenderProducts=function(){if(adm.aberto)renderAdmProducts()};
 function renderAdmProducts(){var box=$('admProducts');if(!box||!adm.aberto)return;
+ var imp=$('admImportBox');if(imp)imp.classList.toggle('hidden',adm.productsAll.length>0);
+ if(!adm.productsAll.length&&adm.aberto&&isAdmin())
+  $('admAlerts').innerHTML='<div class="aviso info" style="border-radius:12px;margin-bottom:.8rem">Sistema do Bistrô separado e cardápio ainda vazio: abra a aba <strong>Cardápio</strong> e toque em <strong>“Importar cardápio atual para o Bistrô”</strong> (copia sem apagar a origem).</div>';
  var dl=$('catList');if(dl)dl.innerHTML=Object.keys(CAT_LABELS).map(function(c){return '<option value="'+c+'">'}).join('');
- if(!adm.productsAll.length){box.innerHTML='<div class="vazio">Nenhum produto cadastrado. Use “Novo produto” ou importe um backup.</div>';return}
+ if(!adm.productsAll.length){box.innerHTML='<div class="vazio">Nenhum produto no Bistrô ainda. Importe o cardápio atual acima, use “Novo produto” ou importe um backup.</div>';return}
  box.innerHTML=adm.productsAll.map(function(p){
   return '<article class="pedido"><h3>'+esc(p.name)+' <span class="selo">'+esc(CAT_LABELS[p.category]||p.category)+'</span>'+
   (p.active?'':' <span class="selo">Inativo</span>')+(p.available?'':' <span class="selo">Indisponível</span>')+
@@ -1618,8 +1648,7 @@ async function salvarConfig(ev){ev.preventDefault();
   if($('hFechado'+dow).checked){hours[dow]={closed:true};algum=true;continue}
   var abre=$('hAbre'+dow).value,fecha=$('hFecha'+dow).value;
   if(abre&&fecha){hours[dow]={open:abre,close:fecha};algum=true}}
- var nomePreservado=nomeDivergente()?nomeConfigSalvo():'';
- var dados={name:nomePreservado||DEFAULTS.name,whatsapp:whats,
+ var dados={name:DEFAULTS.name,whatsapp:whats,
   pixKey:$('cfgPix').value.trim(),bannerUrl:$('cfgBanner').value.trim(),
   mesasTotal:Math.min(200,Math.max(1,Math.floor(num($('cfgMesas').value))||20)),
   storeStatus:$('cfgStatus').value,
@@ -1633,12 +1662,61 @@ async function salvarConfig(ev){ev.preventDefault();
  if(!(dados.pasta.bacon>=0&&dados.pasta.carneSeca>=0))
   return $('cfgMsg').textContent='Adicionais do macarrão não podem ser negativos.';
  try{await withTimeout(FBX.setDoc(FBX.doc(db,FB.settingsPath[0],FB.settingsPath[1]),dados,{merge:true}),8000);
-  $('cfgMsg').textContent=nomePreservado?
-   'Configurações salvas. O nome compartilhado ("'+nomePreservado+'") foi preservado; a exibição aqui segue "Bistrô Gourmet".':
-   'Configurações salvas e já valendo no cardápio.';toast('Configurações salvas.')}
+  $('cfgMsg').textContent='Configurações do Bistrô salvas e já valendo no cardápio (só bistro_settings/config).';toast('Configurações salvas.')}
  catch(e){$('cfgMsg').textContent='Não consegui salvar ('+(e.code||'erro')+'). Confira conexão e conta administradora.'}}
 </script>
 <script>
+/* ---------- importação guiada do cardápio antigo (separação) ----------
+   ÚNICO acesso ao legado: admin logado, clique explícito, só LEITURA de
+   products + telefone/Pix do doc antigo; escrita só em bistro_*.
+   Origem nunca apagada/alterada. Nome/status/endereço/logo/horários da
+   outra loja nunca copiados. IDs preservados (reimportar sobrescreve o
+   produto de mesmo ID no Bistrô; produto fora da origem não é apagado). */
+async function importarCardapioLegado(){
+ var msg=$('admImportMsg');
+ if(!isAdmin()||!db||!FBX){if(msg)msg.textContent='Entre com a conta administradora para importar.';return}
+ if(msg)msg.textContent='Lendo o cardápio atual para conferir antes de copiar…';
+ try{
+  var snap=await withTimeout(FBX.getDocs(FBX.collection(db,FB_LEGADO.products)),15000);
+  var itens=snap.docs.map(function(d){return{id:d.id,data:d.data()||{}}})
+   .filter(function(x){return String(x.data.name||x.data.nome||'').trim()&&
+    (num(x.data.price!=null?x.data.price:x.data.preco)>0||
+     (Array.isArray(x.data.options)&&x.data.options.some(function(o){return o&&num(o.price)>0})))});
+  var cfgAntiga={};
+  try{var cs=await withTimeout(FBX.getDoc(FBX.doc(db,FB_LEGADO.settingsPath[0],FB_LEGADO.settingsPath[1])),8000);
+   if(cs.exists())cfgAntiga=cs.data()||{}}catch(e){console.warn('config antiga',e)}
+  var telAntigo=digits(cfgAntiga.whatsapp||cfgAntiga.phone||cfgAntiga.telefone);
+  if(telAntigo.length>=10&&telAntigo.length<=11)telAntigo='55'+telAntigo;
+  var pixAntigo=String(cfgAntiga.pixKey||cfgAntiga.chavePix||cfgAntiga.pix||'').trim();
+  var copiarTel=telefoneValido(telAntigo)&&!digits(settings.whatsapp||settings.phone||settings.telefone);
+  var copiarPix=!!pixAntigo&&!pixKeyAtual();
+  if(!itens.length){if(msg)msg.textContent='Não encontrei produtos válidos no cardápio antigo. Nada foi copiado.';return}
+  if(!confirm('Copiar '+itens.length+' produto(s) do cardápio atual para o Bistrô (bistro_products, mesmos IDs)'+
+   (copiarTel||copiarPix?' + '+(copiarTel?'WhatsApp':'')+(copiarTel&&copiarPix?' e ':'')+(copiarPix?'chave Pix':'')+' atuais':'')+
+   '?\n\nA origem NÃO é apagada nem alterada. Nome, status aberto/fechado, endereço, logo e horários da outra loja NÃO são copiados. Produto de mesmo ID já no Bistrô será sobrescrito.')){if(msg)msg.textContent='Importação cancelada. Nada foi copiado.';return}
+  if(msg)msg.textContent='Copiando '+itens.length+' produto(s) para o Bistrô…';
+  var ok=0,falha=0,primeiroErro='';
+  for(var i=0;i<itens.length;i++){
+   try{await withTimeout(FBX.setDoc(FBX.doc(db,FB.products,itens[i].id),itens[i].data),10000);ok++}
+   catch(e){falha++;if(!primeiroErro)primeiroErro=e&&e.code||'erro'}}
+  if(ok&&(copiarTel||copiarPix)){
+   var cfgNova={name:DEFAULTS.name,updatedAtMs:Date.now()};
+   if(copiarTel)cfgNova.whatsapp=telAntigo;
+   if(copiarPix)cfgNova.pixKey=pixAntigo;
+   try{await withTimeout(FBX.setDoc(FBX.doc(db,FB.settingsPath[0],FB.settingsPath[1]),cfgNova,{merge:true}),8000)}
+   catch(e){falha++;if(!primeiroErro)primeiroErro=e&&e.code||'erro'}}
+  var conferidos=null;
+  try{var conf=await withTimeout(FBX.getDocs(FBX.collection(db,FB.products)),10000);
+   conferidos=conf.docs.length}catch(e){}
+  var texto='Importação concluída: '+ok+' de '+itens.length+' produto(s) copiado(s) para bistro_products'+
+   (conferidos!=null?' (conferido no Bistrô: '+conferidos+' produto(s))':'')+
+   (copiarTel?', WhatsApp copiado':'')+(copiarPix?', Pix copiado':'')+
+   '. A origem não foi apagada nem alterada.'+
+   (falha?' Falhas: '+falha+' ('+primeiroErro+') — se for permission-denied, faltam as regras bistro_* no Firebase Console.':'');
+  if(msg)msg.textContent=texto;toast(falha?'Importação com falhas: confira a mensagem no ADM.':'Cardápio importado para o Bistrô.',8000);
+ }catch(e){var cod=e&&e.code||'erro';
+  if(msg)msg.textContent='Não consegui importar ('+cod+'). '+
+   (cod==='permission-denied'?'Faltam as regras das coleções bistro_* no Firebase Console (texto pronto com o Fabio). Nada foi copiado.':'Confira a conexão e tente de novo. Nada foi apagado.')}}
 /* ---------- fechamento do dia + backup ---------- */
 function pedidosDoDia(dia){return adm.orders.filter(function(o){return mesmoDia(o.createdAtMs,dia)})}
 function resumoFechamento(dia){var lista=pedidosDoDia(dia);
@@ -1700,11 +1778,55 @@ function textoCupom(o,largura){var w=largura||32;
  if(o.obs)L=L.concat(quebra('Obs: '+o.obs));
  L.push(linha('='),'Obrigado!','');return L.join('\n')}
 function imprimirTextoNavegador(texto){var pa=$('printArea');pa.classList.remove('folha');pa.textContent=texto;window.print()}
-function backupExportar(){var dados={app:'bistro-gourmet',versao:1,exportadoEm:new Date().toISOString(),
+function configLimpaBistro(cfg){ /* só campos do Bistrô (exportar + backup v2,
+   que já é do próprio Bistrô); nome forçado, sem endereço/logo/Google.
+   Backup antigo NÃO passa por aqui: ver configBackupAntigo. */
+ cfg=(cfg&&typeof cfg==='object')?cfg:{};var out={name:DEFAULTS.name};
+ ['whatsapp','pixKey','bannerUrl','mesasTotal','storeStatus','hours','pasta',
+  'avisoProntoWhatsApp'].forEach(function(k){if(cfg[k]!=null)out[k]=cfg[k]});
+ if(!out.whatsapp&&(cfg.phone||cfg.telefone))out.whatsapp=digits(cfg.phone||cfg.telefone);
+ if(!out.pixKey&&(cfg.chavePix||cfg.pix))out.pixKey=String(cfg.chavePix||cfg.pix);
+ return out}
+function configBackupAntigo(cfg){ /* backup pré-separação (versao!==2): a config
+   vinha do doc COMPARTILHADO com a Tropical. Só WhatsApp/Pix podem entrar,
+   e só se a config atual do Bistrô estiver vazia nesses campos (mesma regra
+   da importação guiada). Todo o resto é descartado e listado p/ o ADM. */
+ cfg=(cfg&&typeof cfg==='object')?cfg:{};
+ var out={name:DEFAULTS.name},descartados=[],preservados=[],aceitos=[];
+ var rotulos={storeStatus:'status aberto/fechado',hours:'horários',horarios:'horários',
+  bannerUrl:'foto de capa',banner:'foto de capa',mesasTotal:'nº de mesas',
+  mesas:'nº de mesas',pasta:'macarrão montável',
+  avisoProntoWhatsApp:'aviso WhatsApp de pedido pronto',
+  address:'endereço',endereco:'endereço','endereço':'endereço',
+  logoImg:'logo',logo:'logo',logoUrl:'logo',
+  googleUrl:'link do Google',googleMapsUrl:'link do Google',
+  mapsUrl:'link do Google',googleLink:'link do Google'};
+ var conhecidos={whatsapp:1,phone:1,telefone:1,pixKey:1,chavePix:1,pix:1,name:1,nome:1};
+ Object.keys(cfg).forEach(function(k){
+  if(rotulos[k]){if(descartados.indexOf(rotulos[k])<0)descartados.push(rotulos[k])}
+  else if(!conhecidos[k])descartados.push('campo "'+k+'"')});
+ var nomeAntigo=String(cfg.name||cfg.nome||'').trim();
+ if(nomeAntigo&&nomeAntigo!==DEFAULTS.name)descartados.unshift('nome ("'+nomeAntigo+'")');
+ var telAntigo=digits(cfg.whatsapp||cfg.phone||cfg.telefone);
+ if(telAntigo.length>=10&&telAntigo.length<=11)telAntigo='55'+telAntigo;
+ var pixAntigo=String(cfg.pixKey||cfg.chavePix||cfg.pix||'').trim();
+ if(telAntigo){
+  if(digits(settings.whatsapp||settings.phone||settings.telefone))
+   preservados.push('WhatsApp atual do Bistrô (o do backup antigo foi descartado)');
+  else if(telefoneValido(telAntigo)){out.whatsapp=telAntigo;
+   aceitos.push('WhatsApp do backup (o Bistrô estava sem WhatsApp cadastrado)')}
+  else descartados.push('WhatsApp inválido do backup antigo')}
+ if(pixAntigo){
+  if(pixKeyAtual())
+   preservados.push('chave Pix atual do Bistrô (a do backup antigo foi descartada)');
+  else{out.pixKey=pixAntigo;
+   aceitos.push('chave Pix do backup (o Bistrô estava sem Pix cadastrado)')}}
+ return{cfg:out,descartados:descartados,preservados:preservados,aceitos:aceitos}}
+function backupExportar(){var dados={app:'bistro-gourmet',versao:2,exportadoEm:new Date().toISOString(),
  products:adm.productsAll.map(function(p){return Object.assign({id:p.id},p.raw||{
   name:p.name,desc:p.desc,category:p.category,price:p.price,options:p.options,img:p.img,
   active:p.active,available:p.available,isCustomPasta:p.isCustomPasta,order:p.order})}),
- settings:settings};
+ settings:configLimpaBistro(settings)};
  baixarArquivo('backup-bistro-gourmet.json',JSON.stringify(dados,null,2),'application/json');
  $('backupMsg').textContent='Backup exportado com '+dados.products.length+' produto(s). Guarde o arquivo.'}
 function validarBackup(d){if(!d||typeof d!=='object')return'Arquivo não é um backup válido.';
@@ -1720,22 +1842,32 @@ function validarBackup(d){if(!d||typeof d!=='object')return'Arquivo não é um b
 async function backupImportar(file){var msg=$('backupMsg');
  try{var texto=await file.text(),dados=JSON.parse(texto);
   var erro=validarBackup(dados);if(erro){msg.textContent=erro;return}
+  var antigo=(dados.versao!==2&&dados.settings)?configBackupAntigo(dados.settings):null;
+  var avisoAntigo=antigo?'\n\nBackup ANTIGO (antes da separação da Tropical): das configurações, '+
+   (antigo.aceitos.length?'só entra '+antigo.aceitos.join(' e ')+'. ':'nada entra. ')+
+   (antigo.descartados.length?'Descartado do arquivo: '+antigo.descartados.join(', ')+'. ':'')+
+   (antigo.preservados.length?'Preservado: '+antigo.preservados.join('; ')+'.':''):'';
   if(!confirm('Importar '+dados.products.length+' produto(s)'+(dados.settings?' + configurações':'')+
-   '? Produtos atuais fora do arquivo NÃO serão apagados.'))return;
+   '? Produtos atuais fora do arquivo NÃO serão apagados.'+avisoAntigo))return;
   var ok=0,falha=0;
   for(var i=0;i<dados.products.length;i++){var p=Object.assign({},dados.products[i]);
    var id=p.id?String(p.id):null;delete p.id;
    try{if(id)await withTimeout(FBX.setDoc(FBX.doc(db,FB.products,id),p,{merge:true}),8000);
     else await withTimeout(FBX.addDoc(FBX.collection(db,FB.products),p),8000);ok++}
    catch(e){falha++}}
-  if(dados.settings){var cfgImp=Object.assign({},dados.settings);
-   /* nome compartilhado nunca e sobrescrito pela importacao (Tropical) */
-   if(nomeDivergente())cfgImp.name=nomeConfigSalvo();
-   else if(cfgImp.name&&semAcento(cfgImp.name).trim()!=='bistro gourmet')delete cfgImp.name;
+  if(dados.settings){var cfgImp=antigo?antigo.cfg:configLimpaBistro(dados.settings);
+   /* backup antigo (versao!==2): configBackupAntigo já descartou nome/
+      status/horários/capa/mesas/macarrão/aviso/endereço/logo/Google do doc
+      compartilhado e só aceitou WhatsApp/Pix se o Bistrô estava vazio.
+      Backup v2 é do próprio Bistrô e importa normalmente. merge:true
+      preserva o restante da config atual do Bistrô. */
    try{await withTimeout(FBX.setDoc(
    FBX.doc(db,FB.settingsPath[0],FB.settingsPath[1]),cfgImp,{merge:true}),8000)}
    catch(e){falha++}}
-  msg.textContent='Importação concluída: '+ok+' produto(s) gravado(s)'+(falha?', '+falha+' falha(s).':'.');
+  msg.textContent='Importação concluída: '+ok+' produto(s) gravado(s)'+(falha?', '+falha+' falha(s).':'.')+
+   (antigo?' Backup antigo: '+(antigo.aceitos.length?'entrou '+antigo.aceitos.join(' e ')+'. ':'nenhuma configuração do arquivo entrou. ')+
+    (antigo.descartados.length?'Descartado: '+antigo.descartados.join(', ')+'. ':'')+
+    (antigo.preservados.length?'Preservado: '+antigo.preservados.join('; ')+'.':''):'');
  }catch(e){msg.textContent='Arquivo corrompido ou ilegível: nada foi alterado.'}}
 
 /* ---------- impressora QZ (presets Elgin i9 / Oásis 58mm) ----------
@@ -2073,6 +2205,7 @@ function acao(act,el){
   case 'adm-print':{var o=adm.orders.find(function(x){return x.docId===el.dataset.id});
    if(o)imprimirPedidoQz(o,false);break}
   case 'adm-prod-new':abrirProduto(null);break;
+  case 'adm-import-legacy':importarCardapioLegado();break;
   case 'adm-prod-edit':admProdutoAcao('edit',el.dataset.id);break;
   case 'adm-prod-toggle':admProdutoAcao('toggle',el.dataset.id);break;
   case 'adm-prod-del':admProdutoAcao('del',el.dataset.id);break;
