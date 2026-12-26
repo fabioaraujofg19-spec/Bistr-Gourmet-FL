@@ -232,6 +232,15 @@ html.dark .sheet-head h2{color:#fbbf24}
 .selo{border-radius:999px}
 .qr-card{border-color:var(--line);box-shadow:var(--shadow);border-radius:18px}
 @media(prefers-reduced-motion:reduce){.cat,.tbtn,.btn{transition:none}}
+/* Confirmacao na propria pagina (26/12/2026): confirmacao nativa
+   sao cancelados sozinhos em alguns navegadores/automacao e travavam a
+   importacao do cardapio. Modal proprio: botoes grandes, foco preso,
+   Esc/fundo/X cancelam. ui-ux-pro-max + design-system (tokens). */
+#confirmarModal{z-index:80}
+.confirmar-msg{white-space:pre-line;line-height:1.55;font-weight:600;margin:0;overflow-wrap:break-word}
+.confirmar-acoes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.confirmar-acoes .btn{min-height:52px;width:100%}
+@media(max-width:359px){.confirmar-acoes{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -592,6 +601,15 @@ html.dark .sheet-head h2{color:#fbbf24}
  <div class="sheet-foot"><button type="button" class="btn verde" data-act="adm-prod-save">Salvar produto</button></div></div>
 </div>
 
+<div id="confirmarModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmarTitle" aria-describedby="confirmarMsg">
+ <div class="sheet"><div class="sheet-head"><h2 id="confirmarTitle">Confirmar</h2>
+ <button type="button" class="fechar" id="confirmarFechar" aria-label="Cancelar e fechar">×</button></div>
+ <div class="sheet-body"><p class="confirmar-msg" id="confirmarMsg"></p></div>
+ <div class="sheet-foot"><div class="confirmar-acoes">
+  <button type="button" class="btn claro" id="confirmarCancelar">Cancelar</button>
+  <button type="button" class="btn prim" id="confirmarOk">Confirmar</button>
+ </div></div></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="printArea" aria-hidden="true"></div>
 <script>
@@ -693,6 +711,43 @@ function closeModal(id){$(id).classList.remove('open');
  if(!document.querySelector('.modal.open'))
   document.body.style.overflow=(typeof adm!=='undefined'&&adm.aberto)?'hidden':'';
  if(ultimoFoco&&ultimoFoco.focus)ultimoFoco.focus()}
+/* Confirmacao dentro da pagina, no lugar da confirmacao nativa (que alguns
+   navegadores/automacao cancelam sozinhos). Retorna Promise<boolean>:
+   Confirmar=true; Cancelar/X/Esc/fundo=false. Foco inicial no Cancelar
+   (acao segura), preso no modal pelo Tab global, volta ao elemento de
+   origem ao fechar. Chamadas em sequencia entram na fila, sem travar. */
+var confirmarFila=[],confirmarAtual=null;
+function confirmarAcao(mensagem,opcoes){
+ opcoes=opcoes||{};
+ return new Promise(function(resolve){
+  confirmarFila.push({mensagem:String(mensagem||''),titulo:opcoes.titulo||'Confirmar',
+   confirmar:opcoes.confirmar||'Confirmar',cancelar:opcoes.cancelar||'Cancelar',
+   perigo:!!opcoes.perigo,resolve:resolve,origem:document.activeElement});
+  mostrarProximaConfirmacao()})}
+function mostrarProximaConfirmacao(){
+ if(confirmarAtual||!confirmarFila.length)return;
+ confirmarAtual=confirmarFila.shift();
+ $('confirmarTitle').textContent=confirmarAtual.titulo;
+ $('confirmarMsg').textContent=confirmarAtual.mensagem;
+ $('confirmarCancelar').textContent=confirmarAtual.cancelar;
+ var ok=$('confirmarOk');ok.textContent=confirmarAtual.confirmar;
+ ok.className='btn '+(confirmarAtual.perigo?'perigo':'prim');
+ $('confirmarModal').classList.add('open');
+ document.body.style.overflow='hidden';
+ setTimeout(function(){$('confirmarCancelar').focus()},60)}
+function resolverConfirmacao(valor){
+ if(!confirmarAtual)return;
+ var atual=confirmarAtual;confirmarAtual=null;
+ $('confirmarModal').classList.remove('open');
+ if(!document.querySelector('.modal.open'))
+  document.body.style.overflow=(typeof adm!=='undefined'&&adm.aberto)?'hidden':'';
+ if(atual.origem&&atual.origem.focus)atual.origem.focus();
+ atual.resolve(!!valor);
+ mostrarProximaConfirmacao()}
+document.addEventListener('click',function(e){
+ if(e.target.id==='confirmarOk')resolverConfirmacao(true);
+ else if(e.target.id==='confirmarCancelar'||e.target.id==='confirmarFechar')
+  resolverConfirmacao(false)});
 function beep(freq,dur){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  var ctx=beep.ctx||(beep.ctx=new C());if(ctx.state==='suspended')ctx.resume();
  var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq||880;
@@ -1155,7 +1210,7 @@ async function depoisLoginGoogle(user){if(!user)return;authUser=user;
  if(typeof adm!=='undefined'&&adm.aberto)renderAdmGate();
  else if(isAdmin())entrarAdm()}
 function isAdmin(){return !!(authUser&&authUser.email&&authUser.email.toLowerCase()===ADMIN_EMAIL)}
-async function logout(){if(!confirm('Sair? O carrinho e os pedidos acompanhados neste aparelho serão limpos.'))return;
+async function logout(){if(!(await confirmarAcao('Sair? O carrinho e os pedidos acompanhados neste aparelho serão limpos.',{titulo:'Sair da conta',confirmar:'Sair'})))return;
  try{if(auth&&FBX)await withTimeout(FBX.signOut(auth),5000)}catch(e){}
  authUser=null;profile=null;try{localStorage.removeItem('bistro_customer_profile');
  localStorage.removeItem('bistro_customer')}catch(e){}cart=[];persistCart();
@@ -1607,11 +1662,12 @@ async function admProdutoAcao(act,id){var p=adm.productsAll.find(function(x){ret
  if(act==='toggle'){try{await withTimeout(FBX.updateDoc(FBX.doc(db,FB.products,id),{active:!p.active}),8000);
    toast(p.active?'Produto desativado.':'Produto ativado.')}
   catch(e){toast('Não consegui alterar ('+(e.code||'erro')+').',7000)}return}
- if(act==='del'){if(!confirm('Excluir “'+p.name+'” para sempre? Para só esconder, use Desativar.'))return;
+ if(act==='del'){if(!(await confirmarAcao('Excluir “'+p.name+'” para sempre? Para só esconder, use Desativar.',{titulo:'Excluir produto',confirmar:'Excluir',perigo:true})))return;
   try{await withTimeout(FBX.deleteDoc(FBX.doc(db,FB.products,id)),8000);toast('Produto excluído.')}
   catch(e){toast('Não consegui excluir ('+(e.code||'erro')+').',7000)}}}
 async function admCardapioTodo(ativar){
- if(!confirm(ativar?'Reativar todos os produtos?':'Desativar TODOS os produtos e fechar o cardápio?'))return;
+ if(!(await confirmarAcao(ativar?'Reativar todos os produtos?':'Desativar TODOS os produtos e fechar o cardápio?',
+  {titulo:ativar?'Reativar cardápio':'Fechar cardápio',confirmar:ativar?'Reativar todos':'Desativar todos',perigo:!ativar})))return;
  var ok=0,falha=0;
  for(var i=0;i<adm.productsAll.length;i++){
   try{await withTimeout(FBX.updateDoc(FBX.doc(db,FB.products,adm.productsAll[i].id),{active:ativar}),8000);ok++}
@@ -1691,9 +1747,10 @@ async function importarCardapioLegado(){
   var copiarTel=telefoneValido(telAntigo)&&!digits(settings.whatsapp||settings.phone||settings.telefone);
   var copiarPix=!!pixAntigo&&!pixKeyAtual();
   if(!itens.length){if(msg)msg.textContent='Não encontrei produtos válidos no cardápio antigo. Nada foi copiado.';return}
-  if(!confirm('Copiar '+itens.length+' produto(s) do cardápio atual para o Bistrô (bistro_products, mesmos IDs)'+
+  if(!(await confirmarAcao('Copiar '+itens.length+' produto(s) do cardápio atual para o Bistrô (bistro_products, mesmos IDs)'+
    (copiarTel||copiarPix?' + '+(copiarTel?'WhatsApp':'')+(copiarTel&&copiarPix?' e ':'')+(copiarPix?'chave Pix':'')+' atuais':'')+
-   '?\n\nA origem NÃO é apagada nem alterada. Nome, status aberto/fechado, endereço, logo e horários da outra loja NÃO são copiados. Produto de mesmo ID já no Bistrô será sobrescrito.')){if(msg)msg.textContent='Importação cancelada. Nada foi copiado.';return}
+   '?\n\nA origem NÃO é apagada nem alterada. Nome, status aberto/fechado, endereço, logo e horários da outra loja NÃO são copiados. Produto de mesmo ID já no Bistrô será sobrescrito.',
+   {titulo:'Importar cardápio para o Bistrô',confirmar:'Importar'}))){if(msg)msg.textContent='Importação cancelada. Nada foi copiado.';return}
   if(msg)msg.textContent='Copiando '+itens.length+' produto(s) para o Bistrô…';
   var ok=0,falha=0,primeiroErro='';
   for(var i=0;i<itens.length;i++){
@@ -1847,8 +1904,9 @@ async function backupImportar(file){var msg=$('backupMsg');
    (antigo.aceitos.length?'só entra '+antigo.aceitos.join(' e ')+'. ':'nada entra. ')+
    (antigo.descartados.length?'Descartado do arquivo: '+antigo.descartados.join(', ')+'. ':'')+
    (antigo.preservados.length?'Preservado: '+antigo.preservados.join('; ')+'.':''):'';
-  if(!confirm('Importar '+dados.products.length+' produto(s)'+(dados.settings?' + configurações':'')+
-   '? Produtos atuais fora do arquivo NÃO serão apagados.'+avisoAntigo))return;
+  if(!(await confirmarAcao('Importar '+dados.products.length+' produto(s)'+(dados.settings?' + configurações':'')+
+   '? Produtos atuais fora do arquivo NÃO serão apagados.'+avisoAntigo,
+   {titulo:'Importar backup',confirmar:'Importar'})))return;
   var ok=0,falha=0;
   for(var i=0;i<dados.products.length;i++){var p=Object.assign({},dados.products[i]);
    var id=p.id?String(p.id):null;delete p.id;
@@ -2240,12 +2298,16 @@ document.addEventListener('click',function(e){
  var img=e.target.closest&&e.target.closest('img[data-fallback]');
  var el=e.target.closest?e.target.closest('[data-act]'):null;
  if(el)acao(el.dataset.act,el);
- if(e.target.classList&&e.target.classList.contains('modal'))closeModal(e.target.id)});
+ if(e.target.classList&&e.target.classList.contains('modal')){
+  if(e.target.id==='confirmarModal')resolverConfirmacao(false);
+  else closeModal(e.target.id)}});
 document.addEventListener('error',function(e){
  var t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.fallback){t.onerror=null;t.src=PLACEHOLDER}},true);
 document.addEventListener('keydown',function(e){
- if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(function(m){closeModal(m.id)});
- if(e.key==='Tab'){var m=document.querySelector('.modal.open');if(!m)return;
+ if(e.key==='Escape'){
+  if($('confirmarModal').classList.contains('open')){resolverConfirmacao(false);return}
+  document.querySelectorAll('.modal.open').forEach(function(m){closeModal(m.id)})}
+ if(e.key==='Tab'){var m=$('confirmarModal').classList.contains('open')?$('confirmarModal'):document.querySelector('.modal.open');if(!m)return;
   var f=[].filter.call(m.querySelectorAll('button,input,select,textarea,a[href]'),
    function(x){return!x.disabled&&x.offsetParent!==null});
   if(!f.length)return;var primeiro=f[0],ultimo=f[f.length-1];
