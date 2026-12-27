@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#3d1a12">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <title>Bistrô Gourmet - Painel do Administrador</title>
+    <script>try { if (localStorage.getItem('bistro_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .fade-in { animation: fadeIn .25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .new-flash { animation: flash 1.6s ease-out; }
+        @keyframes flash { 0% { box-shadow: 0 0 0 4px #facc15; } 100% { box-shadow: 0 0 0 0 transparent; } }
+        
+        /* Efeito piscante diferenciado para pedidos pendentes/não atendidos na cozinha */
+        .kitchen-pulsing { animation: kitchenBlink 1.1s infinite ease-in-out; border-width: 3px !important; }
+        @keyframes kitchenBlink { 
+            0%, 100% { border-color: #ef4444; background-color: #fef2f2; box-shadow: 0 0 16px rgba(239, 68, 68, 0.5); transform: scale(1.01); } 
+            50% { border-color: #f59e0b; background-color: #fffbeb; box-shadow: 0 0 6px rgba(245, 158, 11, 0.3); transform: scale(1.0); } 
+        }
+        
+        .client-name-blink { animation: textBlink 0.7s infinite alternate; color: #b91c1c !important; }
+        @keyframes textBlink { 
+            0% { opacity: 0.3; transform: scale(0.98); } 
+            100% { opacity: 1; transform: scale(1.02); } 
+        }
+        @media print {
+            body * { visibility: hidden; }
+            .print-area, .print-area * { visibility: visible; }
+            .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+
+        /* ===== Tema escuro ===== */
+        html.dark { color-scheme: dark; }
+        html.dark body { background:#0f172a; color:#e5e7eb; }
+        html.dark .bg-white { background-color:#1e293b; }
+        html.dark .bg-gray-50 { background-color:#273449; }
+        html.dark .bg-gray-100 { background-color:#2b3a50; }
+        html.dark .bg-gray-200 { background-color:#334155; }
+        html.dark .bg-gray-300 { background-color:#475569; }
+        html.dark .hover\:bg-gray-50:hover, html.dark .hover\:bg-gray-100:hover { background-color:#334155; }
+        html.dark .hover\:bg-gray-200:hover, html.dark .hover\:bg-gray-300:hover { background-color:#475569; }
+        html.dark .bg-amber-50, html.dark .bg-amber-50\/70 { background-color:#3a2f1a; }
+        html.dark .bg-yellow-50 { background-color:#3a3217; }
+        html.dark .text-gray-800, html.dark .text-gray-700 { color:#f1f5f9; }
+        html.dark .text-gray-600, html.dark .text-gray-500, html.dark .text-gray-400 { color:#a3b0c2; }
+        html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800 { color:#fbbf24; }
+        html.dark .bg-yellow-400.text-amber-950, html.dark .bg-yellow-500.text-amber-950 { color:#451a03; }
+        html.dark .text-yellow-900 { color:#fde68a; }
+        html.dark .text-red-700 { color:#f87171; }
+        html.dark .text-green-700 { color:#4ade80; }
+        html.dark .text-blue-700 { color:#60a5fa; }
+        html.dark .text-indigo-700 { color:#a5b4fc; }
+        html.dark .text-amber-700 { color:#fbbf24; }
+        html.dark .border-gray-200, html.dark .border-gray-300, html.dark .border-t, html.dark .border-b { border-color:#334155; }
+        html.dark .border:not([class*="border-"]) { border-color:#334155; }
+        html.dark input:not([type=checkbox]):not([type=radio]), html.dark select, html.dark textarea { background-color:#0f172a; color:#f1f5f9; border-color:#475569; }
+        html.dark input.bg-gray-100 { background-color:#2b3a50; }
+        html.dark ::placeholder { color:#64748b; }
+    
+        /* ===== Clean operacional 26/12/2026 (base antiga, Operate) =====
+           Creme + vinho/marrom + laranja queimado; serifada só no título;
+           abas pílulas todas visíveis; toque>=44; sem vidro no ADM.
+           Skills: ui-ux-pro-max, design-system, impeccable Operate. */
+        :root{--creme:#fbf7ee;--vinho:#3d1a12;--terracota:#c2410c;--linha:#eadfc9}
+        body{background:var(--creme)}
+        html.dark body{background:#171008}
+        .serifada{font-family:Georgia,'Times New Roman',serif}
+        .serifada em{font-style:italic;color:#fdba74}
+        button{min-height:44px}
+        input,select,textarea{font-size:16px}
+        @media(min-width:640px){input,select,textarea{font-size:14px}}
+        #tabBar{display:grid;grid-template-columns:repeat(2,1fr);overflow:visible}
+        @media(min-width:640px){#tabBar{grid-template-columns:repeat(5,1fr)}}
+        .tab-btn{border-radius:999px!important;min-height:48px;white-space:normal!important;line-height:1.2}
+        @media(prefers-reduced-motion:reduce){
+            .kitchen-pulsing,.client-name-blink,.fade-in,.new-flash{animation:none!important}}
+</style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col p-4 sm:p-6">
+
+    <div id="fatalBanner" class="hidden bg-red-600 text-white text-xs font-bold p-3 rounded-xl mb-4"></div>
+
+    <!-- Entrada do ADM (26/12/2026): o Adm.html antigo não tinha login.
+         Só o e-mail administrador entra; as telas depois são as mesmas. -->
+    <section id="admGate" class="max-w-md w-full mx-auto mt-10 bg-white rounded-3xl border shadow-lg p-6 space-y-4">
+        <div class="text-center space-y-1">
+            <div class="w-14 h-14 mx-auto rounded-full bg-amber-950 text-yellow-300 border-2 border-yellow-500 flex items-center justify-center font-black text-lg" aria-hidden="true">BG</div>
+            <h1 class="serifada text-2xl font-bold">Bistrô <em>Gourmet</em></h1>
+            <p class="text-xs text-gray-600 font-semibold">Painel do restaurante — entre com a conta Google administradora.</p>
+        </div>
+        <div id="arquivoAvisoAdm" class="hidden bg-amber-50 border-2 border-amber-400 rounded-xl p-3 space-y-2 text-xs" role="alert">
+            <p class="font-bold text-amber-950">Você abriu o arquivo baixado. O login do Google e o painel só funcionam no link online.</p>
+            <div class="flex gap-2">
+                <a class="flex-1 text-center bg-amber-900 text-yellow-400 font-extrabold py-3 rounded-xl" href="https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/Adm.html">Abrir painel online</a>
+                <button type="button" onclick="copyAdmLink()" class="flex-1 bg-white border border-amber-300 text-amber-900 font-bold py-3 rounded-xl">Copiar link</button>
+            </div>
+        </div>
+        <p id="admLoginMsg" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-bold rounded-xl p-3" role="alert"></p>
+        <button type="button" id="admGoogleBtn" onclick="loginAdminGoogle()" class="w-full bg-white hover:bg-gray-50 text-gray-800 border-2 border-gray-300 font-bold py-3 px-4 rounded-full flex items-center justify-center gap-3 shadow-sm transition">
+            <i class="fa-brands fa-google text-red-500"></i> Entrar com Google
+        </button>
+        <p class="text-[11px] text-gray-500 text-center">Só o e-mail administrador vê pedidos, chamados, caixa e configurações.</p>
+    </section>
+
+    <div id="admApp" class="hidden flex-col">
+
+    <header class="bg-amber-900 text-white p-4 sm:p-5 rounded-2xl shadow-lg flex flex-col sm:flex-row justify-between items-center mb-6 gap-3">
+        <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-yellow-400 flex items-center gap-2">
+                <i class="fa-solid fa-utensils"></i> <span class="serifada">Bistrô <em>Gourmet</em> — Painel Admin</span>
+            </h1>
+            <p class="text-xs text-amber-200">Sincronização em Tempo Real | WhatsApp Oficial: <span id="admWhatsHeader">(62) 99306-7443</span></p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap justify-center">
+            <div class="flex items-center gap-1 bg-black/20 rounded-full p-1 text-xs font-bold" title="Status do estabelecimento exibido ao cliente">
+                <span class="px-2 text-amber-200 hidden sm:inline"><i class="fa-solid fa-store"></i> Loja:</span>
+                <button data-st="auto" onclick="setStoreStatus('auto')" class="st-btn px-3 py-1 rounded-full transition">Auto</button>
+                <button data-st="open" onclick="setStoreStatus('open')" class="st-btn px-3 py-1 rounded-full transition">Aberto</button>
+                <button data-st="closed" onclick="setStoreStatus('closed')" class="st-btn px-3 py-1 rounded-full transition">Fechado</button>
+            </div>
+            <button id="themeBtn" onclick="toggleTheme()" class="bg-white/10 hover:bg-white/20 text-xs px-3 py-1.5 rounded-full font-bold border border-white/20 transition" title="Alternar tema escuro"><i class="fa-solid fa-moon"></i></button>
+            <button id="soundBtn" onclick="toggleSound()" class="bg-white/10 hover:bg-white/20 text-xs px-3 py-1.5 rounded-full font-bold border border-white/20 transition" title="Alerta sonoro de novos pedidos">
+                <i class="fa-solid fa-volume-high"></i> Som
+            </button>
+            <button id="admLogoutBtn" onclick="logoutAdmin()" class="bg-white/10 hover:bg-white/20 text-xs px-3 py-1.5 rounded-full font-bold border border-white/20 transition" title="Sair da conta administradora">
+                <i class="fa-solid fa-right-from-bracket"></i> Sair
+            </button>
+            <span id="connStatus" class="bg-gray-500/20 text-gray-300 text-xs px-3 py-1.5 rounded-full font-bold flex items-center gap-1.5 border border-gray-500/30">
+                <span class="w-2 h-2 rounded-full bg-gray-400"></span> Conectando...
+            </span>
+        </div>
+    </header>
+
+    <div class="flex gap-2 border-b border-gray-200 pb-3 overflow-x-auto mb-6" id="tabBar">
+        <button data-tab="kitchen" onclick="switchAdminTab('kitchen')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+            🍝 Cozinha Bistrô <span id="kitchenPrBadge" class="bg-yellow-400 text-amber-950 px-1.5 py-0.5 rounded-full text-[10px] ml-1 hidden">0</span>
+        </button>
+        <button data-tab="waiter" onclick="switchAdminTab('waiter')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap">
+            🔔 Chamados <span id="waiterBadgeCount" class="bg-red-600 text-white px-1.5 py-0.5 rounded-full text-[10px] ml-1 hidden">0</span>
+        </button>
+        <button data-tab="cashier" onclick="switchAdminTab('cashier')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap">📊 Balanço & Caixa</button>
+        <button data-tab="menu" onclick="switchAdminTab('menu')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap">📖 Cardápio Bistrô</button>
+        <button data-tab="config" onclick="switchAdminTab('config')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap">⚙️ Dados & QR Code Mesas</button>
+    </div>
+
+    <!-- Aba 1: Cozinha -->
+    <div id="tab-kitchen" class="space-y-4">
+        <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+            <div>
+                <h3 class="font-bold text-xs sm:text-sm text-amber-950">Comandas e Pedidos (KDS Bistrô)</h3>
+                <p class="text-[11px] text-amber-800">Atualização automática em tempo real. Novos pedidos tocam um alerta.</p>
+            </div>
+            <div class="flex gap-2 flex-wrap items-center">
+                <div class="flex bg-white rounded-xl border overflow-hidden text-xs font-bold" id="kitchenFilters">
+                    <button data-f="active" onclick="setKitchenFilter('active')" class="kf px-3 py-2">Ativos</button>
+                    <button data-f="done" onclick="setKitchenFilter('done')" class="kf px-3 py-2">Finalizados</button>
+                    <button data-f="all" onclick="setKitchenFilter('all')" class="kf px-3 py-2">Todos</button>
+                </div>
+                <button onclick="clearFinishedOrders()" class="text-xs bg-amber-900 hover:bg-amber-950 text-white font-bold px-3.5 py-2 rounded-xl transition shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-broom"></i> Limpar Finalizados
+                </button>
+            </div>
+        </div>
+        <div id="kitchenOrdersList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- Aba 2: Chamados -->
+    <div id="tab-waiter" class="hidden space-y-4">
+        <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border">
+            <h3 class="font-bold text-sm text-gray-700">Mesas Solicitando Atendimento</h3>
+            <button onclick="clearAllWaiterCalls()" class="text-xs bg-gray-200 hover:bg-gray-300 px-3 py-1.5 rounded-xl font-bold transition">Limpar Todos</button>
+        </div>
+        <div id="waiterCallsList" class="space-y-3"></div>
+    </div>
+
+    <!-- Aba 3: Caixa -->
+    <div id="tab-cashier" class="hidden space-y-5">
+        <div class="bg-gradient-to-r from-amber-900 to-amber-950 text-white p-5 rounded-2xl shadow-lg space-y-4">
+            <div class="flex justify-between items-center border-b border-amber-700/60 pb-3">
+                <div>
+                    <span class="text-xs text-yellow-300 font-bold uppercase block">Faturamento (pedidos finalizados)</span>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold" id="cashTotalRevenue">R$ 0,00</h3>
+                    <span class="text-[11px] text-amber-200">Em andamento: <b id="cashOpenValue">R$ 0,00</b></span>
+                </div>
+                <button onclick="resetDailyCashier()" class="bg-amber-950 hover:bg-black/50 text-yellow-400 font-bold px-3.5 py-2 rounded-xl text-xs border border-amber-700 transition">Fechar Caixa</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-xs">
+                <div class="bg-white/10 p-3 rounded-xl"><span class="text-gray-300 text-[10px] block">Pedidos (total)</span><span id="cashTotalOrders" class="font-extrabold text-base sm:text-lg">0</span></div>
+                <div class="bg-white/10 p-3 rounded-xl"><span class="text-gray-300 text-[10px] block">Ticket Médio</span><span id="cashAverageTicket" class="font-extrabold text-base sm:text-lg">R$ 0,00</span></div>
+                <div class="bg-white/10 p-3 rounded-xl"><span class="text-gray-300 text-[10px] block">Finalizados</span><span id="cashDeliveredOrders" class="font-extrabold text-base sm:text-lg text-green-400">0</span></div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border space-y-3 text-xs shadow-sm">
+            <h4 class="font-bold text-gray-800 text-sm border-b pb-2">Formas de Pagamento (finalizados)</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div class="bg-gray-50 p-3.5 rounded-xl border"><span class="text-gray-500 block">PIX</span><span id="payPixTotal" class="font-extrabold text-green-700 text-sm">R$ 0,00</span></div>
+                <div class="bg-gray-50 p-3.5 rounded-xl border"><span class="text-gray-500 block">Crédito</span><span id="payCreditTotal" class="font-extrabold text-blue-700 text-sm">R$ 0,00</span></div>
+                <div class="bg-gray-50 p-3.5 rounded-xl border"><span class="text-gray-500 block">Débito</span><span id="payDebitTotal" class="font-extrabold text-indigo-700 text-sm">R$ 0,00</span></div>
+                <div class="bg-gray-50 p-3.5 rounded-xl border"><span class="text-gray-500 block">Dinheiro</span><span id="payCashTotal" class="font-extrabold text-amber-700 text-sm">R$ 0,00</span></div>
+                <div class="bg-gray-50 p-3.5 rounded-xl border"><span class="text-gray-500 block">Outros</span><span id="payOtherTotal" class="font-extrabold text-gray-700 text-sm">R$ 0,00</span></div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border space-y-3 text-xs shadow-sm">
+            <h4 class="font-bold text-gray-800 text-sm border-b pb-2">Histórico de Comandas</h4>
+            <div id="cashierTransactionsList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border space-y-3 text-xs shadow-sm">
+            <h4 class="font-bold text-gray-800 text-sm border-b pb-2">Últimos Fechamentos de Caixa</h4>
+            <div id="closuresList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Aba 4: Cardápio -->
+    <div id="tab-menu" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
+            <h3 class="font-bold text-sm text-amber-900 flex items-center gap-2"><i class="fa-solid fa-plus-circle"></i> Adicionar Item ao Cardápio</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1">Nome do Item *</label>
+                    <input type="text" id="newProdName" placeholder="Ex: Refrigerante Lata" class="w-full p-2.5 border rounded-xl outline-none focus:ring-1 focus:ring-amber-700">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Categoria *</label>
+                    <select id="newProdCat" class="w-full p-2.5 border rounded-xl outline-none focus:ring-1 focus:ring-amber-700">
+                        <option value="macarrao">🍝 Macarrão</option>
+                        <option value="cuscuz">🍲 Cuscuz Recheado</option>
+                        <option value="tapioca">🌮 Tapioca Recheada</option>
+                        <option value="porcoes">🍟 Porções</option>
+                        <option value="frios">🧀 Frios</option>
+                        <option value="suco">🥤 Sucos</option>
+                        <option value="creme">🍨 Cremes</option>
+                        <option value="drinks">🍹 Drinks & Bebidas</option>
+                    </select>
+                </div>
+                <div id="newProdSinglePriceWrap">
+                    <label class="block font-semibold mb-1">Preço (R$) *</label>
+                    <input type="number" step="0.50" min="0" id="newProdPrice" placeholder="18.00" class="w-full p-2.5 border rounded-xl outline-none focus:ring-1 focus:ring-amber-700">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Foto do Produto</label>
+                    <input type="file" id="newProdFile" accept="image/*" class="w-full text-xs p-1.5 border rounded-xl bg-gray-50">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-semibold mb-1">Descrição / Ingredientes</label>
+                    <input type="text" id="newProdDesc" placeholder="Ingredientes e detalhes..." class="w-full p-2.5 border rounded-xl outline-none focus:ring-1 focus:ring-amber-700">
+                </div>
+
+                <!-- Opção de Múltipla Escolha ao Adicionar -->
+                <div class="sm:col-span-2 bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-3">
+                    <label class="flex items-center gap-2 cursor-pointer font-bold text-amber-950">
+                        <input type="checkbox" id="newProdHasOptions" onchange="toggleOptionsBuilder('new')" class="w-4 h-4 accent-amber-900">
+                        <span>Este item possui opções de múltipla escolha (ex: Coca-Cola, Sukita, sabores/tamanhos com preços individuais)</span>
+                    </label>
+
+                    <div id="newOptionsBox" class="hidden space-y-2.5 pt-2 border-t border-amber-200">
+                        <p class="text-[11px] text-amber-900">Cadastre cada produto/opção que o cliente poderá escolher ao adicionar ao carrinho:</p>
+                        <div id="newOptionsList" class="space-y-2"></div>
+                        <button type="button" onclick="addOptionRow('newOptionsList')" class="bg-amber-900 hover:bg-amber-950 text-yellow-400 font-bold px-3 py-1.5 rounded-lg text-[11px] inline-flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-plus"></i> Adicionar Opção
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <button id="addProdBtn" onclick="saveNewProduct()" class="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-xl text-xs transition shadow">
+                Adicionar Produto
+            </button>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                <h3 class="font-bold text-sm text-gray-700">Itens do Cardápio <span id="menuCount" class="text-gray-400 font-normal"></span></h3>
+                <input type="search" id="menuSearch" oninput="renderAdminMenuList()" placeholder="Buscar item..." class="text-xs p-2 border rounded-xl outline-none w-full sm:w-56">
+            </div>
+            <div id="adminMenuList" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Aba 5: Dados & QR -->
+    <div id="tab-config" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border space-y-4 text-xs shadow-sm">
+            <h3 class="font-bold text-sm text-gray-800 border-b pb-2">Dados do Estabelecimento & Sincronização</h3>
+            <div>
+                <label class="block font-semibold mb-1">Nome do Estabelecimento</label>
+                <input type="text" id="cfgStoreName" value="Bistrô Gourmet" class="w-full p-2.5 border rounded-xl outline-none bg-gray-50" readonly>
+            </div>
+            <div>
+                <label class="block font-semibold mb-1" for="cfgStorePhone">Telefone WhatsApp Oficial (com DDD)</label>
+                <input type="tel" inputmode="tel" id="cfgStorePhone" placeholder="(62) 99999-9999" class="w-full p-2.5 border rounded-xl outline-none font-bold text-amber-900">
+            </div>
+            <div>
+                <label class="block font-semibold mb-1" for="cfgPix">Chave Pix (vazia = Pix some do cardápio)</label>
+                <input type="text" id="cfgPix" class="w-full p-2.5 border rounded-xl outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold mb-1" for="cfgOpenTime">Abre às (todos os dias)</label>
+                    <input type="time" id="cfgOpenTime" class="w-full p-2.5 border rounded-xl outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1" for="cfgCloseTime">Fecha às</label>
+                    <input type="time" id="cfgCloseTime" class="w-full p-2.5 border rounded-xl outline-none">
+                </div>
+            </div>
+            <p class="text-[11px] text-gray-500">Horário vazio = “horário não cadastrado” no cardápio (a loja não fecha sozinha). Se já houver horário por dia cadastrado, ele continua valendo.</p>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-3">
+                <label class="flex items-center gap-2 cursor-pointer font-bold text-amber-950">
+                    <input type="checkbox" id="cfgPastaOn" class="w-5 h-5 accent-amber-900">
+                    <span>Macarrão montável ativo no cardápio</span>
+                </label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div><label class="block font-semibold mb-1" for="cfgPastaHalf">Meio (R$)</label>
+                    <input type="number" step="0.50" min="0" id="cfgPastaHalf" class="w-full p-2.5 border rounded-xl outline-none"></div>
+                    <div><label class="block font-semibold mb-1" for="cfgPastaFull">Inteiro (R$)</label>
+                    <input type="number" step="0.50" min="0" id="cfgPastaFull" class="w-full p-2.5 border rounded-xl outline-none"></div>
+                    <div><label class="block font-semibold mb-1" for="cfgPastaBacon">Bacon + (R$)</label>
+                    <input type="number" step="0.50" min="0" id="cfgPastaBacon" class="w-full p-2.5 border rounded-xl outline-none"></div>
+                    <div><label class="block font-semibold mb-1" for="cfgPastaCarne">Carne seca + (R$)</label>
+                    <input type="number" step="0.50" min="0" id="cfgPastaCarne" class="w-full p-2.5 border rounded-xl outline-none"></div>
+                </div>
+            </div>
+            <div>
+                <label class="block font-semibold mb-1">Link Avaliação Google</label>
+                <input type="url" id="cfgGoogleUrl" placeholder="https://g.page/r/..." class="w-full p-2.5 border rounded-xl outline-none">
+            </div>
+            <div>
+                <label class="block font-semibold mb-1">Link para Download do Arquivo / App (Painel do Cliente)</label>
+                <input type="url" id="cfgDownloadUrl" placeholder="https://..." class="w-full p-2.5 border rounded-xl outline-none">
+            </div>
+            <p class="text-[11px] text-gray-500">O cabeçalho do cardápio não usa mais foto de capa (pedido de 26/12/2026). A imagem guardada na configuração é preservada, só não é exibida.</p>
+            <button id="saveCfgBtn" onclick="saveStoreConfigData()" class="bg-amber-900 hover:bg-amber-950 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-xl text-xs transition shadow flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Salvar e Sincronizar com Banco de Dados
+            </button>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border space-y-4 text-xs shadow-sm">
+            <div class="border-b pb-2">
+                <h3 class="font-bold text-sm text-amber-900 flex items-center gap-2">
+                    <i class="fa-solid fa-qrcode text-base"></i> Gerador de QR Code de Mesas (Bistrô Gourmet)
+                </h3>
+                <p class="text-gray-500 text-[11px]">Gerar QR Code para <strong>Mesa Gourmet (1 a 5)</strong> ou <strong>Mesas Padrão (6 a 30)</strong>.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-gray-50 p-4 rounded-xl border">
+                <div class="space-y-3 w-full sm:w-auto">
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-1">Tipo de Mesa:</label>
+                        <select id="qrMesaTypeSelect" onchange="onQrTypeChange()" class="w-full p-2.5 border-2 border-amber-800 rounded-xl font-bold bg-white">
+                            <option value="bistro">🍝 Mesa Gourmet (1 a 5)</option>
+                            <option value="padrao" selected>🪑 Mesa Padrão (6 a 30)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-1">Número da Mesa:</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="stepMesa(-1)" class="bg-amber-900 hover:bg-amber-950 text-white w-10 h-10 rounded-xl font-extrabold text-base">−</button>
+                            <select id="qrMesaInput" onchange="generateQrCodeForTable()" class="flex-1 sm:w-32 text-center border-2 border-amber-800 p-2 rounded-xl font-extrabold text-base outline-none bg-white"></select>
+                            <button type="button" onclick="stepMesa(1)" class="bg-amber-900 hover:bg-amber-950 text-white w-10 h-10 rounded-xl font-extrabold text-base">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center justify-center p-3 bg-white border-2 border-dashed border-gray-300 rounded-2xl shadow-sm print-area">
+                    <div id="qrcode" class="p-1"></div>
+                    <span class="text-[11px] text-amber-900 font-extrabold mt-2"><span id="qrTableLabel">Mesa 6</span></span>
+                </div>
+
+                <div class="flex sm:flex-col gap-2">
+                    <button onclick="downloadQr()" class="bg-amber-900 hover:bg-amber-950 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow"><i class="fa-solid fa-download"></i> Baixar PNG</button>
+                    <button onclick="window.print()" class="bg-gray-200 hover:bg-gray-300 font-bold px-4 py-2.5 rounded-xl text-xs transition"><i class="fa-solid fa-print"></i> Imprimir</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block font-semibold text-gray-700">Link Direto da Mesa:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="clientPanelLinkInput" readonly class="w-full p-2.5 bg-gray-100 border rounded-xl text-xs font-mono select-all">
+                    <button onclick="copyClientPanelLink()" class="bg-amber-900 hover:bg-amber-950 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition whitespace-nowrap shadow">Copiar Link</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Edição de Produto do Cardápio -->
+    <div id="editProductModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-extrabold text-sm text-amber-900 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i> Editar Item do Cardápio
+                </h3>
+                <button onclick="closeEditProductModal()" class="text-gray-400 hover:text-gray-600 font-bold text-lg">&times;</button>
+            </div>
+
+            <input type="hidden" id="editProdId">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1">Nome do Item *</label>
+                    <input type="text" id="editProdName" class="w-full p-2.5 border rounded-xl outline-none focus:ring-1 focus:ring-amber-700">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Categoria *</label>
+                    <select id="editProdCat" class="w-full p-2.5 border rounded-xl outline-none focus:ring-1 focus:ring-amber-700">
+                        <option value="macarrao">🍝 Macarrão</option>
+                        <option value="cuscuz">🍲 Cuscuz Recheado</option>
+                        <option value="tapioca">🌮 Tapioca Recheada</option>
+                        <option value="porcoes">🍟 Porções</option>
+                        <option value="frios">🧀 Frios</option>
+                        <option value="suco">🥤 Sucos</option>
+                        <option value="creme">🍨 Cremes</option>
+                        <option value="drinks">🍹 Drinks & Bebidas</option>
+                    </select>
+                </div>
+                <div id="editProdSinglePriceWrap">
+                    <label class="block font-semibold mb-1">Preço (R$) *</label>
+                    <input type="number" step="0.50" min="0" id="editProdPrice" class="w-full p-2.5 border rounded-xl outline-none focus:ring-1 focus:ring-amber-700">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Trocar Foto (opcional)</label>
+                    <input type="file" id="editProdFile" accept="image/*" class="w-full text-xs p-1.5 border rounded-xl bg-gray-50">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-semibold mb-1">Descrição / Ingredientes</label>
+                    <input type="text" id="editProdDesc" class="w-full p-2.5 border rounded-xl outline-none focus:ring-1 focus:ring-amber-700">
+                </div>
+
+                <!-- Opções de Múltipla Escolha na Edição -->
+                <div class="sm:col-span-2 bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-3">
+                    <label class="flex items-center gap-2 cursor-pointer font-bold text-amber-950">
+                        <input type="checkbox" id="editProdHasOptions" onchange="toggleOptionsBuilder('edit')" class="w-4 h-4 accent-amber-900">
+                        <span>Múltipla escolha (opções com preços individuais)</span>
+                    </label>
+
+                    <div id="editOptionsBox" class="hidden space-y-2.5 pt-2 border-t border-amber-200">
+                        <div id="editOptionsList" class="space-y-2"></div>
+                        <button type="button" onclick="addOptionRow('editOptionsList')" class="bg-amber-900 hover:bg-amber-950 text-yellow-400 font-bold px-3 py-1.5 rounded-lg text-[11px] inline-flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-plus"></i> Adicionar Opção
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2 border-t">
+                <button type="button" onclick="closeEditProductModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 rounded-xl text-xs transition">Cancelar</button>
+                <button type="button" id="saveEditProdBtn" onclick="saveEditedProduct()" class="flex-1 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-xs transition shadow">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    </div><!-- /admApp -->
+
+    <!-- Confirmação na própria página (sem caixa nativa) -->
+    <div id="confirmarModal" class="fixed inset-0 bg-black/60 z-[80] hidden items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="confirmarMsg">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <p id="confirmarMsg" class="text-sm font-semibold whitespace-pre-line"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="confirmarCancelar" class="bg-gray-200 hover:bg-gray-300 font-bold py-3 rounded-full text-sm">Cancelar</button>
+                <button type="button" id="confirmarOk" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-full text-sm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const brl = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const CLIENT_BASE_URL = 'https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/';
+        const DEFAULT_IMG = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80';
+        const CATEGORIES = {
+            macarrao: '🍝 Macarrão', cuscuz: '🍲 Cuscuz Recheado', tapioca: '🌮 Tapioca Recheada',
+            porcoes: '🍟 Porções', frios: '🧀 Frios', suco: '🥤 Sucos', creme: '🍨 Cremes', drinks: '🍹 Drinks & Bebidas'
+        };
+
+        // Funções do construtor de opções de múltipla escolha
+        window.toggleOptionsBuilder = function (prefix) {
+            const checked = $(prefix + 'ProdHasOptions').checked;
+            $(prefix + 'OptionsBox').classList.toggle('hidden', !checked);
+            $(prefix + 'ProdSinglePriceWrap').classList.toggle('opacity-50', checked);
+            $(prefix + 'ProdPrice').disabled = checked;
+            const listEl = $(prefix + 'OptionsList');
+            if (checked && listEl.children.length === 0) {
+                addOptionRow(prefix + 'OptionsList');
+                addOptionRow(prefix + 'OptionsList');
+            }
+        };
+
+        window.addOptionRow = function (listId, name = '', price = '') {
+            const listEl = $(listId);
+            const row = document.createElement('div');
+            row.className = 'opt-row flex items-center gap-2';
+            row.innerHTML = `
+                <input type="text" placeholder="Nome (ex: Coca-Cola)" value="${esc(name)}" class="opt-name flex-1 p-2 border rounded-lg bg-white text-xs outline-none focus:ring-1 focus:ring-amber-700">
+                <div class="flex items-center gap-1 bg-white border rounded-lg px-2">
+                    <span class="text-gray-400 text-[11px]">R$</span>
+                    <input type="number" step="0.50" min="0" placeholder="0.00" value="${price !== '' ? Number(price).toFixed(2) : ''}" class="opt-price w-16 py-2 text-xs font-bold text-center outline-none">
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="bg-red-100 hover:bg-red-200 text-red-700 w-8 h-8 rounded-lg flex items-center justify-center transition" title="Remover opção">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+            listEl.appendChild(row);
+        };
+
+        function readOptionsFromList(listId) {
+            const rows = document.querySelectorAll(`#${listId} .opt-row`);
+            const options = [];
+            rows.forEach(r => {
+                const name = r.querySelector('.opt-name').value.trim();
+                const price = parseFloat(r.querySelector('.opt-price').value);
+                if (name && !isNaN(price) && price > 0) {
+                    options.push({ name, price });
+                }
+            });
+            return options;
+        }
+
+        function toast(msg, type = 'ok') {
+            const el = document.createElement('div');
+            el.className = `fade-in text-xs font-bold px-4 py-3 rounded-xl shadow-lg text-white ${type === 'err' ? 'bg-red-600' : 'bg-green-600'}`;
+            el.textContent = msg;
+            $('toasts').appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function setConn(state) {
+            const map = {
+                online:  ['bg-green-500/20 text-green-300 border-green-500/30', 'bg-green-400 animate-pulse', 'Firebase Conectado'],
+                offline: ['bg-yellow-500/20 text-yellow-300 border-yellow-500/30', 'bg-yellow-400', 'Offline (usando cache)'],
+                error:   ['bg-red-500/20 text-red-300 border-red-500/30', 'bg-red-400', 'Erro de conexão'],
+                wait:    ['bg-gray-500/20 text-gray-300 border-gray-500/30', 'bg-gray-400', 'Conectando...']
+            }[state];
+            const el = $('connStatus');
+            el.className = `text-xs px-3 py-1.5 rounded-full font-bold flex items-center gap-1.5 border ${map[0]}`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${map[1]}"></span> ${map[2]}`;
+        }
+
+        let soundOn = localStorage.getItem('bistro_sound') !== 'off';
+        let audioCtx = null;
+        function refreshSoundBtn() {
+            $('soundBtn').innerHTML = soundOn ? '<i class="fa-solid fa-volume-high"></i> Som' : '<i class="fa-solid fa-volume-xmark"></i> Mudo';
+        }
+        window.toggleSound = function () {
+            soundOn = !soundOn;
+            localStorage.setItem('bistro_sound', soundOn ? 'on' : 'off');
+            refreshSoundBtn();
+            if (soundOn) beep();
+        };
+        function beep(freq = 880) {
+            if (!soundOn) return;
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.connect(g); g.connect(audioCtx.destination);
+                o.frequency.value = freq; g.gain.value = 0.12;
+                o.start(); o.stop(audioCtx.currentTime + 0.25);
+            } catch (e) {}
+        }
+        refreshSoundBtn();
+
+        function resizeImage(file, max = 800, quality = 0.75, maxChars = 700000) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Formato de imagem não suportado. Use JPG ou PNG.'));
+                    img.onload = () => {
+                        let dim = max, q = quality, out;
+                        for (let i = 0; i < 8; i++) {
+                            const ratio = Math.min(1, dim / Math.max(img.width, img.height));
+                            const c = document.createElement('canvas');
+                            c.width = Math.max(1, Math.round(img.width * ratio));
+                            c.height = Math.max(1, Math.round(img.height * ratio));
+                            const ctx = c.getContext('2d');
+                            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+                            ctx.drawImage(img, 0, 0, c.width, c.height);
+                            out = c.toDataURL('image/jpeg', q);
+                            if (out.length <= maxChars) break;
+                            q = Math.max(0.4, q - 0.1); dim = Math.round(dim * 0.8);
+                        }
+                        resolve(out);
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.copyAdmLink = async function () {
+            const link = 'https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/Adm.html';
+            try { await navigator.clipboard.writeText(link); toast('Link copiado! Abra no navegador para entrar.'); }
+            catch (e) { toast('Copie o link: ' + link); }
+        };
+        /* Confirmação na página: caixa nativa é cancelada sozinha em
+           alguns navegadores e travava ações destrutivas. */
+        let confirmarResolve = null;
+        window.confirmarAcao = function (mensagem) {
+            return new Promise(resolve => {
+                confirmarResolve = resolve;
+                $('confirmarMsg').textContent = mensagem;
+                const m = $('confirmarModal');
+                m.classList.remove('hidden'); m.classList.add('flex');
+                setTimeout(() => $('confirmarCancelar').focus(), 60);
+            });
+        };
+        function fecharConfirmacao(valor) {
+            const m = $('confirmarModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            if (confirmarResolve) { const r = confirmarResolve; confirmarResolve = null; r(valor); }
+        }
+        document.addEventListener('click', e => {
+            if (e.target.id === 'confirmarOk') fecharConfirmacao(true);
+            else if (e.target.id === 'confirmarCancelar' || e.target.id === 'confirmarModal') fecharConfirmacao(false);
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && confirmarResolve) fecharConfirmacao(false);
+        });
+
+        function syncThemeIcon() {
+            $('themeBtn').innerHTML = document.documentElement.classList.contains('dark') ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+        }
+        window.toggleTheme = function () {
+            const dark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('bistro_theme', dark ? 'dark' : 'light'); } catch (e) {}
+            syncThemeIcon();
+        };
+        syncThemeIcon();
+
+        const TABS = ['kitchen', 'waiter', 'cashier', 'menu', 'config'];
+        const TAB_ON = 'tab-btn bg-amber-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap shadow-sm';
+        const TAB_OFF = 'tab-btn bg-gray-200 text-gray-700 hover:bg-gray-300 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap';
+        window.switchAdminTab = function (tab) {
+            TABS.forEach(t => $('tab-' + t).classList.toggle('hidden', t !== tab));
+            document.querySelectorAll('#tabBar .tab-btn').forEach(b => b.className = b.dataset.tab === tab ? TAB_ON : TAB_OFF);
+            localStorage.setItem('bistro_tab', tab);
+            if (tab === 'config') generateQrCodeForTable();
+        };
+
+        const MESA_RANGE = { bistro: [1, 5], padrao: [6, 30] };
+        function populateMesas(type, selected) {
+            const [min, max] = MESA_RANGE[type];
+            const sel = $('qrMesaInput');
+            let html = '';
+            for (let n = min; n <= max; n++) html += `<option value="${n}">${n}</option>`;
+            sel.innerHTML = html;
+            sel.value = (selected >= min && selected <= max) ? selected : min;
+        }
+        window.onQrTypeChange = function () {
+            populateMesas($('qrMesaTypeSelect').value);
+            generateQrCodeForTable();
+        };
+        window.stepMesa = function (d) {
+            const sel = $('qrMesaInput');
+            const idx = sel.selectedIndex + d;
+            if (idx < 0 || idx >= sel.options.length) return;
+            sel.selectedIndex = idx;
+            generateQrCodeForTable();
+        };
+        window.generateQrCodeForTable = function () {
+            const type = $('qrMesaTypeSelect')?.value || 'padrao';
+            const inputEl = $('qrMesaInput');
+            if (inputEl && !inputEl.options.length) populateMesas(type, type === 'bistro' ? 1 : 6);
+            const mesa = parseInt(inputEl?.value || '6', 10);
+            
+            const numStr = mesa < 10 ? `0${mesa}` : mesa;
+            const labelEl = $('qrTableLabel');
+            if (labelEl) labelEl.textContent = type === 'bistro' ? `Gourmet ${numStr}` : `Mesa ${mesa}`;
+            
+            const url = `${CLIENT_BASE_URL}?mesa=${mesa}&qr=1` + (type === 'bistro' ? '&tipo=massa' : ''); /* qr=1 trava a mesa no cliente */
+            const linkInput = $('clientPanelLinkInput');
+            if (linkInput) linkInput.value = url;
+            
+            const box = $('qrcode');
+            if (box) {
+                box.innerHTML = '';
+                if (typeof QRCode !== 'undefined') {
+                    try {
+                        new QRCode(box, { text: url, width: 160, height: 160, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+                    } catch (e) {
+                        console.error("Erro ao gerar QR Code:", e);
+                    }
+                }
+            }
+        };
+        window.downloadQr = function () {
+            const box = $('qrcode');
+            const canvas = box.querySelector('canvas');
+            const img = box.querySelector('img');
+            const src = canvas ? canvas.toDataURL('image/png') : (img && img.src);
+            if (!src) return toast('QR Code ainda não gerado.', 'err');
+            const a = document.createElement('a');
+            a.href = src;
+            a.download = ($('qrTableLabel').textContent || 'mesa').replace(/\s+/g, '_') + '.png';
+            a.click();
+        };
+        window.copyClientPanelLink = async function () {
+            const text = $('clientPanelLinkInput').value;
+            try { await navigator.clipboard.writeText(text); }
+            catch (e) { $('clientPanelLinkInput').select(); document.execCommand('copy'); }
+            toast('Link da mesa copiado!');
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('bistro_tab');
+            switchAdminTab(TABS.includes(saved) ? saved : 'kitchen');
+            setKitchenFilter(localStorage.getItem('bistro_kfilter') || 'active');
+            generateQrCodeForTable();
+            renderKitchenOrders(); renderWaiterCalls(); renderCashierDashboard(); renderAdminMenuList();
+        });
+    </script>
+
+    <script type="module">
+        const FB = 'https://www.gstatic.com/firebasejs/10.8.0/';
+        let fs, db, auth, authMod;
+        /* Separação da Tropical (26/12/2026): só bistro_*; Tropical intocada.
+           bistro_cashClosures exige regra própria (só admin) — texto pronto
+           em ferramentas/regras-firestore-bistro-20261226.md. */
+        const COL = { orders: 'bistro_orders', waiterCalls: 'bistro_waiterCalls',
+            products: 'bistro_products', cashClosures: 'bistro_cashClosures',
+            settings: ['bistro_settings', 'config'] };
+        const ADMIN_EMAIL = 'fabioaraujofg19@gmail.com';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDT9Rd0fSWkHJ15tFHp3lvpEJFt3ybJR6U",
+            authDomain: "tropical-lanches-d30b6.firebaseapp.com",
+            projectId: "tropical-lanches-d30b6",
+            storageBucket: "tropical-lanches-d30b6.firebasestorage.app",
+            messagingSenderId: "1021231264333",
+            appId: "1:1021231264333:web:d29bca6f754f08644ba204"
+        };
+
+        let orders = [], waiterCalls = [], products = [], closures = [];
+        let config = { name: 'Bistrô Gourmet', whatsapp: '5562993067443', googleUrl: '', downloadUrl: '' };
+        let kitchenFilter = 'active';
+
+        const isDelivery = o => o.deliveryType === 'Entrega em Domicílio';
+        const maxStatus = o => isDelivery(o) ? 4 : 3;
+        const curStatus = o => Math.max(1, Number(o.status) || 1);
+        const isCancelled = o => Number(o.status) === 0;
+        const isDone = o => isCancelled(o) || curStatus(o) >= maxStatus(o);
+        const statusLabel = o => {
+            const s = curStatus(o);
+            if (isCancelled(o)) return ['Cancelado', 'bg-gray-200 text-gray-600'];
+            if (s === 1) return ['Pendente', 'bg-red-100 text-red-800'];
+            if (s === 2) return ['Em Preparo', 'bg-yellow-100 text-yellow-800'];
+            if (isDelivery(o)) return s === 3 ? ['Saiu p/ Entrega', 'bg-blue-100 text-blue-800'] : ['Entregue', 'bg-green-100 text-green-800'];
+            return ['Finalizado', 'bg-green-100 text-green-800'];
+        };
+        const payKey = p => {
+            const s = String(p || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+            if (s.includes('pix')) return 'pix';
+            if (s.includes('cred')) return 'credit';
+            if (s.includes('deb')) return 'debit';
+            if (s.includes('dinheiro') || s.includes('especie')) return 'cash';
+            return 'other';
+        };
+
+        async function safe(fn, okMsg) {
+            try { await fn(); if (okMsg) toast(okMsg); return true; }
+            catch (e) {
+                console.error(e);
+                const msg = e.code === 'permission-denied' ? 'Sem permissão no Firestore. Ajuste as regras de segurança.'
+                    : e.code === 'invalid-argument' || /exceeds the maximum/i.test(e.message || '') ? 'Imagem grande demais.'
+                    : (e.code || e.message);
+                toast('Falha ao salvar: ' + msg, 'err'); return false;
+            }
+        }
+        async function deleteMany(coll, ids) {
+            for (let i = 0; i < ids.length; i += 400) {
+                const batch = fs.writeBatch(db);
+                ids.slice(i, i + 400).forEach(id => batch.delete(fs.doc(db, coll, id)));
+                await batch.commit();
+            }
+        }
+
+        function startListeners() {
+            let ordersFirst = true;
+            fs.onSnapshot(fs.collection(db, COL.orders), { includeMetadataChanges: true }, snap => {
+                setConn(snap.metadata.fromCache && !navigator.onLine ? 'offline' : 'online');
+                if (!ordersFirst) {
+                    snap.docChanges().forEach(ch => {
+                        if (ch.type === 'added' && !ch.doc.metadata.hasPendingWrites) {
+                            beep(880); toast(`Novo pedido: PR #${ch.doc.data().id ?? ''} - ${ch.doc.data().name ?? ''}`);
+                            window.__flashId = ch.doc.id;
+                        }
+                    });
+                }
+                if (!snap.metadata.fromCache) ordersFirst = false;
+                orders = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }))
+                             .sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
+                renderKitchenOrders(); renderCashierDashboard(); updateBadges();
+            }, err => { setConn('error'); toast('Erro ao ler pedidos: ' + (err.code || err.message), 'err'); });
+
+            let waiterFirst = true;
+            fs.onSnapshot(fs.collection(db, COL.waiterCalls), { includeMetadataChanges: true }, snap => {
+                if (!waiterFirst) {
+                    snap.docChanges().forEach(ch => {
+                        if (ch.type === 'added' && !ch.doc.metadata.hasPendingWrites) { beep(660); toast(`🔔 ${ch.doc.data().table || 'Mesa'} chamou o garçom`); }
+                    });
+                }
+                if (!snap.metadata.fromCache) waiterFirst = false;
+                waiterCalls = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }));
+                renderWaiterCalls(); updateBadges();
+            }, err => toast('Erro ao ler chamados: ' + (err.code || err.message), 'err'));
+
+            fs.onSnapshot(fs.collection(db, COL.products), snap => {
+                products = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }));
+                renderAdminMenuList();
+            }, err => toast('Erro ao ler cardápio: ' + (err.code || err.message), 'err'));
+
+            fs.onSnapshot(fs.doc(db, COL.settings[0], COL.settings[1]), snap => {
+                if (snap.exists()) config = { ...config, ...snap.data() };
+                config.name = 'Bistrô Gourmet'; /* identidade fixa */
+                applyConfigUI();
+            }, err => toast('Erro ao ler configurações: ' + (err.code || err.message), 'err'));
+
+            fs.onSnapshot(fs.collection(db, COL.cashClosures), snap => {
+                closures = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }))
+                    .sort((a, b) => (b.closedAt?.seconds || 0) - (a.closedAt?.seconds || 0)).slice(0, 15);
+                renderClosures();
+            }, err => toast('Erro ao ler fechamentos: ' + (err.code || err.message) + ' (conferir regra de bistro_cashClosures)', 'err'));
+        }
+
+        window.addEventListener('online', () => setConn('online'));
+        window.addEventListener('offline', () => setConn('offline'));
+
+        function updateBadges() {
+            const w = $('waiterBadgeCount');
+            w.textContent = waiterCalls.length; w.classList.toggle('hidden', waiterCalls.length === 0);
+            const active = orders.filter(o => !isDone(o)).length;
+            const k = $('kitchenPrBadge');
+            k.textContent = active; k.classList.toggle('hidden', active === 0);
+            document.title = (active + waiterCalls.length > 0 ? `(${active + waiterCalls.length}) ` : '') + 'Bistrô Gourmet - Painel do Administrador';
+        }
+
+        window.setKitchenFilter = function (f) {
+            kitchenFilter = f;
+            localStorage.setItem('bistro_kfilter', f);
+            document.querySelectorAll('#kitchenFilters .kf').forEach(b => {
+                b.className = 'kf px-3 py-2 ' + (b.dataset.f === f ? 'bg-amber-900 text-white' : 'bg-white text-gray-700 hover:bg-gray-100');
+            });
+            renderKitchenOrders();
+        };
+
+        window.renderKitchenOrders = function () {
+            const c = $('kitchenOrdersList');
+            if (!c) return;
+            const list = orders.filter(o => kitchenFilter === 'all' || (kitchenFilter === 'active' ? !isDone(o) : isDone(o)));
+            if (list.length === 0) {
+                c.innerHTML = `<p class="text-xs text-gray-500 col-span-full text-center py-12 bg-white rounded-2xl border">Nenhum pedido ${kitchenFilter === 'active' ? 'ativo' : kitchenFilter === 'done' ? 'finalizado' : ''} no momento.</p>`;
+                return;
+            }
+            c.innerHTML = list.map(o => {
+                const [txt, cls] = statusLabel(o);
+                const done = isDone(o);
+                const flash = window.__flashId === o.firebaseId ? 'new-flash' : '';
+                const isPending = curStatus(o) === 1 && !done;
+                const pulseClass = isPending ? 'kitchen-pulsing' : '';
+                const nameBlinkClass = isPending ? 'client-name-blink' : 'text-amber-900';
+                return `
+                <div class="fade-in ${flash} ${pulseClass} bg-white p-4 rounded-2xl border-2 ${done ? 'border-green-100 opacity-80' : (isPending ? 'border-red-400' : 'border-amber-100')} shadow-sm space-y-3 text-xs transition-all">
+                    <div class="flex justify-between items-center border-b pb-2 gap-2">
+                        <div class="min-w-0">
+                            <strong class="${nameBlinkClass} text-sm transition-all inline-block">PR #${esc(o.id)} - ${esc(o.name)}</strong>
+                            <span class="block text-gray-500 font-bold">${esc(o.tableNum || o.deliveryType || '-')}</span>
+                        </div>
+                        <span class="${cls} px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">${txt}</span>
+                    </div>
+                    <ul class="space-y-1.5">
+                        ${(o.items || []).map(i => `
+                            <li class="bg-gray-50 p-2 rounded-lg border">
+                                <strong class="text-amber-900">${esc(i.qty)}x ${esc(i.name)}</strong>
+                                ${i.detail ? `<span class="block text-[11px] text-gray-700 font-semibold mt-0.5">${esc(i.detail)}</span>` : ''}
+                            </li>`).join('')}
+                    </ul>
+                    ${o.obs ? `<div class="bg-yellow-50 p-2 rounded text-[11px] text-yellow-900 border"><strong>Obs:</strong> ${esc(o.obs)}</div>` : ''}
+                    ${o.payment ? `<div class="text-[11px] text-gray-500">Pagamento: <b>${esc(o.payment)}</b></div>` : ''}
+                    <div class="pt-2 border-t flex justify-between items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-amber-900 text-sm">${brl(o.total)}</span>
+                        <div class="flex gap-2">
+                            <button onclick="printOrder('${esc(o.firebaseId)}')" class="bg-gray-200 hover:bg-gray-300 px-3 py-1.5 rounded-xl font-bold transition" title="Imprimir comanda"><i class="fa-solid fa-print"></i></button>
+                            ${!done ? `<button onclick="advanceStatus('${esc(o.firebaseId)}')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-xl font-bold transition">Avançar</button>
+                            <button onclick="finishOrder('${esc(o.firebaseId)}')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-xl font-bold transition">Finalizar</button>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            window.__flashId = null;
+        };
+
+        window.advanceStatus = id => {
+            const o = orders.find(x => x.firebaseId === id);
+            if (!o || isDone(o)) return;
+            safe(() => fs.updateDoc(fs.doc(db, COL.orders, id), { status: curStatus(o) + 1 }));
+        };
+        window.finishOrder = id => {
+            const o = orders.find(x => x.firebaseId === id);
+            if (!o) return;
+            safe(() => fs.updateDoc(fs.doc(db, COL.orders, id), { status: maxStatus(o) }));
+        };
+        window.clearFinishedOrders = async function () {
+            const ids = orders.filter(isDone).map(o => o.firebaseId);
+            if (!ids.length) return toast('Não há pedidos finalizados.', 'err');
+            if (!(await confirmarAcao(`Remover ${ids.length} pedido(s) finalizado(s)?`))) return;
+            safe(() => deleteMany(COL.orders, ids), 'Pedidos finalizados removidos.');
+        };
+        window.printOrder = function (id) {
+            const o = orders.find(x => x.firebaseId === id);
+            if (!o) return;
+            const w = window.open('', '_blank', 'width=380,height=600');
+            if (!w) return toast('Permita pop-ups para imprimir.', 'err');
+            w.document.write(`<html><body style="font-family:monospace;font-size:13px;width:300px">
+                <h3 style="margin:0">Bistrô Gourmet</h3><hr>
+                <b>PR #${esc(o.id)}</b> - ${esc(o.name)}<br>${esc(o.tableNum || o.deliveryType || '')}<hr>
+                ${(o.items || []).map(i => `${esc(i.qty)}x ${esc(i.name)}${i.detail ? '<br>&nbsp;&nbsp;<small>' + esc(i.detail) + '</small>' : ''}`).join('<br>')}
+                <hr>${o.obs ? 'Obs: ' + esc(o.obs) + '<hr>' : ''}Pagamento: ${esc(o.payment || '-')}<br><b>Total: ${brl(o.total)}</b>
+                <script>window.onload=()=>{window.print();window.close()}<\/script></body></html>`);
+            w.document.close();
+        };
+
+        window.renderWaiterCalls = function () {
+            const c = $('waiterCallsList');
+            if (!c) return;
+            if (!waiterCalls.length) { c.innerHTML = `<p class="text-xs text-gray-500 text-center py-12 bg-white rounded-2xl border">Nenhum chamado pendente.</p>`; return; }
+            c.innerHTML = waiterCalls.map(w => `
+                <div class="fade-in bg-yellow-50 border border-yellow-300 p-4 rounded-2xl flex justify-between items-center text-xs shadow-sm">
+                    <div><strong>${esc(w.table)}</strong><span class="block text-gray-500">Às ${esc(w.time)}</span></div>
+                    <button onclick="resolveWaiter('${esc(w.firebaseId)}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold transition">Atendido ✓</button>
+                </div>`).join('');
+        };
+        window.resolveWaiter = id => safe(() => fs.deleteDoc(fs.doc(db, COL.waiterCalls, id)));
+        window.clearAllWaiterCalls = async function () {
+            if (!waiterCalls.length) return;
+            if (!(await confirmarAcao('Limpar todos os chamados?'))) return;
+            safe(() => deleteMany(COL.waiterCalls, waiterCalls.map(w => w.firebaseId)));
+        };
+
+        window.renderCashierDashboard = function () {
+            const done = orders.filter(o => isDone(o) && !isCancelled(o) && !o.cashClosureId);
+            const open = orders.filter(o => !isDone(o));
+            const sum = arr => arr.reduce((s, o) => s + Number(o.total || 0), 0);
+            const total = sum(done);
+            const pay = { pix: 0, credit: 0, debit: 0, cash: 0, other: 0 };
+            done.forEach(o => pay[payKey(o.payment)] += Number(o.total || 0));
+
+            $('cashTotalRevenue').textContent = brl(total);
+            $('cashOpenValue').textContent = brl(sum(open));
+            $('cashTotalOrders').textContent = orders.length;
+            $('cashAverageTicket').textContent = done.length ? brl(total / done.length) : brl(0);
+            $('cashDeliveredOrders').textContent = done.length;
+            $('payPixTotal').textContent = brl(pay.pix);
+            $('payCreditTotal').textContent = brl(pay.credit);
+            $('payDebitTotal').textContent = brl(pay.debit);
+            $('payCashTotal').textContent = brl(pay.cash);
+            $('payOtherTotal').textContent = brl(pay.other);
+
+            $('cashierTransactionsList').innerHTML = orders.length ? orders.map(o => `
+                <div class="flex justify-between items-center p-2.5 bg-gray-50 rounded-xl border">
+                    <div><strong>PR #${esc(o.id)} - ${esc(o.name)}</strong>
+                    <span class="block text-[10px] text-gray-500">${esc(o.deliveryType || o.tableNum || '')} • ${esc(o.payment || '-')} • ${statusLabel(o)[0]}</span></div>
+                    <span class="font-bold ${isDone(o) ? 'text-amber-900' : 'text-gray-400'}">${brl(o.total)}</span>
+                </div>`).join('') : `<p class="text-gray-500 text-center py-6">Nenhuma movimentação registrada.</p>`;
+        };
+
+        function renderClosures() {
+            const c = $('closuresList');
+            if (!c) return;
+            c.innerHTML = closures.length ? closures.map(x => {
+                const d = x.closedAt?.seconds ? new Date(x.closedAt.seconds * 1000).toLocaleString('pt-BR') : '-';
+                return `<div class="flex justify-between items-center p-2.5 bg-gray-50 rounded-xl border">
+                    <div><strong>${esc(d)}</strong><span class="block text-[10px] text-gray-500">${esc(x.orders)} pedidos • ticket médio ${brl(x.average)}</span></div>
+                    <span class="font-bold text-amber-900">${brl(x.total)}</span></div>`;
+            }).join('') : `<p class="text-gray-500 text-center py-6">Nenhum fechamento registrado.</p>`;
+        }
+
+        window.resetDailyCashier = async function () {
+            const done = orders.filter(o => isDone(o) && !isCancelled(o) && !o.cashClosureId);
+            const open = orders.filter(o => !isDone(o));
+            if (!done.length) return toast('Nenhum pedido finalizado para fechar.', 'err');
+            const total = done.reduce((s, o) => s + Number(o.total || 0), 0);
+            const msg = `Fechar o caixa com ${done.length} pedido(s) finalizado(s), total ${brl(total)}?` +
+                (open.length ? `
+
+${open.length} pedido(s) em andamento serão mantidos.` : '');
+            if (!(await confirmarAcao(msg))) return;
+            const byPayment = { pix: 0, credit: 0, debit: 0, cash: 0, other: 0 };
+            done.forEach(o => byPayment[payKey(o.payment)] += Number(o.total || 0));
+            await safe(async () => {
+                const closureRef = fs.doc(fs.collection(db, COL.cashClosures));
+                const batch = fs.writeBatch(db);
+                batch.set(closureRef, {
+                    closedAt: fs.serverTimestamp(), total, orders: done.length,
+                    average: total / done.length, byPayment,
+                    orderIds: done.map(o => o.firebaseId), schemaVersion: 2
+                });
+                done.forEach(o => batch.update(fs.doc(db, COL.orders, o.firebaseId), {
+                    cashClosureId: closureRef.id, cashClosedAt: fs.serverTimestamp()
+                }));
+                await batch.commit();
+            }, 'Caixa fechado e registrado no histórico. Os pedidos foram preservados.');
+        };
+
+        window.renderAdminMenuList = function () {
+            const list = $('adminMenuList');
+            if (!list) return;
+            const semAcento = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const q = semAcento(($('menuSearch')?.value || '').trim());
+            const filtered = products.filter(p => !q || semAcento(p.name).includes(q));
+            $('menuCount').textContent = `(${filtered.length})`;
+            if (!filtered.length) { list.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Nenhum produto encontrado.</p>`; return; }
+            const groups = {};
+            filtered.forEach(p => (groups[p.category] = groups[p.category] || []).push(p));
+            list.innerHTML = Object.keys(groups).sort((a, b) => Object.keys(CATEGORIES).indexOf(a) - Object.keys(CATEGORIES).indexOf(b)).map(cat => `
+                <div class="space-y-2">
+                    <h4 class="text-[11px] font-extrabold text-amber-900 uppercase mt-2">${esc(CATEGORIES[cat] || cat || 'Sem categoria')}</h4>
+                    ${groups[cat].sort((a, b) => String(a.name).localeCompare(String(b.name))).map(p => {
+                        const on = p.available !== false;
+                        const hasOpts = Array.isArray(p.options) && p.options.length > 0;
+                        const minPrice = hasOpts ? Math.min(...p.options.map(o => Number(o.price || 0))) : Number(p.price || 0);
+                        const optsSummary = hasOpts ? p.options.map(o => `${o.name} (${brl(o.price)})`).join(' • ') : '';
+                        return `<div class="bg-white p-3 rounded-xl border flex flex-wrap justify-between items-center text-xs gap-3 ${on ? '' : 'opacity-60'}">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <img src="${esc(p.img || DEFAULT_IMG)}" class="w-12 h-12 object-cover rounded-lg flex-shrink-0" onerror="this.onerror=null;this.src='${DEFAULT_IMG}'">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <strong class="truncate">${esc(p.name)}</strong>
+                                        ${hasOpts ? `<span class="bg-amber-100 text-amber-900 text-[10px] font-bold px-2 py-0.5 rounded-full">${p.options.length} opções</span>` : ''}
+                                    </div>
+                                    <span class="block text-gray-500 truncate max-w-[260px]">${esc(hasOpts ? optsSummary : (p.desc || ''))}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                ${hasOpts
+                                    ? `<span class="font-bold text-amber-900 px-2">a partir de ${brl(minPrice)}</span>`
+                                    : `<span class="text-gray-500">R$</span>
+                                       <input type="number" step="0.50" min="0" value="${Number(p.price || 0).toFixed(2)}" onchange="updatePrice('${esc(p.firebaseId)}', this)" class="w-20 p-1.5 border rounded-lg text-center font-bold">`
+                                }
+                                <button onclick="openEditProductModal('${esc(p.firebaseId)}')" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-xl font-bold transition" title="Editar item"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+                                <button onclick="toggleAvailable('${esc(p.firebaseId)}')" class="${on ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'} px-3 py-2 rounded-xl font-bold transition">${on ? 'Disponível' : 'Esgotado'}</button>
+                                <button onclick="deleteProduct('${esc(p.firebaseId)}')" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-xl font-bold transition" title="Excluir item"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>`).join('');
+        };
+
+        window.openEditProductModal = function (id) {
+            const p = products.find(x => x.firebaseId === id);
+            if (!p) return;
+            $('editProdId').value = p.firebaseId;
+            $('editProdName').value = p.name || '';
+            $('editProdCat').value = p.category || 'drinks';
+            $('editProdPrice').value = Number(p.price || 0).toFixed(2);
+            $('editProdDesc').value = p.desc || '';
+            $('editProdFile').value = '';
+
+            const hasOpts = Array.isArray(p.options) && p.options.length > 0;
+            $('editProdHasOptions').checked = hasOpts;
+            $('editOptionsList').innerHTML = '';
+            if (hasOpts) {
+                p.options.forEach(opt => addOptionRow('editOptionsList', opt.name, opt.price));
+            }
+            toggleOptionsBuilder('edit');
+            $('editProductModal').classList.remove('hidden');
+        };
+
+        window.closeEditProductModal = function () {
+            $('editProductModal').classList.add('hidden');
+        };
+
+        window.saveEditedProduct = async function () {
+            const id = $('editProdId').value;
+            const p = products.find(x => x.firebaseId === id);
+            if (!p) return;
+
+            const name = $('editProdName').value.trim();
+            const category = $('editProdCat').value;
+            const desc = $('editProdDesc').value.trim();
+            const hasOpts = $('editProdHasOptions').checked;
+            const file = $('editProdFile').files?.[0];
+
+            let price = parseFloat($('editProdPrice').value);
+            let options = [];
+
+            if (!name) return toast('Informe o nome do produto.', 'err');
+
+            if (hasOpts) {
+                options = readOptionsFromList('editOptionsList');
+                if (options.length < 1) return toast('Adicione pelo menos 1 opção válida com nome e preço.', 'err');
+                price = Math.min(...options.map(o => o.price));
+            } else {
+                if (isNaN(price) || price <= 0) return toast('Informe um preço maior que zero.', 'err');
+            }
+
+            const btn = $('saveEditProdBtn');
+            btn.disabled = true;
+            try {
+                const updateData = { name, category, desc, price, options };
+                if (file) updateData.img = await resizeImage(file, 800, 0.75);
+                const ok = await safe(() => fs.updateDoc(fs.doc(db, COL.products, id), updateData), 'Item atualizado com sucesso!');
+                if (ok) closeEditProductModal();
+            } catch (e) {
+                toast('Erro ao processar a imagem.', 'err');
+            }
+            btn.disabled = false;
+        };
+
+        window.updatePrice = (id, input) => {
+            const v = parseFloat(input.value);
+            if (isNaN(v) || v <= 0) { toast('Preço inválido: maior que zero.', 'err'); return renderAdminMenuList(); }
+            safe(() => fs.updateDoc(fs.doc(db, COL.products, id), { price: v }), 'Preço atualizado.');
+        };
+        window.toggleAvailable = id => {
+            const p = products.find(x => x.firebaseId === id);
+            if (!p) return;
+            safe(() => fs.updateDoc(fs.doc(db, COL.products, id), { available: p.available === false }));
+        };
+        window.deleteProduct = async id => {
+            const p = products.find(x => x.firebaseId === id);
+            if (!(await confirmarAcao(`Excluir "${p?.name || 'produto'}"?`))) return;
+            safe(() => fs.deleteDoc(fs.doc(db, COL.products, id)), 'Produto excluído.');
+        };
+        window.saveNewProduct = async function () {
+            const name = $('newProdName').value.trim();
+            const category = $('newProdCat').value;
+            const desc = $('newProdDesc').value.trim();
+            const hasOpts = $('newProdHasOptions').checked;
+            const file = $('newProdFile').files?.[0];
+
+            let price = parseFloat($('newProdPrice').value);
+            let options = [];
+
+            if (!name) return toast('Preencha o Nome do Item.', 'err');
+
+            if (hasOpts) {
+                options = readOptionsFromList('newOptionsList');
+                if (options.length < 1) return toast('Adicione pelo menos 1 opção válida com nome e preço.', 'err');
+                price = Math.min(...options.map(o => o.price));
+            } else {
+                if (isNaN(price) || price <= 0) return toast('Preencha um preço maior que zero.', 'err');
+            }
+
+            const btn = $('addProdBtn'); btn.disabled = true;
+            try {
+                let img = DEFAULT_IMG;
+                if (file) img = await resizeImage(file, 800, 0.75);
+                const ok = await safe(() => fs.addDoc(fs.collection(db, COL.products), {
+                    id: Date.now(), category, name, desc, price, options, img, available: true
+                }), 'Produto adicionado ao cardápio!');
+                if (ok) {
+                    ['newProdName', 'newProdPrice', 'newProdDesc', 'newProdFile'].forEach(i => $(i).value = '');
+                    $('newProdHasOptions').checked = false;
+                    $('newOptionsList').innerHTML = '';
+                    toggleOptionsBuilder('new');
+                }
+            } catch (e) { toast('Erro ao processar a imagem.', 'err'); }
+            btn.disabled = false;
+        };
+
+        function mascaraFone(v) {
+            const d = String(v || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '').slice(0, 11);
+            if (d.length <= 2) return d;
+            if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+            if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+            return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+        }
+        function applyConfigUI() {
+            $('cfgStoreName').value = 'Bistrô Gourmet';
+            const fone = config.whatsapp || config.phone || config.telefone || '';
+            if (document.activeElement !== $('cfgStorePhone')) $('cfgStorePhone').value = mascaraFone(fone);
+            $('admWhatsHeader').textContent = mascaraFone(fone) || '(62) 99306-7443';
+            const set = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
+            set('cfgPix', config.pixKey || config.chavePix || config.pix || '');
+            set('cfgGoogleUrl', config.googleUrl || config.googleReviewUrl || '');
+            set('cfgDownloadUrl', config.downloadUrl || '');
+            set('cfgOpenTime', config.openTime || config.abre || '');
+            set('cfgCloseTime', config.closeTime || config.fecha || '');
+            const pasta = (config.pasta && typeof config.pasta === 'object') ? config.pasta : {};
+            $('cfgPastaOn').checked = pasta.enabled === true;
+            set('cfgPastaHalf', pasta.half ?? 18); set('cfgPastaFull', pasta.full ?? 22);
+            set('cfgPastaBacon', pasta.bacon ?? 2); set('cfgPastaCarne', pasta.carneSeca ?? pasta.carne ?? 6);
+            refreshStatusUI();
+        }
+        const ST_ON = {
+            auto: 'bg-yellow-400 text-amber-950',
+            open: 'bg-green-500 text-white',
+            closed: 'bg-red-600 text-white'
+        };
+        function refreshStatusUI() {
+            const cur = ['auto', 'open', 'closed'].includes(config.storeStatus) ? config.storeStatus : 'auto';
+            document.querySelectorAll('.st-btn').forEach(b => {
+                b.className = 'st-btn px-3 py-1 rounded-full transition ' + (b.dataset.st === cur ? ST_ON[cur] : 'text-white/80 hover:bg-white/10');
+            });
+        }
+        window.setStoreStatus = async function (st) {
+            const labels = { auto: 'Automático (segue os horários)', open: 'Aberto', closed: 'Fechado' };
+            const prev = config.storeStatus;
+            config.storeStatus = st; refreshStatusUI();
+            const ok = await safe(() => fs.setDoc(fs.doc(db, COL.settings[0], COL.settings[1]), { storeStatus: st, updatedAt: fs.serverTimestamp() }, { merge: true }),
+                'Status da loja: ' + labels[st]);
+            if (!ok) { config.storeStatus = prev; refreshStatusUI(); }
+        };
+        refreshStatusUI();
+
+        window.saveStoreConfigData = async function () {
+            const url = $('cfgGoogleUrl').value.trim();
+            if (url && !/^https?:\/\//i.test(url)) return toast('O link do Google deve começar com http:// ou https://', 'err');
+            const downloadUrl = $('cfgDownloadUrl').value.trim();
+            if (downloadUrl && !/^https?:\/\//i.test(downloadUrl)) return toast('O link de download deve começar com http:// ou https://', 'err');
+            let whats = $('cfgStorePhone').value.replace(/\D/g, '');
+            if (whats.length >= 10 && whats.length <= 11) whats = '55' + whats;
+            if (whats.length !== 13) return toast('WhatsApp inválido: informe DDD + celular.', 'err');
+            const pasta = { enabled: $('cfgPastaOn').checked,
+                half: parseFloat($('cfgPastaHalf').value), full: parseFloat($('cfgPastaFull').value),
+                bacon: parseFloat($('cfgPastaBacon').value), carneSeca: parseFloat($('cfgPastaCarne').value) };
+            if (!(pasta.half > 0 && pasta.full > 0)) return toast('Preços do macarrão (meio/inteiro) maiores que zero.', 'err');
+            if (!(pasta.bacon >= 0 && pasta.carneSeca >= 0)) return toast('Adicionais do macarrão não podem ser negativos.', 'err');
+            const btn = $('saveCfgBtn'); btn.disabled = true;
+            try {
+                /* merge:true preserva o resto da config do Bistrô (inclusive
+                   bannerUrl/logoImg guardados, sem banner na tela). */
+                const data = { name: 'Bistrô Gourmet', whatsapp: whats,
+                    pixKey: $('cfgPix').value.trim(), googleUrl: url, downloadUrl: downloadUrl,
+                    openTime: $('cfgOpenTime').value || '', closeTime: $('cfgCloseTime').value || '',
+                    pasta, updatedAt: fs.serverTimestamp() };
+                await safe(() => fs.setDoc(fs.doc(db, COL.settings[0], COL.settings[1]), data, { merge: true }),
+                    'Dados salvos e sincronizados!');
+            } catch (e) { toast(e.message || 'Erro ao salvar.', 'err'); }
+            btn.disabled = false;
+        };
+
+        const ehArquivoBaixado = () => location.protocol !== 'https:' &&
+            location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+        function mostrarGate(msg) {
+            $('admApp').classList.add('hidden'); $('admApp').classList.remove('flex');
+            $('admGate').classList.remove('hidden');
+            const el = $('admLoginMsg');
+            el.textContent = msg || ''; el.classList.toggle('hidden', !msg);
+            if (ehArquivoBaixado()) $('arquivoAvisoAdm').classList.remove('hidden');
+        }
+        function mostrarPainel() {
+            $('admGate').classList.add('hidden');
+            $('admApp').classList.remove('hidden'); $('admApp').classList.add('flex');
+        }
+        let listenersOn = false;
+        let msgGatePendente = '';
+        window.loginAdminGoogle = async function () {
+            if (ehArquivoBaixado()) return mostrarGate('O login do Google só funciona no link online do painel.');
+            if (!auth || !authMod) return mostrarGate('Autenticação indisponível neste ambiente. Confira a internet e recarregue.');
+            const btn = $('admGoogleBtn'); btn.disabled = true;
+            try {
+                await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider());
+            } catch (e) {
+                const cod = e && e.code || '';
+                if (cod === 'auth/popup-blocked' || cod === 'auth/operation-not-supported-in-this-environment') {
+                    mostrarGate('Abrindo o Google para entrar...');
+                    try { await authMod.signInWithRedirect(auth, new authMod.GoogleAuthProvider()); return; } catch (e2) {}
+                }
+                mostrarGate(cod === 'auth/unauthorized-domain'
+                    ? 'Este endereço ainda não foi autorizado no Firebase (auth/unauthorized-domain).'
+                    : cod === 'auth/popup-closed-by-user' || cod === 'auth/cancelled-popup-request'
+                    ? 'Login cancelado. Toque de novo para entrar.'
+                    : 'Não foi possível entrar com o Google (' + (cod || 'erro') + ').');
+            } finally { btn.disabled = false; }
+        };
+        window.logoutAdmin = async function () {
+            try { if (auth && authMod) await authMod.signOut(auth); } catch (e) {}
+            location.reload();
+        };
+
+        (async function init() {
+            setConn('wait');
+            if (ehArquivoBaixado()) $('arquivoAvisoAdm').classList.remove('hidden');
+            try {
+                const [appMod, fsMod, authModule] = await Promise.all([
+                    import(FB + 'firebase-app.js'), import(FB + 'firebase-firestore.js'),
+                    import(FB + 'firebase-auth.js')]);
+                fs = fsMod; authMod = authModule;
+                const app = appMod.initializeApp(firebaseConfig);
+                try {
+                    db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
+                } catch (e) { db = fs.getFirestore(app); }
+                auth = authMod.getAuth(app);
+                try { await authMod.getRedirectResult(auth); } catch (e) {
+                    if (e && e.code) mostrarGate('Não foi possível concluir o login (' + e.code + ').');
+                }
+                authMod.onAuthStateChanged(auth, user => {
+                    if (user && user.email === ADMIN_EMAIL) {
+                        mostrarPainel();
+                        if (!listenersOn) { listenersOn = true; startListeners(); }
+                    } else if (user) {
+                        msgGatePendente = 'A conta ' + (user.email || '') + ' não é a administradora. Entre com a conta do restaurante.';
+                        mostrarGate(msgGatePendente);
+                        authMod.signOut(auth).catch(() => {});
+                    } else {
+                        mostrarGate(msgGatePendente || '');
+                    }
+                });
+            } catch (e) {
+                console.error(e);
+                setConn('error');
+                const b = $('fatalBanner');
+                b.textContent = 'Não foi possível carregar o Firebase. Verifique sua internet e recarregue a página.';
+                b.classList.remove('hidden');
+                mostrarGate('Não foi possível carregar o Firebase. Verifique sua internet e recarregue a página.');
+            }
+            if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            }
+        })();
+    </script>
+</body>
+</html>
