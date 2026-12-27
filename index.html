@@ -131,6 +131,34 @@ try{if(window.top!==window.self){try{window.top.location.replace(window.self.loc
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
   html.dark #cartBar{background:color-mix(in srgb,#241811 92%,transparent)}
   .qty-btn{width:44px;height:44px}
+
+  /* ===== Baixar app (PWA) so via QR escaneado (Fabio 27/12/2026) ===== */
+  #pwaQrBox{margin:14px auto 0;max-width:56rem;width:calc(100% - 2rem)}
+  @media(min-width:1024px){#pwaQrBox{max-width:72rem}}
+  @media(min-width:1536px){#pwaQrBox{max-width:80rem}}
+  .pwa-card{position:relative;background:linear-gradient(135deg,#3d1a12,#5b2417);color:#fbf7ee;
+    border:1.5px solid #d9a441;border-radius:22px;padding:16px;box-shadow:0 10px 28px rgba(61,26,18,.28)}
+  .pwa-card h2{font-family:Georgia,'Times New Roman',serif;font-size:1.3rem;font-weight:700;line-height:1.2;padding-right:48px}
+  .pwa-card h2 em{font-style:italic;color:#fbbf24}
+  .pwa-card p{font-size:.82rem;color:#f3e5cf;margin-top:4px;padding-right:40px}
+  .pwa-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .pwa-btn{min-height:54px;border-radius:16px;font-weight:800;font-size:.88rem;display:flex;align-items:center;
+    justify-content:center;gap:8px;padding:10px 6px;cursor:pointer;border:0}
+  .pwa-btn i{font-size:1.35rem}
+  .pwa-btn-android{background:#16a34a;color:#fff}
+  .pwa-btn-ios{background:#111827;color:#fff;border:1.5px solid #f7e8c9}
+  .pwa-btn:active{transform:scale(.98)}
+  .pwa-fechar{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:44px;border-radius:999px;
+    background:rgba(251,247,238,.14);color:#fca5a5;font-size:1.05rem;font-weight:900;cursor:pointer;border:0}
+  .pwa-nota{font-size:.68rem!important;color:#e7d3ae!important;margin-top:10px!important;padding-right:0!important;text-align:center}
+  .pwa-passo{display:flex;gap:10px;align-items:flex-start;background:#fbf7ee;border:1px solid var(--linha);
+    border-radius:14px;padding:12px;font-size:.85rem;color:#3d1a12}
+  html.dark .pwa-passo{background:#241811;color:#f7e8c9}
+  .pwa-num{flex:none;width:28px;height:28px;border-radius:999px;background:var(--terracota);color:#fff;
+    font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+  .pwa-safari-bar{display:flex;align-items:center;gap:8px;background:#e5e7eb;border-radius:12px;
+    padding:10px 12px;font-size:.78rem;color:#374151;margin-top:10px}
+  html.dark .pwa-safari-bar{background:#334155;color:#e5e7eb}
   @media(prefers-reduced-motion:reduce){
     .card-prod.revelar{opacity:1;transform:none;transition:none}
     .pulso,.animate-blink,.animate-pulse{animation:none!important}
@@ -173,9 +201,6 @@ try{if(window.top!==window.self){try{window.top.location.replace(window.self.loc
       <a id="googleReviewBtn" href="#" target="_blank" rel="noopener" class="hidden bg-yellow-500 hover:bg-yellow-400 text-amber-950 px-3 py-1 rounded-full font-bold items-center gap-1.5 transition shadow">
         <i class="fa-brands fa-google"></i> Avalie-nos
       </a>
-      <a id="downloadAppBtn" href="#" download target="_blank" rel="noopener" class="hidden bg-yellow-500 hover:bg-yellow-400 text-amber-950 px-3 py-1 rounded-full font-bold items-center gap-1.5 transition shadow">
-        <i class="fa-solid fa-download"></i> Baixar App
-      </a>
       <button onclick="openWaiterModal()" class="bg-amber-900 hover:bg-amber-950 text-yellow-400 font-bold px-4 py-1 rounded-full transition shadow">🔔 Garçom</button>
       <button id="themeBtn" onclick="toggleTheme()" aria-label="Alternar tema escuro" class="bg-white border border-amber-200 text-amber-900 font-bold px-3 py-1 rounded-full transition shadow-sm"><i class="fa-solid fa-moon"></i></button>
       <button id="profileHeaderBtn" onclick="openProfileModal()" class="bg-white border border-amber-200 text-amber-900 font-bold px-4 py-1 rounded-full transition shadow-sm flex items-center gap-1.5">
@@ -195,6 +220,191 @@ try{if(window.top!==window.self){try{window.top.location.replace(window.self.loc
   </div>
   </div>
 </header>
+
+<!-- Baixar app (PWA): SO aparece ao escanear o QR da mesa (?mesa=N&qr=1).
+     Depois de instalar/fechar some; so volta escaneando o QR de novo. -->
+<section id="pwaQrBox" hidden aria-label="Baixar o aplicativo do Bistrô Gourmet">
+  <div class="pwa-card">
+    <button type="button" id="pwaQrClose" class="pwa-fechar" aria-label="Fechar opção de baixar o app">✕</button>
+    <h2>Baixe o app do <em>Bistrô</em> 📲</h2>
+    <p>Instale no seu celular e abra o cardápio direto da tela inicial, sem procurar o link.</p>
+    <div class="pwa-botoes">
+      <button type="button" id="pwaAndroidBtn" class="pwa-btn pwa-btn-android"><i class="fa-brands fa-android" aria-hidden="true"></i> Baixar app Android</button>
+      <button type="button" id="pwaIosBtn" class="pwa-btn pwa-btn-ios"><i class="fa-brands fa-apple" aria-hidden="true"></i> Baixar app iPhone</button>
+    </div>
+    <p class="pwa-nota">Grátis, sem loja de aplicativos. Esta opção aparece só ao escanear o QR da mesa.</p>
+  </div>
+</section>
+
+<div id="pwaGuideModal" class="modal fixed inset-0 bg-black/70 z-[65] justify-center items-end sm:items-center p-3" role="dialog" aria-modal="true" aria-labelledby="pwaGuideTitle">
+  <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+    <div class="flex items-center justify-between px-5 pt-4 pb-2">
+      <h3 id="pwaGuideTitle" class="serifada text-xl font-bold">Instalar o app</h3>
+      <button type="button" id="pwaGuideClose" aria-label="Fechar" class="text-red-600 font-black text-lg w-11 h-11 rounded-full bg-red-50">✕</button>
+    </div>
+    <div class="px-5 pb-5 overflow-y-auto">
+      <div id="pwaGuideSteps" class="space-y-2.5"></div>
+      <div id="pwaSafariBar" class="pwa-safari-bar" hidden>
+        <span aria-hidden="true">⬆️</span><span>Botão <strong>Compartilhar</strong> do Safari (quadrado com seta pra cima, embaixo da tela)</span>
+      </div>
+      <a id="pwaOnlineLink" href="https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/" class="hidden mt-4 text-center bg-amber-900 text-yellow-400 font-extrabold py-3.5 rounded-2xl">Abrir cardápio online</a>
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <button type="button" id="pwaCopyLink" class="bg-white border-2 border-amber-300 text-amber-900 font-bold py-3 rounded-2xl">Copiar link</button>
+        <button type="button" id="pwaJaInstalei" class="bg-green-700 text-white font-extrabold py-3 rounded-2xl">Já instalei ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Baixar app PWA - regra do Fabio (27/12/2026): a opcao SO aparece quando
+   o cliente escaneia o QR da mesa (?mesa=1..30&qr=1, navegacao nova).
+   Depois de instalar ou fechar, some e NAO volta ao recarregar/reabrir;
+   so volta escaneando o QR de novo. Dentro do app instalado
+   (standalone) nunca aparece. iPhone: guia do Safari, sem a folha de
+   compartilhamento da pagina (ela nao tem "Adicionar a Tela de Inicio"). */
+(function () {
+  var box = document.getElementById('pwaQrBox');
+  var modal = document.getElementById('pwaGuideModal');
+  if (!box || !modal) return;
+  var ONLINE = 'https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/';
+  var online = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var params = new URLSearchParams(location.search);
+  var mesa = (params.get('mesa') || '').trim();
+  var mesaNum = parseInt(mesa, 10);
+  var viaQR = params.get('qr') === '1' && /^\d{1,3}$/.test(mesa) && mesaNum >= 1 && mesaNum <= 30;
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+  var tipoNav = nav ? nav.type : 'navigate';
+  var escaneouAgora = viaQR && tipoNav !== 'reload' && tipoNav !== 'back_forward';
+  var instalado = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true;
+  var promptInstalar = null;
+
+  function aviso(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('-translate-y-24', 'opacity-0');
+    clearTimeout(aviso._t);
+    aviso._t = setTimeout(function () { t.classList.add('-translate-y-24', 'opacity-0'); }, 3400);
+  }
+  function esconder() { box.hidden = true; }
+  function fecharGuia() { modal.classList.remove('open'); }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    promptInstalar = e;
+  });
+  window.addEventListener('appinstalled', function () {
+    promptInstalar = null;
+    esconder(); fecharGuia();
+    aviso('App do Bistrô instalado! Abra pelo ícone na tela inicial. 🎉');
+  });
+
+  if (escaneouAgora && !instalado) box.hidden = false;
+
+  document.getElementById('pwaQrClose').addEventListener('click', esconder);
+  document.getElementById('pwaGuideClose').addEventListener('click', fecharGuia);
+  modal.addEventListener('click', function (e) { if (e.target === modal) fecharGuia(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharGuia(); });
+  document.getElementById('pwaJaInstalei').addEventListener('click', function () {
+    fecharGuia(); esconder();
+    aviso('Pronto! Abra o Bistrô pelo ícone na tela inicial. 🎉');
+  });
+  document.getElementById('pwaCopyLink').addEventListener('click', function () {
+    var link = online ? (location.origin + location.pathname) : ONLINE;
+    function ok() { aviso('Link copiado! Cole no navegador do celular.'); }
+    function falhou() { aviso('Não consegui copiar. O link é: ' + link); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(ok, falhou);
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy') ? ok() : falhou();
+        ta.remove();
+      } catch (e) { falhou(); }
+    }
+  });
+
+  function abrirGuia(titulo, passos, safari) {
+    document.getElementById('pwaGuideTitle').textContent = titulo;
+    var cont = document.getElementById('pwaGuideSteps');
+    cont.textContent = '';
+    passos.forEach(function (txt, i) {
+      var d = document.createElement('div');
+      d.className = 'pwa-passo';
+      var n = document.createElement('span');
+      n.className = 'pwa-num'; n.textContent = String(i + 1);
+      var p = document.createElement('span');
+      p.textContent = txt;
+      d.appendChild(n); d.appendChild(p);
+      cont.appendChild(d);
+    });
+    document.getElementById('pwaSafariBar').hidden = !safari;
+    document.getElementById('pwaOnlineLink').classList.toggle('hidden', online);
+    document.getElementById('pwaOnlineLink').classList.toggle('block', !online);
+    modal.classList.add('open');
+  }
+
+  document.getElementById('pwaAndroidBtn').addEventListener('click', function () {
+    if (!online) {
+      abrirGuia('Baixar app Android', [
+        'Você abriu o arquivo baixado. O app só instala pelo link online do cardápio.',
+        'Toque em "Abrir cardápio online" aqui embaixo.',
+        'Lá, escaneie o QR da mesa de novo e toque em "Baixar app Android".'
+      ], false);
+      return;
+    }
+    if (promptInstalar) {
+      var p = promptInstalar;
+      promptInstalar = null;
+      p.prompt();
+      if (p.userChoice && p.userChoice.then) {
+        p.userChoice.then(function (r) {
+          if (r && r.outcome === 'accepted') { esconder(); }
+          else aviso('Instalação cancelada. A opção continua aqui enquanto você estiver na mesa.');
+        }).catch(function () {});
+      }
+      return;
+    }
+    abrirGuia('Baixar app Android', [
+      'Toque nos três pontinhos ⋮ do Chrome (canto de cima da tela).',
+      'Toque em "Instalar app" ou "Adicionar à tela inicial".',
+      'Confirme em "Instalar". O ícone do Bistrô fica na tela inicial do celular.'
+    ], false);
+  });
+
+  document.getElementById('pwaIosBtn').addEventListener('click', function () {
+    var ua = navigator.userAgent || '';
+    var ehIOS = /iPhone|iPad|iPod/.test(ua);
+    var ehSafari = ehIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    if (!online) {
+      abrirGuia('Baixar app iPhone', [
+        'Você abriu o arquivo baixado. O app só instala pelo link online, no Safari.',
+        'Toque em "Copiar link" aqui embaixo e cole no Safari.',
+        'Lá, escaneie o QR da mesa de novo e toque em "Baixar app iPhone".'
+      ], false);
+      return;
+    }
+    if (ehIOS && !ehSafari) {
+      abrirGuia('Baixar app iPhone', [
+        'No iPhone, o app só instala pelo Safari (neste navegador não aparece a opção).',
+        'Toque em "Copiar link" aqui embaixo.',
+        'Abra o Safari, cole o link, escaneie o QR da mesa e toque em "Baixar app iPhone".'
+      ], false);
+      return;
+    }
+    abrirGuia('Baixar app iPhone', [
+      'Toque no botão Compartilhar do Safari (quadrado com seta pra cima ⬆️, embaixo da tela).',
+      'Role a lista e toque em "Adicionar à Tela de Início".',
+      'Toque em "Adicionar". O ícone do Bistrô fica na tela inicial do iPhone.'
+    ], true);
+  });
+})();
+</script>
+
 
 <div class="max-w-4xl lg:max-w-6xl 2xl:max-w-7xl mx-auto w-full px-4 pt-4">
   <div class="relative">
@@ -1176,10 +1386,7 @@ function applySettings() {
   if (httpsOk(gUrl)) { g.href = gUrl; g.classList.remove('hidden'); g.classList.add('flex'); }
   else { g.classList.add('hidden'); g.classList.remove('flex'); }
 
-  const dl = $('downloadAppBtn');
-  const dlUrl = settings.downloadUrl || '';
-  if (tableFromQR && httpsOk(dlUrl)) { dl.href = dlUrl; dl.classList.remove('hidden'); dl.classList.add('flex'); }
-  else { dl.classList.add('hidden'); dl.classList.remove('flex'); }
+  /* Baixar app: PWA via QR (bloco pwaQrBox); downloadUrl legado ignorado. */
 
   refreshOpenState();
 
@@ -1889,7 +2096,7 @@ Object.assign(window, {
 });
 
 init();
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
