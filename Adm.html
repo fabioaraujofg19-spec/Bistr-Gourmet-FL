@@ -730,7 +730,7 @@
         const COL = { orders: 'bistro_orders', waiterCalls: 'bistro_waiterCalls',
             products: 'bistro_products', cashClosures: 'bistro_cashClosures',
             settings: ['bistro_settings', 'config'] };
-        const ADMIN_EMAIL = 'fabioaraujofg19@gmail.com';
+        const ADMIN_EMAILS = ['fabioaraujofg19@gmail.com', 'gourmetbistro13@gmail.com'];
 
         const firebaseConfig = {
             apiKey: "AIzaSyDT9Rd0fSWkHJ15tFHp3lvpEJFt3ybJR6U",
@@ -1297,7 +1297,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                     if (e && e.code) mostrarGate('Não foi possível concluir o login (' + e.code + ').');
                 }
                 authMod.onAuthStateChanged(auth, user => {
-                    if (user && user.email === ADMIN_EMAIL) {
+                    if (user && ADMIN_EMAILS.includes(String(user.email || '').toLowerCase())) {
                         mostrarPainel();
                         if (!listenersOn) { listenersOn = true; startListeners(); }
                     } else if (user) {
