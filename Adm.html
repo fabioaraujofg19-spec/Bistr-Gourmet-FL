@@ -359,9 +359,7 @@
                 <h3 class="font-bold text-sm text-amber-900 flex items-center gap-2">
                     <i class="fa-solid fa-qrcode text-base"></i> Gerador de QR Code de Mesas (Bistrô Gourmet)
                 </h3>
-                <p class="text-gray-500 text-[11px]">Gerar QR Code para <strong>Mesa Gourmet (1 a 5)</strong> ou <strong>Mesas Padrão (6 a 30)</strong>. Cada QR novo leva o código secreto da mesa: <strong>reimprima os QRs</strong> — QR antigo sem código não pede na mesa nem chama garçom.</p>
-                <p id="qrTokenStatus" class="text-[11px] font-bold text-amber-800">Códigos das mesas: carregando após o login…</p>
-                <button type="button" onclick="rotateTableTokens()" class="bg-red-50 border border-red-200 text-red-700 font-bold px-3 py-2 rounded-xl text-[11px] min-h-[44px]">Gerar novos códigos (invalida todos os QRs atuais)</button>
+                <p class="text-gray-500 text-[11px]">Gerar QR Code para <strong>Mesa Gourmet (1 a 5)</strong> ou <strong>Mesas Padrão (6 a 30)</strong>. O QR leva só <strong>?mesa=N&amp;qr=1</strong>, igual aos QRs já impressos nas mesas — não precisa reimprimir.</p>
             </div>
 
             <div class="flex flex-col sm:flex-row items-center gap-4 bg-gray-50 p-4 rounded-xl border">
@@ -695,15 +693,18 @@
             const labelEl = $('qrTableLabel');
             if (labelEl) labelEl.textContent = type === 'bistro' ? `Gourmet ${numStr}` : `Mesa ${mesa}`;
             
-            /* Sem codigo aqui: o modulo (logado como dono) sobrescreve esta
-               funcao usando os codigos em memoria fechada. Nunca expor os
-               codigos das mesas em window/DOM fora do QR/link do dono. */
-            const st = $('qrTokenStatus');
-            if (st) st.textContent = 'Código da mesa ainda não carregado: entre como dono e aguarde antes de imprimir.';
+            const url = `${CLIENT_BASE_URL}?mesa=${mesa}&qr=1` + (type === 'bistro' ? '&tipo=massa' : '');
             const linkInput = $('clientPanelLinkInput');
-            if (linkInput) linkInput.value = '';
+            if (linkInput) linkInput.value = url;
             const box = $('qrcode');
-            if (box) box.innerHTML = '';
+            if (box) {
+                box.innerHTML = '';
+                if (typeof QRCode !== 'undefined') {
+                    try {
+                        new QRCode(box, { text: url, width: 160, height: 160, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+                    } catch (e) { console.error('Erro ao gerar QR Code:', e); }
+                }
+            }
         };
         window.downloadQr = function () {
             const box = $('qrcode');
@@ -741,7 +742,7 @@
         const COL = { orders: 'bistro_orders', waiterCalls: 'bistro_waiterCalls',
             products: 'bistro_products', cashClosures: 'bistro_cashClosures',
             settings: ['bistro_settings', 'config'], audit: 'bistro_audit',
-            tableTokens: 'bistro_tableTokens', orderStatus: 'bistro_orderStatus' };
+            orderStatus: 'bistro_orderStatus' };
         /* So conta que JA existe. A conta do restaurante so entra depois de
            criada e autorizada por UID (ver MANUAL/regras) - nunca por e-mail
            pre-autorizado de conta inexistente. */
@@ -784,7 +785,6 @@
 
         let orders = [], waiterCalls = [], products = [], closures = [];
         let config = { name: 'Bistrô Gourmet', whatsapp: '', googleUrl: '', downloadUrl: '' };
-        let tableTokens = {};
         let kitchenFilter = 'active';
 
         const isDelivery = o => o.deliveryType === 'Entrega em Domicílio';
@@ -949,14 +949,9 @@
                     .sort((a, b) => (b.closedAt?.seconds || 0) - (a.closedAt?.seconds || 0)).slice(0, 15);
                 renderClosures();
             }, err => toast('Erro ao ler fechamentos: ' + (err.code || err.message) + ' (conferir regra de bistro_cashClosures)', 'err')));
-            if (ehDono()) ensureTableTokens().catch(e => console.warn('tokens', e));
         }
-        function randomTokenAdm() {
-            const a = new Uint8Array(18); crypto.getRandomValues(a);
-            return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-        }
-        /* QR com codigo: so dono, codigos so nesta memoria fechada do
-           modulo, sem expor em window). */
+        /* QR das mesas sem codigo secreto (decisao do Fabio 27/12/2026:
+           QRs ja impressos). Mesmo link do QR impresso: ?mesa=N&qr=1. */
         window.generateQrCodeForTable = function () {
             const type = $('qrMesaTypeSelect')?.value || 'padrao';
             const inputEl = $('qrMesaInput');
@@ -965,21 +960,10 @@
             const numStr = mesa < 10 ? `0${mesa}` : mesa;
             const labelEl = $('qrTableLabel');
             if (labelEl) labelEl.textContent = type === 'bistro' ? `Gourmet ${numStr}` : `Mesa ${mesa}`;
-            const token = ehDono() ? (tableTokens[mesa] || '') : '';
-            const st = $('qrTokenStatus');
+            const url = `${CLIENT_BASE_URL}?mesa=${mesa}&qr=1` + (type === 'bistro' ? '&tipo=massa' : '');
             const linkInput = $('clientPanelLinkInput');
-            const box = $('qrcode');
-            if (!token) {
-                if (st) st.textContent = ehDono()
-                    ? 'Código da mesa ainda não carregado: aguarde antes de imprimir.'
-                    : 'QR Code de mesa é só do dono do restaurante.';
-                if (linkInput) linkInput.value = '';
-                if (box) box.innerHTML = '';
-                return;
-            }
-            const url = `${CLIENT_BASE_URL}?mesa=${mesa}&qr=1&t=${encodeURIComponent(token)}` + (type === 'bistro' ? '&tipo=massa' : '');
-            if (st) st.textContent = 'Código da mesa incluído neste QR. Reimprima e cole na mesa.';
             if (linkInput) linkInput.value = url;
+            const box = $('qrcode');
             if (box) {
                 box.innerHTML = '';
                 if (typeof QRCode !== 'undefined') {
@@ -988,34 +972,6 @@
                     } catch (e) { console.error('Erro ao gerar QR Code:', e); }
                 }
             }
-        };
-        async function ensureTableTokens(force = false) {
-            if (!db || !ehDono()) return;
-            const snap = await fs.getDocs(fs.collection(db, COL.tableTokens));
-            const existentes = {};
-            snap.docs.forEach(d => { const tok = d.data()?.token; if (/^[A-Za-z0-9_-]{16,64}$/.test(String(tok || ''))) existentes[d.id] = tok; });
-            const faltam = [];
-            for (let mesa = 1; mesa <= 30; mesa++) if (force || !existentes[mesa]) faltam.push(mesa);
-            if (faltam.length && !ehDono()) { tableTokens = existentes; }
-            else {
-                for (let i = 0; i < faltam.length; i += 400) {
-                    const batch = fs.writeBatch(db);
-                    faltam.slice(i, i + 400).forEach(mesa => {
-                        const token = randomTokenAdm(); existentes[mesa] = token;
-                        batch.set(fs.doc(db, COL.tableTokens, String(mesa)),
-                          { mesa, token, updatedAtMs: Date.now(), updatedAt: fs.serverTimestamp(), updatedBy: currentUser?.email || '' });
-                    });
-                    await batch.commit();
-                }
-                tableTokens = existentes;
-                if (faltam.length) await audit(force ? 'tokens_mesa_rotacionados' : 'tokens_mesa_criados', '', faltam.length + ' mesa(s)');
-            }
-            generateQrCodeForTable();
-        }
-        window.rotateTableTokens = async function () {
-            if (!exigeDono()) return;
-            if (!(await confirmarAcao('Gerar novos códigos para todas as mesas?\n\nTodos os QRs impressos atuais param de funcionar e precisam ser reimpressos.'))) return;
-            await safe(() => ensureTableTokens(true), 'Novos códigos gerados. Reimprima os QRs das mesas.');
         };
 
         window.addEventListener('online', () => setConn('online'));
@@ -1072,7 +1028,6 @@
                     </ul>
                     ${o.obs ? `<div class="bg-yellow-50 p-2 rounded text-[11px] text-yellow-900 border"><strong>Obs:</strong> ${esc(o.obs)}</div>` : ''}
                     ${o.payment ? `<div class="text-[11px] text-gray-500">Pagamento: <b>${esc(o.payment)}</b></div>` : ''}
-                    ${o.tableNum && !o.tableVerified ? '<div class="bg-red-50 border border-red-200 text-red-700 rounded p-2 text-[11px] font-bold">Mesa sem código verificado (QR antigo/manual): confira antes de preparar.</div>' : ''}
                     ${(() => { const dv = divergencias(o); return dv.length ? `<div class="bg-red-50 border border-red-300 text-red-800 rounded p-2 text-[11px] font-bold">Conferir: ${esc(dv.join('; '))}</div>` : ''; })()}
                     <div class="pt-2 border-t flex justify-between items-center gap-2 flex-wrap">
                         <span class="font-extrabold text-amber-900 text-sm">${brl(o.total)}</span>
@@ -1575,7 +1530,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
         }
         function limparPainel() {
             unsubscribers.forEach(u => { try { u(); } catch (e) {} }); unsubscribers = []; listenersOn = false;
-            orders = []; waiterCalls = []; products = []; closures = []; tableTokens = {};
+            orders = []; waiterCalls = []; products = []; closures = [];
             config = { name: 'Bistrô Gourmet', whatsapp: '', googleUrl: '', downloadUrl: '' };
             ['kitchenOrdersList', 'waiterCallsList', 'cashierTransactionsList', 'closuresList', 'adminMenuList',
              'newOptionsList', 'editOptionsList']
@@ -1596,8 +1551,6 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
               .forEach(id => { const el = $(id); if (el) el.textContent = '0'; });
             const whats = $('admWhatsHeader'); if (whats) whats.textContent = 'não cadastrado';
             const mc = $('menuCount'); if (mc) mc.textContent = '';
-            const qst = $('qrTokenStatus');
-            if (qst) qst.textContent = 'Códigos das mesas: carregando após o login…';
             const qr = $('qrcode'); if (qr) qr.innerHTML = '';
             const modal = $('editProductModal'); if (modal) modal.classList.add('hidden');
             currentUser = null; currentRole = '';

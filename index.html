@@ -675,7 +675,6 @@ const limparFone = s => String(s ?? '').replace(/[^0-9() +.-]/g, '').trim().slic
 const foneOk = s => /^[0-9() +.-]{10,20}$/.test(s) && digits(s).length >= 10 && digits(s).length <= 11;
 const ID_OK = /^[A-Za-z0-9_-]{1,128}$/;
 const validId = id => ID_OK.test(String(id ?? ''));
-const TOKEN_OK = /^[A-Za-z0-9_-]{16,64}$/;
 function randomToken(bytes = 18) {
   const a = new Uint8Array(bytes);
   if (crypto?.getRandomValues) crypto.getRandomValues(a);
@@ -767,8 +766,7 @@ let submitting = false;
 let storeOpen = true;
 let PRICES = { ...DEFAULTS.pasta };
 let WHATS = '';
-let tableToken = '';
-let mesaLegadaSemToken = false;
+let mesaDoQR = false; /* qr=1 exato trava a mesa (QR impresso, sem codigo) */
 let STORE_NAME = DEFAULTS.name;
 
 // Perfil do cliente em memória
@@ -1000,8 +998,7 @@ function limparDadosLocaisCliente() {
   customerProfile = null; cart = []; tracker = null; lastWaiterCall = 0;
   ['bistro_customer_profile', 'bistro_customer', 'bistro_cart', 'bistro_tracker', 'bistro_garcom_ts']
     .forEach(k => localStorage.removeItem(k));
-  try { sessionStorage.removeItem('bistro_table_token'); } catch (e) {}
-  tableToken = '';
+  try { sessionStorage.removeItem('bistro_table_qr'); sessionStorage.removeItem('bistro_table_token'); } catch (e) {}
   $('custName').value = ''; $('custPhone').value = ''; $('orderObs').value = '';
   $('trackDot').classList.add('hidden');
   $('trackButtonIndicator').classList.remove('animate-blink');
@@ -1236,28 +1233,31 @@ function init() {
   const params = new URLSearchParams(location.search);
   tableFromQR = (params.get('mesa') || params.get('table') || '').replace(/[^0-9]/g, '').slice(0, 3);
   tableType = (params.get('tipo') || '').toLowerCase();
-  const tokenUrl = params.get('t') || '';
-  tableToken = TOKEN_OK.test(tokenUrl) ? tokenUrl : '';
-  mesaLegadaSemToken = params.get('qr') === '1' && !tableToken;
-  if (tableToken && tableFromQR) {
-    try { sessionStorage.setItem('bistro_table_token', JSON.stringify({ mesa: tableFromQR, token: tableToken, exp: Date.now() + 4 * 3600 * 1000 })); } catch (e) {}
-  } else {
-    /* Reabrir sem ?mesa (PWA/atalho) restaura mesa+codigo da sessao (4h);
-       ?mesa de outra mesa sem codigo nao herda o codigo guardado. */
-    try { const s = JSON.parse(sessionStorage.getItem('bistro_table_token') || 'null');
+  /* QR impresso das mesas: ?mesa=N&qr=1 (sem codigo secreto, decisao do
+     Fabio 27/12/2026 - QRs ja impressos, nao reimprimir). qr=1 exato
+     trava a mesa; ?mesa=N sem qr tambem pede/chama, sem travar. */
+  const mesaNum = parseInt(tableFromQR, 10);
+  const mesaValida = /^\d{1,3}$/.test(tableFromQR) && mesaNum >= 1 && mesaNum <= 30;
+  if (mesaValida) tableFromQR = String(mesaNum); /* 007 -> 7 */
+  mesaDoQR = mesaValida && params.get('qr') === '1';
+  if (mesaDoQR) {
+    try { sessionStorage.setItem('bistro_table_qr', JSON.stringify({ mesa: tableFromQR, exp: Date.now() + 4 * 3600 * 1000 })); } catch (e) {}
+  } else if (!tableFromQR) {
+    /* Reabrir sem ?mesa (PWA/atalho) restaura a mesa do QR da sessao (4h). */
+    try { const s = JSON.parse(sessionStorage.getItem('bistro_table_qr') || 'null');
       const mesaSessao = String(s?.mesa || '');
-      if (s && /^\d{1,3}$/.test(mesaSessao) && Number(mesaSessao) >= 1 && Number(mesaSessao) <= 30
-          && TOKEN_OK.test(s.token || '') && s.exp > Date.now()
-          && (!tableFromQR || s.mesa === tableFromQR)) {
-        tableFromQR = mesaSessao; tableToken = s.token; mesaLegadaSemToken = false;
-      } else if (s) sessionStorage.removeItem('bistro_table_token');
-    } catch (e) { try { sessionStorage.removeItem('bistro_table_token'); } catch (e2) {} }
+      const nSessao = parseInt(mesaSessao, 10);
+      if (s && /^\d{1,3}$/.test(mesaSessao) && nSessao >= 1 && nSessao <= 30 && s.exp > Date.now()) {
+        tableFromQR = mesaSessao; mesaDoQR = true;
+      } else if (s) sessionStorage.removeItem('bistro_table_qr');
+    } catch (e) { try { sessionStorage.removeItem('bistro_table_qr'); } catch (e2) {} }
   }
-  if (params.has('t')) { /* token sai da barra de endereco/historico apos lido */
+  try { sessionStorage.removeItem('bistro_table_token'); } catch (e) {}
+  if (params.has('t')) { /* parametro antigo sai da barra de endereco */
     params.delete('t');
     try { history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash); } catch (e) {}
   }
-  const mesaTravada = !!tableToken && /^\d{1,3}$/.test(tableFromQR);
+  const mesaTravada = mesaDoQR;
 
   if (tableFromQR) {
     const isGourmetTable = parseInt(tableFromQR, 10) >= 1 && parseInt(tableFromQR, 10) <= 5;
@@ -1266,11 +1266,9 @@ function init() {
     $('tableBadge').classList.remove('hidden'); $('tableBadge').classList.add('flex');
     $('custTable').value = tableFromQR;
     $('waiterTable').value = tableFromQR;
-    if (mesaTravada) { /* so QR com codigo da mesa trava */
+    if (mesaTravada) { /* QR impresso da mesa trava */
       $('custTable').readOnly = true; $('waiterTable').readOnly = true;
       $('custTable').title = 'Mesa travada pelo QR Code. Para trocar, escaneie o QR da outra mesa.';
-    } else if (mesaLegadaSemToken) {
-      setSync('qr', 'QR antigo sem código da mesa: peça um QR novo ao restaurante para pedir na mesa');
     }
   }
   toggleOrderTypeFields();
@@ -1666,12 +1664,7 @@ async function submitOrder() {
 
   if (name.length < 2) return invalid('custName', 'Informe seu nome.');
   if (!foneOk(phone)) return invalid('custPhone', 'Informe um telefone válido com DDD.');
-  if (type === 'Consumo na Mesa' && !/^\d{1,3}$/.test(table)) return invalid('custTable', 'Informe o número da mesa.');
-  if (type === 'Consumo na Mesa' && !(tableToken && table === tableFromQR)) {
-    return toast(mesaLegadaSemToken
-      ? 'Este QR é antigo e não tem o código da mesa. Peça um QR novo ao restaurante ou escolha retirada no balcão.'
-      : 'Para pedir na mesa, escaneie o QR Code da sua mesa. Sem QR, escolha retirada no balcão.');
-  }
+  if (type === 'Consumo na Mesa' && !(/^[1-9]$|^[12]\d$|^30$/.test(table))) return invalid('custTable', 'Informe o número da mesa (1 a 30).');
   if (payment === 'PIX' && !pixKeyAtual()) return toast('Pix indisponível no momento (chave não cadastrada ou inválida). Escolha cartão ou dinheiro.');
   if (cart.some(i => !validId(i.productId) || !(i.price > 0) || i.price > 10000 || i.qty < 1 || i.qty > 20)) return toast('Há um item inválido no carrinho. Remova e adicione de novo.');
   if (cartTotal() > 10000) return toast('Pedido acima do limite de R$ 10.000,00. Fale com o restaurante.');
@@ -1696,7 +1689,7 @@ async function submitOrder() {
     deliveryType: type,
     tableNum: type === 'Consumo na Mesa' ? formattedTableNumber : '',
     tableId: type === 'Consumo na Mesa' ? table : '',
-    tableToken: type === 'Consumo na Mesa' ? tableToken : '',
+    tableToken: '',
     tableVerified: type === 'Consumo na Mesa',
     payment, change: String(change).slice(0, 40), obs: String(obs).slice(0, 500), items,
     total: Math.round(total * 100) / 100, status: 1, schemaVersion: 2,
@@ -1828,8 +1821,7 @@ function closeWaiterModal() { closeModal('waiterModal'); }
 let lastWaiterCall = Number(load('bistro_garcom_ts', 0)) || 0;
 async function callWaiter() {
   const tableInput = $('waiterTable').value.trim();
-  if (!/^\d{1,3}$/.test(tableInput)) return toast('Informe o número da mesa.');
-  if (!(tableToken && tableInput === tableFromQR)) return toast('Para chamar o garçom, escaneie o QR Code novo da sua mesa.');
+  if (!(/^[1-9]$|^[12]\d$|^30$/.test(tableInput))) return toast('Informe o número da mesa (1 a 30).');
   if (Date.now() - lastWaiterCall < 30000) { closeWaiterModal(); return toast('O garçom já foi chamado, aguarde um instante.'); }
   lastWaiterCall = Date.now(); save('bistro_garcom_ts', lastWaiterCall);
 
@@ -1842,7 +1834,7 @@ async function callWaiter() {
   }
   const data = {
     status: 'aguardando', /* exigido pela regra de bistro_waiterCalls */
-    table: formattedTable, tableId: tableInput, tableToken, tableVerified: true, schemaVersion: 2,
+    table: formattedTable, tableId: tableInput, tableToken: '', tableVerified: mesaDoQR && tableInput === tableFromQR, schemaVersion: 2,
     customerName: limparNome(customerProfile?.name || ''),
     time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
     createdAtMs: Date.now(), createdAt: serverTimestamp()
