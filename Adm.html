@@ -3,15 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; frame-src https://*.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com">
+    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#3d1a12">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <title>Bistrô Gourmet - Painel do Administrador</title>
+    <script>try{if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display='none'}}}catch(e){}</script>
     <script>try { if (localStorage.getItem('bistro_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind Play fixado 3.4.17; sem SRI: sem hash estavel publicado -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <style>
         body { font-family: 'Poppins', sans-serif; }
         .fade-in { animation: fadeIn .25s ease-out; }
@@ -117,10 +121,10 @@
             <h1 class="text-base sm:text-lg font-extrabold text-yellow-400 flex items-center gap-2">
                 <i class="fa-solid fa-utensils"></i> <span class="serifada">Bistrô <em>Gourmet</em> — Painel Admin</span>
             </h1>
-            <p class="text-xs text-amber-200">Sincronização em Tempo Real | WhatsApp Oficial: <span id="admWhatsHeader">(62) 99306-7443</span></p>
+            <p class="text-xs text-amber-200">Sincronização em Tempo Real | WhatsApp Oficial: <span id="admWhatsHeader">não cadastrado</span></p>
         </div>
         <div class="flex items-center gap-2 flex-wrap justify-center">
-            <div class="flex items-center gap-1 bg-black/20 rounded-full p-1 text-xs font-bold" title="Status do estabelecimento exibido ao cliente">
+            <div id="storeStatusBox" class="flex items-center gap-1 bg-black/20 rounded-full p-1 text-xs font-bold" title="Status do estabelecimento exibido ao cliente">
                 <span class="px-2 text-amber-200 hidden sm:inline"><i class="fa-solid fa-store"></i> Loja:</span>
                 <button data-st="auto" onclick="setStoreStatus('auto')" class="st-btn px-3 py-1 rounded-full transition">Auto</button>
                 <button data-st="open" onclick="setStoreStatus('open')" class="st-btn px-3 py-1 rounded-full transition">Aberto</button>
@@ -165,7 +169,7 @@
                     <button data-f="all" onclick="setKitchenFilter('all')" class="kf px-3 py-2">Todos</button>
                 </div>
                 <button onclick="clearFinishedOrders()" class="text-xs bg-amber-900 hover:bg-amber-950 text-white font-bold px-3.5 py-2 rounded-xl transition shadow flex items-center gap-1.5">
-                    <i class="fa-solid fa-broom"></i> Limpar Finalizados
+                    <i class="fa-solid fa-box-archive"></i> Arquivar Finalizados
                 </button>
             </div>
         </div>
@@ -216,6 +220,11 @@
         </div>
 
         <div class="bg-white p-5 rounded-2xl border space-y-3 text-xs shadow-sm">
+            <div class="flex flex-wrap gap-2">
+                <button onclick="exportBackupJson()" class="bg-amber-900 hover:bg-amber-950 text-yellow-400 font-bold px-4 py-2.5 rounded-xl text-xs min-h-[44px]">Exportar backup JSON</button>
+                <button onclick="exportOrdersCsv()" class="bg-white border border-amber-300 text-amber-900 font-bold px-4 py-2.5 rounded-xl text-xs min-h-[44px]">Exportar pedidos CSV</button>
+            </div>
+            <p class="text-[11px] text-gray-500">O backup contém pedidos e configurações (sem os códigos das mesas). Guarde em local privado: tem dados de clientes.</p>
             <h4 class="font-bold text-gray-800 text-sm border-b pb-2">Últimos Fechamentos de Caixa</h4>
             <div id="closuresList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
         </div>
@@ -223,7 +232,7 @@
 
     <!-- Aba 4: Cardápio -->
     <div id="tab-menu" class="hidden space-y-5">
-        <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
+        <div id="newProductCard" class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
             <h3 class="font-bold text-sm text-amber-900 flex items-center gap-2"><i class="fa-solid fa-plus-circle"></i> Adicionar Item ao Cardápio</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
@@ -249,7 +258,7 @@
                 </div>
                 <div>
                     <label class="block font-semibold mb-1">Foto do Produto</label>
-                    <input type="file" id="newProdFile" accept="image/*" class="w-full text-xs p-1.5 border rounded-xl bg-gray-50">
+                    <input type="file" id="newProdFile" accept="image/jpeg,image/png,image/webp" class="w-full text-xs p-1.5 border rounded-xl bg-gray-50">
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block font-semibold mb-1">Descrição / Ingredientes</label>
@@ -301,6 +310,8 @@
             <div>
                 <label class="block font-semibold mb-1" for="cfgPix">Chave Pix (vazia = Pix some do cardápio)</label>
                 <input type="text" id="cfgPix" class="w-full p-2.5 border rounded-xl outline-none">
+                <label class="block font-semibold mb-1 mt-3" for="cfgPixReceiver">Nome do recebedor Pix (mostrado ao cliente)</label>
+                <input type="text" id="cfgPixReceiver" maxlength="120" placeholder="Ex: Bistrô Gourmet" class="w-full p-2.5 border rounded-xl outline-none">
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -348,7 +359,9 @@
                 <h3 class="font-bold text-sm text-amber-900 flex items-center gap-2">
                     <i class="fa-solid fa-qrcode text-base"></i> Gerador de QR Code de Mesas (Bistrô Gourmet)
                 </h3>
-                <p class="text-gray-500 text-[11px]">Gerar QR Code para <strong>Mesa Gourmet (1 a 5)</strong> ou <strong>Mesas Padrão (6 a 30)</strong>.</p>
+                <p class="text-gray-500 text-[11px]">Gerar QR Code para <strong>Mesa Gourmet (1 a 5)</strong> ou <strong>Mesas Padrão (6 a 30)</strong>. Cada QR novo leva o código secreto da mesa: <strong>reimprima os QRs</strong> — QR antigo sem código não pede na mesa nem chama garçom.</p>
+                <p id="qrTokenStatus" class="text-[11px] font-bold text-amber-800">Códigos das mesas: carregando após o login…</p>
+                <button type="button" onclick="rotateTableTokens()" class="bg-red-50 border border-red-200 text-red-700 font-bold px-3 py-2 rounded-xl text-[11px] min-h-[44px]">Gerar novos códigos (invalida todos os QRs atuais)</button>
             </div>
 
             <div class="flex flex-col sm:flex-row items-center gap-4 bg-gray-50 p-4 rounded-xl border">
@@ -426,7 +439,7 @@
                 </div>
                 <div>
                     <label class="block font-semibold mb-1">Trocar Foto (opcional)</label>
-                    <input type="file" id="editProdFile" accept="image/*" class="w-full text-xs p-1.5 border rounded-xl bg-gray-50">
+                    <input type="file" id="editProdFile" accept="image/jpeg,image/png,image/webp" class="w-full text-xs p-1.5 border rounded-xl bg-gray-50">
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block font-semibold mb-1">Descrição / Ingredientes</label>
@@ -518,7 +531,7 @@
             rows.forEach(r => {
                 const name = r.querySelector('.opt-name').value.trim();
                 const price = parseFloat(r.querySelector('.opt-price').value);
-                if (name && !isNaN(price) && price > 0) {
+                if (name && !isNaN(price) && price > 0 && price <= 10000) {
                     options.push({ name, price });
                 }
             });
@@ -571,12 +584,15 @@
 
         function resizeImage(file, max = 800, quality = 0.75, maxChars = 700000) {
             return new Promise((resolve, reject) => {
+                if (!file || file.size > 8 * 1024 * 1024) return reject(new Error('Foto maior que 8 MB. Escolha uma foto menor.'));
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return reject(new Error('Formato não aceito. Use JPG, PNG ou WebP.'));
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'));
                 reader.onload = () => {
                     const img = new Image();
                     img.onerror = () => reject(new Error('Formato de imagem não suportado. Use JPG ou PNG.'));
                     img.onload = () => {
+                        if (img.width > 6000 || img.height > 6000) return reject(new Error('Foto com dimensões grandes demais (máx. 6000px).'));
                         let dim = max, q = quality, out;
                         for (let i = 0; i < 8; i++) {
                             const ratio = Math.min(1, dim / Math.max(img.width, img.height));
@@ -590,6 +606,7 @@
                             if (out.length <= maxChars) break;
                             q = Math.max(0.4, q - 0.1); dim = Math.round(dim * 0.8);
                         }
+                        if (!out || out.length > maxChars) return reject(new Error('Foto grande demais mesmo após reduzir.'));
                         resolve(out);
                     };
                     img.src = reader.result;
@@ -678,21 +695,15 @@
             const labelEl = $('qrTableLabel');
             if (labelEl) labelEl.textContent = type === 'bistro' ? `Gourmet ${numStr}` : `Mesa ${mesa}`;
             
-            const url = `${CLIENT_BASE_URL}?mesa=${mesa}&qr=1` + (type === 'bistro' ? '&tipo=massa' : ''); /* qr=1 trava a mesa no cliente */
+            /* Sem codigo aqui: o modulo (logado como dono) sobrescreve esta
+               funcao usando os codigos em memoria fechada. Nunca expor os
+               codigos das mesas em window/DOM fora do QR/link do dono. */
+            const st = $('qrTokenStatus');
+            if (st) st.textContent = 'Código da mesa ainda não carregado: entre como dono e aguarde antes de imprimir.';
             const linkInput = $('clientPanelLinkInput');
-            if (linkInput) linkInput.value = url;
-            
+            if (linkInput) linkInput.value = '';
             const box = $('qrcode');
-            if (box) {
-                box.innerHTML = '';
-                if (typeof QRCode !== 'undefined') {
-                    try {
-                        new QRCode(box, { text: url, width: 160, height: 160, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
-                    } catch (e) {
-                        console.error("Erro ao gerar QR Code:", e);
-                    }
-                }
-            }
+            if (box) box.innerHTML = '';
         };
         window.downloadQr = function () {
             const box = $('qrcode');
@@ -729,8 +740,38 @@
            em ferramentas/regras-firestore-bistro-20261226.md. */
         const COL = { orders: 'bistro_orders', waiterCalls: 'bistro_waiterCalls',
             products: 'bistro_products', cashClosures: 'bistro_cashClosures',
-            settings: ['bistro_settings', 'config'] };
-        const ADMIN_EMAILS = ['fabioaraujofg19@gmail.com', 'gourmetbistro13@gmail.com'];
+            settings: ['bistro_settings', 'config'], audit: 'bistro_audit',
+            tableTokens: 'bistro_tableTokens', orderStatus: 'bistro_orderStatus' };
+        /* So conta que JA existe. A conta do restaurante so entra depois de
+           criada e autorizada por UID (ver MANUAL/regras) - nunca por e-mail
+           pre-autorizado de conta inexistente. */
+        const OWNER_EMAILS = ['fabioaraujofg19@gmail.com'];
+        const OPERATOR_EMAILS = []; /* estrutura pronta; operador tambem precisa entrar nas regras */
+        const ADMIN_EMAILS = [...OWNER_EMAILS, ...OPERATOR_EMAILS];
+        const ID_OK = /^[A-Za-z0-9_-]{1,128}$/;
+        const validId = id => ID_OK.test(String(id ?? ''));
+        const httpsOk = u => { try { return new URL(String(u || '')).protocol === 'https:'; } catch { return false; } };
+        function pixValida(chave) {
+            const c = String(chave || '').trim();
+            if (!c || c.length > 512 || /\s/.test(c)) return false;
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)
+              || /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(c)
+              || /^\+55[1-9][0-9]9\d{8}$/.test(c) || /^\d{11}$/.test(c) || /^\d{14}$/.test(c)
+              || (/^000201/.test(c) && c.length >= 50);
+        }
+        let currentUser = null, currentRole = '';
+        const ehDono = () => currentRole === 'dono';
+        function exigeDono() { if (ehDono()) return true; toast('Esta ação é só do dono do restaurante.', 'err'); return false; }
+        async function audit(action, targetId = '', details = '') {
+            try {
+                if (!db || !currentUser) return;
+                await fs.addDoc(fs.collection(db, COL.audit), {
+                    action: String(action).slice(0, 60), targetId: String(targetId).slice(0, 128),
+                    details: String(details).slice(0, 300), actorEmail: currentUser.email || '',
+                    actorUid: currentUser.uid || '', role: currentRole,
+                    createdAtMs: Date.now(), createdAt: fs.serverTimestamp() });
+            } catch (e) { console.warn('auditoria nao gravada', e); }
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyDT9Rd0fSWkHJ15tFHp3lvpEJFt3ybJR6U",
@@ -742,7 +783,8 @@
         };
 
         let orders = [], waiterCalls = [], products = [], closures = [];
-        let config = { name: 'Bistrô Gourmet', whatsapp: '5562993067443', googleUrl: '', downloadUrl: '' };
+        let config = { name: 'Bistrô Gourmet', whatsapp: '', googleUrl: '', downloadUrl: '' };
+        let tableTokens = {};
         let kitchenFilter = 'active';
 
         const isDelivery = o => o.deliveryType === 'Entrega em Domicílio';
@@ -767,6 +809,41 @@
             return 'other';
         };
 
+        const txt = (v, n = 200) => String(v ?? '').slice(0, n);
+        const numSeguro = (v, min, max) => { const n = Number(v); return isFinite(n) ? Math.min(max, Math.max(min, n)) : min; };
+        function normalizeOrder(d, id) {
+            const items = (Array.isArray(d?.items) ? d.items : []).slice(0, 50)
+              .filter(i => i && typeof i === 'object').map(i => ({
+                productId: txt(i.productId, 128), name: txt(i.name || 'Item', 160),
+                detail: txt(i.detail, 600), price: numSeguro(i.price, 0, 10000),
+                qty: Math.round(numSeguro(i.qty, 1, 20)) }));
+            return { firebaseId: id, id: txt(d?.id, 20), name: txt(d?.name || 'Cliente', 120),
+              phone: txt(d?.phone, 20), tableNum: txt(d?.tableNum, 60), deliveryType: txt(d?.deliveryType, 60),
+              payment: txt(d?.payment, 60), obs: txt(d?.obs, 500), items,
+              total: numSeguro(d?.total, 0, 100000), status: Math.round(numSeguro(d?.status, 0, 4)),
+              createdAtMs: (() => { const ms = Number(d?.createdAtMs);
+                if (isFinite(ms) && ms > 0) return Math.min(ms, 4102444800000);
+                const seg = Number(d?.createdAt?.seconds); /* legado sem createdAtMs */
+                return isFinite(seg) && seg > 0 ? seg * 1000 : 0; })(),
+              cashClosureId: txt(d?.cashClosureId, 128), archived: d?.archived === true,
+              tableVerified: d?.tableVerified === true };
+        }
+        const somaItens = o => Math.round((o.items || []).reduce((s, i) => s + i.price * i.qty, 0) * 100) / 100;
+        function divergencias(o) {
+            const avisos = [];
+            if (Math.abs(somaItens(o) - o.total) > 0.01) avisos.push(`total ${brl(o.total)} difere da soma dos itens ${brl(somaItens(o))}`);
+            (o.items || []).forEach(i => {
+                if (!i.productId) { avisos.push('item sem código de produto'); return; }
+                if (i.productId === 'pasta') return;
+                const p = products.find(x => x.firebaseId === i.productId);
+                if (!p) avisos.push('produto não encontrado no cardápio: ' + i.name);
+                else {
+                    const precos = Array.isArray(p.options) && p.options.length ? p.options.map(x => Number(x.price)) : [Number(p.price)];
+                    if (!precos.some(pr => Math.abs(pr - i.price) <= 0.01)) avisos.push('preço difere do cardápio: ' + i.name);
+                }
+            });
+            return [...new Set(avisos)];
+        }
         async function safe(fn, okMsg) {
             try { await fn(); if (okMsg) toast(okMsg); return true; }
             catch (e) {
@@ -777,61 +854,169 @@
                 toast('Falha ao salvar: ' + msg, 'err'); return false;
             }
         }
-        async function deleteMany(coll, ids) {
-            for (let i = 0; i < ids.length; i += 400) {
+        async function updateMany(coll, ids, data) {
+            const validos = ids.filter(validId);
+            for (let i = 0; i < validos.length; i += 400) {
                 const batch = fs.writeBatch(db);
-                ids.slice(i, i + 400).forEach(id => batch.delete(fs.doc(db, coll, id)));
+                validos.slice(i, i + 400).forEach(id => batch.update(fs.doc(db, coll, id), data));
+                await batch.commit();
+            }
+        }
+        async function deleteMany(coll, ids) { /* so status publico minimo */
+            const validos = ids.filter(validId);
+            for (let i = 0; i < validos.length; i += 400) {
+                const batch = fs.writeBatch(db);
+                validos.slice(i, i + 400).forEach(id => batch.delete(fs.doc(db, coll, id)));
                 await batch.commit();
             }
         }
 
+        let unsubscribers = [];
         function startListeners() {
             let ordersFirst = true;
-            fs.onSnapshot(fs.collection(db, COL.orders), { includeMetadataChanges: true }, snap => {
+            /* orderBy('createdAtMs') EXCLUI pedido legado sem esse campo.
+               Dois ouvintes mesclados: recentes ordenados (300) + varredura
+               sem ordem (500) so p/ resgatar legado sem createdAtMs. */
+            let recentes = [], legados = [];
+            const mesclarPedidos = () => {
+                const porId = new Map();
+                legados.forEach(o => porId.set(o.firebaseId, o));
+                recentes.forEach(o => porId.set(o.firebaseId, o));
+                orders = [...porId.values()].sort((a, b) => b.createdAtMs - a.createdAtMs);
+                renderKitchenOrders(); if (ehDono()) renderCashierDashboard(); updateBadges();
+            };
+            const normSnap = snap => snap.docs.map(d => { try { return normalizeOrder(d.data(), d.id); } catch (e) { return normalizeOrder({}, d.id); } });
+            unsubscribers.push(fs.onSnapshot(fs.query(fs.collection(db, COL.orders), fs.orderBy('createdAtMs', 'desc'), fs.limit(300)), { includeMetadataChanges: true }, snap => {
                 setConn(snap.metadata.fromCache && !navigator.onLine ? 'offline' : 'online');
                 if (!ordersFirst) {
                     snap.docChanges().forEach(ch => {
                         if (ch.type === 'added' && !ch.doc.metadata.hasPendingWrites) {
-                            beep(880); toast(`Novo pedido: PR #${ch.doc.data().id ?? ''} - ${ch.doc.data().name ?? ''}`);
+                            beep(880); toast(`Novo pedido: PR #${ch.doc.data()?.id ?? ''} - ${ch.doc.data()?.name ?? ''}`);
                             window.__flashId = ch.doc.id;
                         }
                     });
                 }
                 if (!snap.metadata.fromCache) ordersFirst = false;
-                orders = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }))
-                             .sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
-                renderKitchenOrders(); renderCashierDashboard(); updateBadges();
-            }, err => { setConn('error'); toast('Erro ao ler pedidos: ' + (err.code || err.message), 'err'); });
+                recentes = normSnap(snap);
+                mesclarPedidos();
+            }, err => { setConn('error'); toast('Erro ao ler pedidos: ' + (err.code || err.message), 'err'); }));
+            unsubscribers.push(fs.onSnapshot(fs.query(fs.collection(db, COL.orders), fs.limit(500)), snap => {
+                legados = snap.docs.filter(d => !(Number(d.data()?.createdAtMs) > 0))
+                    .map(d => { try { return normalizeOrder(d.data(), d.id); } catch (e) { return normalizeOrder({}, d.id); } });
+                mesclarPedidos();
+            }, err => console.warn('pedidos legados', err)));
 
             let waiterFirst = true;
-            fs.onSnapshot(fs.collection(db, COL.waiterCalls), { includeMetadataChanges: true }, snap => {
+            unsubscribers.push(fs.onSnapshot(fs.query(fs.collection(db, COL.waiterCalls), fs.limit(100)), { includeMetadataChanges: true }, snap => {
                 if (!waiterFirst) {
                     snap.docChanges().forEach(ch => {
-                        if (ch.type === 'added' && !ch.doc.metadata.hasPendingWrites) { beep(660); toast(`🔔 ${ch.doc.data().table || 'Mesa'} chamou o garçom`); }
+                        if (ch.type === 'added' && !ch.doc.metadata.hasPendingWrites) { beep(660); toast(`🔔 ${ch.doc.data()?.table || 'Mesa'} chamou o garçom`); }
                     });
                 }
                 if (!snap.metadata.fromCache) waiterFirst = false;
-                waiterCalls = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }));
+                waiterCalls = snap.docs.map(d => { const w = d.data() || {};
+                    return { firebaseId: d.id, table: txt(w.table, 60), time: txt(w.time, 20),
+                      status: txt(w.status, 30), tableVerified: w.tableVerified === true,
+                      createdAtMs: numSeguro(w.createdAtMs, 0, 4102444800000) }; })
+                    .filter(w => w.status === 'aguardando')
+                    .sort((a, b) => b.createdAtMs - a.createdAtMs);
                 renderWaiterCalls(); updateBadges();
-            }, err => toast('Erro ao ler chamados: ' + (err.code || err.message), 'err'));
+            }, err => toast('Erro ao ler chamados: ' + (err.code || err.message), 'err')));
 
-            fs.onSnapshot(fs.collection(db, COL.products), snap => {
-                products = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }));
-                renderAdminMenuList();
-            }, err => toast('Erro ao ler cardápio: ' + (err.code || err.message), 'err'));
+            unsubscribers.push(fs.onSnapshot(fs.query(fs.collection(db, COL.products), fs.limit(500)), snap => {
+                products = snap.docs.map(d => { const x = d.data() || {};
+                    return { firebaseId: d.id, name: txt(x.name || 'Item', 160), desc: txt(x.desc, 500),
+                      category: txt(x.category || 'drinks', 40), price: numSeguro(x.price, 0, 10000),
+                      options: (Array.isArray(x.options) ? x.options : []).slice(0, 30)
+                        .filter(o => o && typeof o === 'object')
+                        .map(o => ({ name: txt(o.name, 80), price: numSeguro(o.price, 0, 10000) })),
+                      img: (httpsOk(x.img) || /^data:image\/(jpeg|png|webp);base64,/.test(String(x.img || ''))) ? String(x.img) : DEFAULT_IMG,
+                      available: x.available !== false, archived: x.archived === true }; })
+                    .filter(x => !x.archived);
+                renderAdminMenuList(); renderKitchenOrders();
+            }, err => toast('Erro ao ler cardápio: ' + (err.code || err.message), 'err')));
 
-            fs.onSnapshot(fs.doc(db, COL.settings[0], COL.settings[1]), snap => {
+            unsubscribers.push(fs.onSnapshot(fs.doc(db, COL.settings[0], COL.settings[1]), snap => {
                 if (snap.exists()) config = { ...config, ...snap.data() };
                 config.name = 'Bistrô Gourmet'; /* identidade fixa */
                 applyConfigUI();
-            }, err => toast('Erro ao ler configurações: ' + (err.code || err.message), 'err'));
+            }, err => toast('Erro ao ler configurações: ' + (err.code || err.message), 'err')));
 
-            fs.onSnapshot(fs.collection(db, COL.cashClosures), snap => {
-                closures = snap.docs.map(d => ({ firebaseId: d.id, ...d.data() }))
+            if (ehDono()) unsubscribers.push(fs.onSnapshot(fs.query(fs.collection(db, COL.cashClosures), fs.limit(50)), snap => {
+                closures = snap.docs.map(d => { const x = d.data() || {};
+                    return { firebaseId: d.id, closedAt: x.closedAt, total: numSeguro(x.total, 0, 1000000),
+                      orders: Math.round(numSeguro(x.orders, 0, 100000)), average: numSeguro(x.average, 0, 100000) }; })
                     .sort((a, b) => (b.closedAt?.seconds || 0) - (a.closedAt?.seconds || 0)).slice(0, 15);
                 renderClosures();
-            }, err => toast('Erro ao ler fechamentos: ' + (err.code || err.message) + ' (conferir regra de bistro_cashClosures)', 'err'));
+            }, err => toast('Erro ao ler fechamentos: ' + (err.code || err.message) + ' (conferir regra de bistro_cashClosures)', 'err')));
+            if (ehDono()) ensureTableTokens().catch(e => console.warn('tokens', e));
         }
+        function randomTokenAdm() {
+            const a = new Uint8Array(18); crypto.getRandomValues(a);
+            return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+        /* QR com codigo: so dono, codigos so nesta memoria fechada do
+           modulo, sem expor em window). */
+        window.generateQrCodeForTable = function () {
+            const type = $('qrMesaTypeSelect')?.value || 'padrao';
+            const inputEl = $('qrMesaInput');
+            if (inputEl && !inputEl.options.length) populateMesas(type, type === 'bistro' ? 1 : 6);
+            const mesa = parseInt(inputEl?.value || '6', 10);
+            const numStr = mesa < 10 ? `0${mesa}` : mesa;
+            const labelEl = $('qrTableLabel');
+            if (labelEl) labelEl.textContent = type === 'bistro' ? `Gourmet ${numStr}` : `Mesa ${mesa}`;
+            const token = ehDono() ? (tableTokens[mesa] || '') : '';
+            const st = $('qrTokenStatus');
+            const linkInput = $('clientPanelLinkInput');
+            const box = $('qrcode');
+            if (!token) {
+                if (st) st.textContent = ehDono()
+                    ? 'Código da mesa ainda não carregado: aguarde antes de imprimir.'
+                    : 'QR Code de mesa é só do dono do restaurante.';
+                if (linkInput) linkInput.value = '';
+                if (box) box.innerHTML = '';
+                return;
+            }
+            const url = `${CLIENT_BASE_URL}?mesa=${mesa}&qr=1&t=${encodeURIComponent(token)}` + (type === 'bistro' ? '&tipo=massa' : '');
+            if (st) st.textContent = 'Código da mesa incluído neste QR. Reimprima e cole na mesa.';
+            if (linkInput) linkInput.value = url;
+            if (box) {
+                box.innerHTML = '';
+                if (typeof QRCode !== 'undefined') {
+                    try {
+                        new QRCode(box, { text: url, width: 160, height: 160, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+                    } catch (e) { console.error('Erro ao gerar QR Code:', e); }
+                }
+            }
+        };
+        async function ensureTableTokens(force = false) {
+            if (!db || !ehDono()) return;
+            const snap = await fs.getDocs(fs.collection(db, COL.tableTokens));
+            const existentes = {};
+            snap.docs.forEach(d => { const tok = d.data()?.token; if (/^[A-Za-z0-9_-]{16,64}$/.test(String(tok || ''))) existentes[d.id] = tok; });
+            const faltam = [];
+            for (let mesa = 1; mesa <= 30; mesa++) if (force || !existentes[mesa]) faltam.push(mesa);
+            if (faltam.length && !ehDono()) { tableTokens = existentes; }
+            else {
+                for (let i = 0; i < faltam.length; i += 400) {
+                    const batch = fs.writeBatch(db);
+                    faltam.slice(i, i + 400).forEach(mesa => {
+                        const token = randomTokenAdm(); existentes[mesa] = token;
+                        batch.set(fs.doc(db, COL.tableTokens, String(mesa)),
+                          { mesa, token, updatedAtMs: Date.now(), updatedAt: fs.serverTimestamp(), updatedBy: currentUser?.email || '' });
+                    });
+                    await batch.commit();
+                }
+                tableTokens = existentes;
+                if (faltam.length) await audit(force ? 'tokens_mesa_rotacionados' : 'tokens_mesa_criados', '', faltam.length + ' mesa(s)');
+            }
+            generateQrCodeForTable();
+        }
+        window.rotateTableTokens = async function () {
+            if (!exigeDono()) return;
+            if (!(await confirmarAcao('Gerar novos códigos para todas as mesas?\n\nTodos os QRs impressos atuais param de funcionar e precisam ser reimpressos.'))) return;
+            await safe(() => ensureTableTokens(true), 'Novos códigos gerados. Reimprima os QRs das mesas.');
+        };
 
         window.addEventListener('online', () => setConn('online'));
         window.addEventListener('offline', () => setConn('offline'));
@@ -857,12 +1042,12 @@
         window.renderKitchenOrders = function () {
             const c = $('kitchenOrdersList');
             if (!c) return;
-            const list = orders.filter(o => kitchenFilter === 'all' || (kitchenFilter === 'active' ? !isDone(o) : isDone(o)));
+            const list = orders.filter(o => !o.archived && (kitchenFilter === 'all' || (kitchenFilter === 'active' ? !isDone(o) : isDone(o))));
             if (list.length === 0) {
                 c.innerHTML = `<p class="text-xs text-gray-500 col-span-full text-center py-12 bg-white rounded-2xl border">Nenhum pedido ${kitchenFilter === 'active' ? 'ativo' : kitchenFilter === 'done' ? 'finalizado' : ''} no momento.</p>`;
                 return;
             }
-            c.innerHTML = list.map(o => {
+            c.innerHTML = list.map(o => { try {
                 const [txt, cls] = statusLabel(o);
                 const done = isDone(o);
                 const flash = window.__flashId === o.firebaseId ? 'new-flash' : '';
@@ -887,34 +1072,68 @@
                     </ul>
                     ${o.obs ? `<div class="bg-yellow-50 p-2 rounded text-[11px] text-yellow-900 border"><strong>Obs:</strong> ${esc(o.obs)}</div>` : ''}
                     ${o.payment ? `<div class="text-[11px] text-gray-500">Pagamento: <b>${esc(o.payment)}</b></div>` : ''}
+                    ${o.tableNum && !o.tableVerified ? '<div class="bg-red-50 border border-red-200 text-red-700 rounded p-2 text-[11px] font-bold">Mesa sem código verificado (QR antigo/manual): confira antes de preparar.</div>' : ''}
+                    ${(() => { const dv = divergencias(o); return dv.length ? `<div class="bg-red-50 border border-red-300 text-red-800 rounded p-2 text-[11px] font-bold">Conferir: ${esc(dv.join('; '))}</div>` : ''; })()}
                     <div class="pt-2 border-t flex justify-between items-center gap-2 flex-wrap">
                         <span class="font-extrabold text-amber-900 text-sm">${brl(o.total)}</span>
                         <div class="flex gap-2">
-                            <button onclick="printOrder('${esc(o.firebaseId)}')" class="bg-gray-200 hover:bg-gray-300 px-3 py-1.5 rounded-xl font-bold transition" title="Imprimir comanda"><i class="fa-solid fa-print"></i></button>
-                            ${!done ? `<button onclick="advanceStatus('${esc(o.firebaseId)}')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-xl font-bold transition">Avançar</button>
-                            <button onclick="finishOrder('${esc(o.firebaseId)}')" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-xl font-bold transition">Finalizar</button>` : ''}
+                            <button data-order-act="print" data-id="${esc(o.firebaseId)}" class="bg-gray-200 hover:bg-gray-300 px-3 py-1.5 rounded-xl font-bold transition" title="Imprimir comanda"><i class="fa-solid fa-print"></i></button>
+                            ${!done ? `<button data-order-act="advance" data-id="${esc(o.firebaseId)}" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-xl font-bold transition">Avançar</button>
+                            <button data-order-act="finish" data-id="${esc(o.firebaseId)}" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-xl font-bold transition">Finalizar</button>` : ''}
                         </div>
                     </div>
                 </div>`;
+              } catch (e) { return '<div class="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs font-bold text-red-700">Pedido com dados inválidos isolado (não travou os outros).</div>'; }
             }).join('');
             window.__flashId = null;
         };
 
+        document.addEventListener('click', e => {
+            const b = e.target.closest('[data-order-act],[data-waiter-id],[data-prod-act]');
+            if (!b) return;
+            const id = b.dataset.id || b.dataset.waiterId;
+            if (!validId(id)) return toast('Registro com código inválido isolado.', 'err');
+            if (b.dataset.orderAct === 'print') printOrder(id);
+            else if (b.dataset.orderAct === 'advance') advanceStatus(id);
+            else if (b.dataset.orderAct === 'finish') finishOrder(id);
+            else if (b.dataset.waiterId) resolveWaiter(id);
+            else if (b.dataset.prodAct === 'edit') openEditProductModal(id);
+            else if (b.dataset.prodAct === 'toggle') toggleAvailable(id);
+            else if (b.dataset.prodAct === 'delete') deleteProduct(id);
+        });
+        document.addEventListener('change', e => {
+            const inp = e.target.closest('[data-price-id]');
+            if (inp && validId(inp.dataset.priceId)) updatePrice(inp.dataset.priceId, inp);
+        });
+        document.addEventListener('error', e => {
+            const img = e.target;
+            if (img && img.tagName === 'IMG' && img.dataset.fallback !== '1') { img.dataset.fallback = '1'; img.src = DEFAULT_IMG; }
+        }, true);
+        async function gravarStatus(o, status) {
+            await fs.updateDoc(fs.doc(db, COL.orders, o.firebaseId), { status, updatedAt: fs.serverTimestamp(), updatedBy: currentUser?.email || '' });
+            try { await fs.setDoc(fs.doc(db, COL.orderStatus, o.firebaseId),
+              { status, orderCode: o.id, updatedAtMs: Date.now(), updatedAt: fs.serverTimestamp() }, { merge: true }); } catch (e) {}
+        }
         window.advanceStatus = id => {
             const o = orders.find(x => x.firebaseId === id);
-            if (!o || isDone(o)) return;
-            safe(() => fs.updateDoc(fs.doc(db, COL.orders, id), { status: curStatus(o) + 1 }));
+            if (!o || isDone(o) || !validId(id)) return;
+            safe(async () => { await gravarStatus(o, curStatus(o) + 1); await audit('pedido_avancou', id, 'status ' + (curStatus(o) + 1)); });
         };
         window.finishOrder = id => {
             const o = orders.find(x => x.firebaseId === id);
-            if (!o) return;
-            safe(() => fs.updateDoc(fs.doc(db, COL.orders, id), { status: maxStatus(o) }));
+            if (!o || !validId(id)) return;
+            safe(async () => { await gravarStatus(o, maxStatus(o)); await audit('pedido_finalizou', id); });
         };
         window.clearFinishedOrders = async function () {
-            const ids = orders.filter(isDone).map(o => o.firebaseId);
+            if (!exigeDono()) return;
+            const ids = orders.filter(o => isDone(o) && !o.archived).map(o => o.firebaseId);
             if (!ids.length) return toast('Não há pedidos finalizados.', 'err');
-            if (!(await confirmarAcao(`Remover ${ids.length} pedido(s) finalizado(s)?`))) return;
-            safe(() => deleteMany(COL.orders, ids), 'Pedidos finalizados removidos.');
+            if (!(await confirmarAcao(`Arquivar ${ids.length} pedido(s) finalizado(s)?\n\nEles saem da cozinha, mas continuam guardados (inclusive os de caixa fechado).`))) return;
+            safe(async () => {
+                await updateMany(COL.orders, ids, { archived: true, archivedAt: fs.serverTimestamp(), updatedBy: currentUser?.email || '' });
+                await deleteMany(COL.orderStatus, ids).catch(() => {});
+                await audit('pedidos_arquivados', '', ids.length + ' pedido(s)');
+            }, 'Pedidos finalizados arquivados (não apagados).');
         };
         window.printOrder = function (id) {
             const o = orders.find(x => x.firebaseId === id);
@@ -937,14 +1156,19 @@
             c.innerHTML = waiterCalls.map(w => `
                 <div class="fade-in bg-yellow-50 border border-yellow-300 p-4 rounded-2xl flex justify-between items-center text-xs shadow-sm">
                     <div><strong>${esc(w.table)}</strong><span class="block text-gray-500">Às ${esc(w.time)}</span></div>
-                    <button onclick="resolveWaiter('${esc(w.firebaseId)}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold transition">Atendido ✓</button>
+                    <button data-waiter-id="${esc(w.firebaseId)}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold transition">Atendido ✓</button>
                 </div>`).join('');
         };
-        window.resolveWaiter = id => safe(() => fs.deleteDoc(fs.doc(db, COL.waiterCalls, id)));
+        window.resolveWaiter = id => { if (!validId(id)) return;
+            safe(async () => { await fs.updateDoc(fs.doc(db, COL.waiterCalls, id),
+              { status: 'atendido', resolvedAt: fs.serverTimestamp(), resolvedBy: currentUser?.email || '' });
+              await audit('garcom_atendido', id); }); };
         window.clearAllWaiterCalls = async function () {
             if (!waiterCalls.length) return;
-            if (!(await confirmarAcao('Limpar todos os chamados?'))) return;
-            safe(() => deleteMany(COL.waiterCalls, waiterCalls.map(w => w.firebaseId)));
+            if (!(await confirmarAcao('Marcar todos os chamados como atendidos?'))) return;
+            safe(async () => { await updateMany(COL.waiterCalls, waiterCalls.map(w => w.firebaseId),
+              { status: 'atendido', resolvedAt: fs.serverTimestamp(), resolvedBy: currentUser?.email || '' });
+              await audit('garcom_todos_atendidos', '', waiterCalls.length + ' chamado(s)'); });
         };
 
         window.renderCashierDashboard = function () {
@@ -985,12 +1209,40 @@
             }).join('') : `<p class="text-gray-500 text-center py-6">Nenhum fechamento registrado.</p>`;
         }
 
+        function baixarArquivo(nome, conteudo, tipo) {
+            const blob = new Blob([conteudo], { type: tipo });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = nome; a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        const carimbo = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        window.exportBackupJson = async function () {
+            if (!exigeDono()) return;
+            const backup = { schema: 'bistro-backup', schemaVersion: 2, exportedAt: new Date().toISOString(),
+              exportedBy: currentUser?.email || '', config, products, orders, waiterCalls, closures };
+            baixarArquivo('bistro-backup-' + carimbo() + '.json', JSON.stringify(backup, null, 2), 'application/json');
+            await audit('backup_json_exportado', '', orders.length + ' pedido(s)');
+            toast('Backup JSON exportado. Guarde em local privado.');
+        };
+        window.exportOrdersCsv = async function () {
+            if (!exigeDono()) return;
+            const cel = v => { let s = String(v ?? ''); if (/^[ \t\r\n]*[=+\-@|%]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+            const linhas = [['codigo', 'nome', 'telefone', 'mesa_tipo', 'pagamento', 'status', 'total', 'soma_itens', 'itens', 'criado_ms'].join(';')];
+            orders.forEach(o => linhas.push([o.id, o.name, o.phone, o.tableNum || o.deliveryType, o.payment, o.status,
+              o.total.toFixed(2).replace('.', ','), somaItens(o).toFixed(2).replace('.', ','),
+              o.items.map(i => i.qty + 'x ' + i.name).join(' | '), o.createdAtMs].map(cel).join(';')));
+            baixarArquivo('bistro-pedidos-' + carimbo() + '.csv', '\ufeff' + linhas.join('\n'), 'text/csv;charset=utf-8');
+            await audit('pedidos_csv_exportado', '', orders.length + ' pedido(s)');
+            toast('CSV de pedidos exportado.');
+        };
         window.resetDailyCashier = async function () {
+            if (!exigeDono()) return;
             const done = orders.filter(o => isDone(o) && !isCancelled(o) && !o.cashClosureId);
             const open = orders.filter(o => !isDone(o));
             if (!done.length) return toast('Nenhum pedido finalizado para fechar.', 'err');
             const total = done.reduce((s, o) => s + Number(o.total || 0), 0);
-            const msg = `Fechar o caixa com ${done.length} pedido(s) finalizado(s), total ${brl(total)}?` +
+            const divergentes = done.filter(o => divergencias(o).length).length;
+            const msg = `Fechar o caixa com ${done.length} pedido(s) finalizado(s), total ${brl(total)}?` + (divergentes ? '\n\nATENÇÃO: ' + divergentes + ' pedido(s) com divergência de total/preço (sinalizados na cozinha).' : '') +
                 (open.length ? `
 
 ${open.length} pedido(s) em andamento serão mantidos.` : '');
@@ -998,17 +1250,22 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             const byPayment = { pix: 0, credit: 0, debit: 0, cash: 0, other: 0 };
             done.forEach(o => byPayment[payKey(o.payment)] += Number(o.total || 0));
             await safe(async () => {
-                const closureRef = fs.doc(fs.collection(db, COL.cashClosures));
-                const batch = fs.writeBatch(db);
-                batch.set(closureRef, {
-                    closedAt: fs.serverTimestamp(), total, orders: done.length,
-                    average: total / done.length, byPayment,
-                    orderIds: done.map(o => o.firebaseId), schemaVersion: 2
+                /* ID deterministico do conjunto: 2 aparelhos fechando o mesmo
+                   conjunto geram o mesmo ID e a transacao barra o duplicado. */
+                const ids = done.map(o => o.firebaseId).sort();
+                const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ids.join(',')));
+                const closureId = 'fechamento-' + [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+                const closureRef = fs.doc(db, COL.cashClosures, closureId);
+                await fs.runTransaction(db, async tx => {
+                    const existente = await tx.get(closureRef);
+                    if (existente.exists()) throw new Error('Este conjunto já foi fechado (outro aparelho?). Atualize a tela.');
+                    tx.set(closureRef, {
+                        closedAt: fs.serverTimestamp(), total, orders: done.length,
+                        average: total / done.length, byPayment, orderIds: ids,
+                        closedBy: currentUser?.email || '', schemaVersion: 2 });
                 });
-                done.forEach(o => batch.update(fs.doc(db, COL.orders, o.firebaseId), {
-                    cashClosureId: closureRef.id, cashClosedAt: fs.serverTimestamp()
-                }));
-                await batch.commit();
+                await updateMany(COL.orders, ids, { cashClosureId: closureId, cashClosedAt: fs.serverTimestamp() });
+                await audit('caixa_fechado', closureId, done.length + ' pedido(s), ' + brl(total));
             }, 'Caixa fechado e registrado no histórico. Os pedidos foram preservados.');
         };
 
@@ -1032,7 +1289,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                         const optsSummary = hasOpts ? p.options.map(o => `${o.name} (${brl(o.price)})`).join(' • ') : '';
                         return `<div class="bg-white p-3 rounded-xl border flex flex-wrap justify-between items-center text-xs gap-3 ${on ? '' : 'opacity-60'}">
                             <div class="flex items-center gap-3 min-w-0 flex-1">
-                                <img src="${esc(p.img || DEFAULT_IMG)}" class="w-12 h-12 object-cover rounded-lg flex-shrink-0" onerror="this.onerror=null;this.src='${DEFAULT_IMG}'">
+                                <img src="${esc(p.img || DEFAULT_IMG)}" alt="" class="w-12 h-12 object-cover rounded-lg flex-shrink-0">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <strong class="truncate">${esc(p.name)}</strong>
@@ -1044,12 +1301,15 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                             <div class="flex items-center gap-2 flex-wrap">
                                 ${hasOpts
                                     ? `<span class="font-bold text-amber-900 px-2">a partir de ${brl(minPrice)}</span>`
-                                    : `<span class="text-gray-500">R$</span>
-                                       <input type="number" step="0.50" min="0" value="${Number(p.price || 0).toFixed(2)}" onchange="updatePrice('${esc(p.firebaseId)}', this)" class="w-20 p-1.5 border rounded-lg text-center font-bold">`
+                                    : ehDono()
+                                      ? `<span class="text-gray-500">R$</span>
+                                       <input type="number" step="0.50" min="0" value="${Number(p.price || 0).toFixed(2)}" data-price-id="${esc(p.firebaseId)}" class="w-20 p-1.5 border rounded-lg text-center font-bold">`
+                                      : `<span class="font-bold text-amber-900 px-2">${brl(p.price)}</span>`
                                 }
-                                <button onclick="openEditProductModal('${esc(p.firebaseId)}')" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-xl font-bold transition" title="Editar item"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
-                                <button onclick="toggleAvailable('${esc(p.firebaseId)}')" class="${on ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'} px-3 py-2 rounded-xl font-bold transition">${on ? 'Disponível' : 'Esgotado'}</button>
-                                <button onclick="deleteProduct('${esc(p.firebaseId)}')" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-xl font-bold transition" title="Excluir item"><i class="fa-solid fa-trash"></i></button>
+                                ${ehDono() ? `<button data-prod-act="edit" data-id="${esc(p.firebaseId)}" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-xl font-bold transition" title="Editar item"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+                                <button data-prod-act="toggle" data-id="${esc(p.firebaseId)}" class="${on ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'} px-3 py-2 rounded-xl font-bold transition">${on ? 'Disponível' : 'Esgotado'}</button>
+                                <button data-prod-act="delete" data-id="${esc(p.firebaseId)}" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded-xl font-bold transition" title="Arquivar item"><i class="fa-solid fa-box-archive"></i></button>`
+                                : `<span class="${on ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'} px-3 py-2 rounded-xl font-bold">${on ? 'Disponível' : 'Esgotado'}</span>`}
                             </div>
                         </div>`;
                     }).join('')}
@@ -1057,6 +1317,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
         };
 
         window.openEditProductModal = function (id) {
+            if (!exigeDono()) return;
             const p = products.find(x => x.firebaseId === id);
             if (!p) return;
             $('editProdId').value = p.firebaseId;
@@ -1081,6 +1342,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
         };
 
         window.saveEditedProduct = async function () {
+            if (!exigeDono()) return;
             const id = $('editProdId').value;
             const p = products.find(x => x.firebaseId === id);
             if (!p) return;
@@ -1101,7 +1363,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                 if (options.length < 1) return toast('Adicione pelo menos 1 opção válida com nome e preço.', 'err');
                 price = Math.min(...options.map(o => o.price));
             } else {
-                if (isNaN(price) || price <= 0) return toast('Informe um preço maior que zero.', 'err');
+                if (isNaN(price) || price <= 0 || price > 10000) return toast('Informe um preço entre R$ 0,01 e R$ 10.000,00.', 'err');
             }
 
             const btn = $('saveEditProdBtn');
@@ -1109,7 +1371,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             try {
                 const updateData = { name, category, desc, price, options };
                 if (file) updateData.img = await resizeImage(file, 800, 0.75);
-                const ok = await safe(() => fs.updateDoc(fs.doc(db, COL.products, id), updateData), 'Item atualizado com sucesso!');
+                const ok = await safe(async () => { await fs.updateDoc(fs.doc(db, COL.products, id), updateData); await audit('produto_editado', id, name); }, 'Item atualizado com sucesso!');
                 if (ok) closeEditProductModal();
             } catch (e) {
                 toast('Erro ao processar a imagem.', 'err');
@@ -1118,21 +1380,27 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
         };
 
         window.updatePrice = (id, input) => {
+            if (!exigeDono()) return renderAdminMenuList();
             const v = parseFloat(input.value);
-            if (isNaN(v) || v <= 0) { toast('Preço inválido: maior que zero.', 'err'); return renderAdminMenuList(); }
-            safe(() => fs.updateDoc(fs.doc(db, COL.products, id), { price: v }), 'Preço atualizado.');
+            if (!validId(id) || isNaN(v) || v <= 0 || v > 10000) { toast('Preço inválido: entre R$ 0,01 e R$ 10.000,00.', 'err'); return renderAdminMenuList(); }
+            safe(async () => { await fs.updateDoc(fs.doc(db, COL.products, id), { price: v }); await audit('produto_preco', id, brl(v)); }, 'Preço atualizado.');
         };
         window.toggleAvailable = id => {
+            if (!exigeDono()) return;
             const p = products.find(x => x.firebaseId === id);
             if (!p) return;
-            safe(() => fs.updateDoc(fs.doc(db, COL.products, id), { available: p.available === false }));
+            safe(async () => { await fs.updateDoc(fs.doc(db, COL.products, id), { available: p.available === false }); await audit('produto_disponibilidade', id, p.available === false ? 'disponivel' : 'esgotado'); });
         };
         window.deleteProduct = async id => {
+            if (!exigeDono() || !validId(id)) return;
             const p = products.find(x => x.firebaseId === id);
-            if (!(await confirmarAcao(`Excluir "${p?.name || 'produto'}"?`))) return;
-            safe(() => fs.deleteDoc(fs.doc(db, COL.products, id)), 'Produto excluído.');
+            if (!(await confirmarAcao(`Arquivar "${p?.name || 'produto'}"?\n\nEle sai do cardápio, mas o registro é preservado.`))) return;
+            safe(async () => { await fs.updateDoc(fs.doc(db, COL.products, id),
+              { archived: true, available: false, archivedAt: fs.serverTimestamp() });
+              await audit('produto_arquivado', id, p?.name || ''); }, 'Produto arquivado.');
         };
         window.saveNewProduct = async function () {
+            if (!exigeDono()) return;
             const name = $('newProdName').value.trim();
             const category = $('newProdCat').value;
             const desc = $('newProdDesc').value.trim();
@@ -1149,16 +1417,16 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                 if (options.length < 1) return toast('Adicione pelo menos 1 opção válida com nome e preço.', 'err');
                 price = Math.min(...options.map(o => o.price));
             } else {
-                if (isNaN(price) || price <= 0) return toast('Preencha um preço maior que zero.', 'err');
+                if (isNaN(price) || price <= 0 || price > 10000) return toast('Preencha um preço entre R$ 0,01 e R$ 10.000,00.', 'err');
             }
 
             const btn = $('addProdBtn'); btn.disabled = true;
             try {
                 let img = DEFAULT_IMG;
                 if (file) img = await resizeImage(file, 800, 0.75);
-                const ok = await safe(() => fs.addDoc(fs.collection(db, COL.products), {
-                    id: Date.now(), category, name, desc, price, options, img, available: true
-                }), 'Produto adicionado ao cardápio!');
+                const ok = await safe(async () => { const ref = await fs.addDoc(fs.collection(db, COL.products), {
+                    category, name: name.slice(0, 160), desc: desc.slice(0, 500), price, options, img, available: true, archived: false
+                }); await audit('produto_criado', ref.id, name); }, 'Produto adicionado ao cardápio!');
                 if (ok) {
                     ['newProdName', 'newProdPrice', 'newProdDesc', 'newProdFile'].forEach(i => $(i).value = '');
                     $('newProdHasOptions').checked = false;
@@ -1180,9 +1448,10 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             $('cfgStoreName').value = 'Bistrô Gourmet';
             const fone = config.whatsapp || config.phone || config.telefone || '';
             if (document.activeElement !== $('cfgStorePhone')) $('cfgStorePhone').value = mascaraFone(fone);
-            $('admWhatsHeader').textContent = mascaraFone(fone) || '(62) 99306-7443';
+            $('admWhatsHeader').textContent = mascaraFone(fone) || 'não cadastrado';
             const set = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
             set('cfgPix', config.pixKey || config.chavePix || config.pix || '');
+            set('cfgPixReceiver', config.pixReceiver || config.pixRecebedor || '');
             set('cfgGoogleUrl', config.googleUrl || config.googleReviewUrl || '');
             set('cfgDownloadUrl', config.downloadUrl || '');
             set('cfgOpenTime', config.openTime || config.abre || '');
@@ -1205,38 +1474,56 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             });
         }
         window.setStoreStatus = async function (st) {
+            if (!exigeDono()) return;
             const labels = { auto: 'Automático (segue os horários)', open: 'Aberto', closed: 'Fechado' };
             const prev = config.storeStatus;
             config.storeStatus = st; refreshStatusUI();
-            const ok = await safe(() => fs.setDoc(fs.doc(db, COL.settings[0], COL.settings[1]), { storeStatus: st, updatedAt: fs.serverTimestamp() }, { merge: true }),
+            const ok = await safe(async () => { await fs.setDoc(fs.doc(db, COL.settings[0], COL.settings[1]), { storeStatus: st, updatedAt: fs.serverTimestamp() }, { merge: true });
+                await audit('status_loja', '', st); },
                 'Status da loja: ' + labels[st]);
             if (!ok) { config.storeStatus = prev; refreshStatusUI(); }
         };
         refreshStatusUI();
 
         window.saveStoreConfigData = async function () {
+            if (!exigeDono()) return;
             const url = $('cfgGoogleUrl').value.trim();
-            if (url && !/^https?:\/\//i.test(url)) return toast('O link do Google deve começar com http:// ou https://', 'err');
+            if (url && !httpsOk(url)) return toast('O link do Google deve começar com https://', 'err');
             const downloadUrl = $('cfgDownloadUrl').value.trim();
-            if (downloadUrl && !/^https?:\/\//i.test(downloadUrl)) return toast('O link de download deve começar com http:// ou https://', 'err');
+            if (downloadUrl && !httpsOk(downloadUrl)) return toast('O link de download deve começar com https://', 'err');
             let whats = $('cfgStorePhone').value.replace(/\D/g, '');
             if (whats.length >= 10 && whats.length <= 11) whats = '55' + whats;
-            if (whats.length !== 13) return toast('WhatsApp inválido: informe DDD + celular.', 'err');
+            if (whats && !/^55[1-9][0-9]9\d{8}$/.test(whats)) return toast('WhatsApp inválido: informe DDD + celular com 9 dígitos (ou deixe vazio).', 'err');
+            const pixNova = $('cfgPix').value.trim();
+            if (pixNova && !pixValida(pixNova)) return toast('Chave Pix em formato inválido. Confira e tente de novo (ou deixe vazia).', 'err');
             const pasta = { enabled: $('cfgPastaOn').checked,
                 half: parseFloat($('cfgPastaHalf').value), full: parseFloat($('cfgPastaFull').value),
                 bacon: parseFloat($('cfgPastaBacon').value), carneSeca: parseFloat($('cfgPastaCarne').value) };
             if (!(pasta.half > 0 && pasta.full > 0)) return toast('Preços do macarrão (meio/inteiro) maiores que zero.', 'err');
             if (!(pasta.bacon >= 0 && pasta.carneSeca >= 0)) return toast('Adicionais do macarrão não podem ser negativos.', 'err');
+            const pixAntes = config.pixKey || config.chavePix || config.pix || '';
+            const whatsAntes = String(config.whatsapp || config.phone || config.telefone || '').replace(/\D/g, '');
+            const mascaraPix = v => !v ? '(vazia)' : (v.length <= 6 ? v : v.slice(0, 3) + '…' + v.slice(-3));
+            if (pixNova !== pixAntes || whats !== whatsAntes) {
+                const okConf = await confirmarAcao('Confira a troca antes de salvar:\n\n' +
+                  'WhatsApp: ' + (mascaraFone(whatsAntes) || '(vazio)') + ' → ' + (mascaraFone(whats) || '(vazio)') + '\n' +
+                  'Chave Pix: ' + mascaraPix(pixAntes) + ' → ' + mascaraPix(pixNova) + '\n' +
+                  'Recebedor Pix: ' + ($('cfgPixReceiver').value.trim() || '(não informado)') + '\n\nSalvar assim?');
+                if (!okConf) return toast('Nada foi salvo. Confira os dados.', 'err');
+            }
             const btn = $('saveCfgBtn'); btn.disabled = true;
             try {
                 /* merge:true preserva o resto da config do Bistrô (inclusive
                    bannerUrl/logoImg guardados, sem banner na tela). */
                 const data = { name: 'Bistrô Gourmet', whatsapp: whats,
-                    pixKey: $('cfgPix').value.trim(), googleUrl: url, downloadUrl: downloadUrl,
+                    pixKey: pixNova, pixReceiver: $('cfgPixReceiver').value.trim().slice(0, 120),
+                    googleUrl: url, downloadUrl: downloadUrl,
                     openTime: $('cfgOpenTime').value || '', closeTime: $('cfgCloseTime').value || '',
                     pasta, updatedAt: fs.serverTimestamp() };
-                await safe(() => fs.setDoc(fs.doc(db, COL.settings[0], COL.settings[1]), data, { merge: true }),
-                    'Dados salvos e sincronizados!');
+                const salvou = await safe(async () => { await fs.setDoc(fs.doc(db, COL.settings[0], COL.settings[1]), data, { merge: true });
+                    await audit('config_salva', '', 'whatsapp ' + (whats ? 'preenchido' : 'vazio') + ', pix ' + (pixNova ? 'preenchida' : 'vazia')); },
+                    'Dados salvos: WhatsApp ' + (mascaraFone(whats) || '(vazio)') + ', Pix ' + mascaraPix(pixNova) + '.');
+                if (salvou) config = { ...config, ...data };
             } catch (e) { toast(e.message || 'Erro ao salvar.', 'err'); }
             btn.disabled = false;
         };
@@ -1254,7 +1541,6 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             $('admGate').classList.add('hidden');
             $('admApp').classList.remove('hidden'); $('admApp').classList.add('flex');
         }
-        let listenersOn = false;
         let msgGatePendente = '';
         window.loginAdminGoogle = async function () {
             if (ehArquivoBaixado()) return mostrarGate('O login do Google só funciona no link online do painel.');
@@ -1275,10 +1561,70 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                     : 'Não foi possível entrar com o Google (' + (cod || 'erro') + ').');
             } finally { btn.disabled = false; }
         };
-        window.logoutAdmin = async function () {
+        let listenersOn = false;
+        function aplicarPapelUI() {
+            const dono = ehDono();
+            document.querySelectorAll('#tabBar .tab-btn').forEach(b => {
+                if (['cashier', 'config'].includes(b.dataset.tab)) b.classList.toggle('hidden', !dono);
+            });
+            const novo = $('newProductCard'); if (novo) novo.classList.toggle('hidden', !dono);
+            const st = $('storeStatusBox'); if (st) st.classList.toggle('hidden', !dono);
+            if (!dono && (!$('tab-cashier').classList.contains('hidden')
+                || !$('tab-config').classList.contains('hidden'))) switchAdminTab('kitchen');
+            renderAdminMenuList();
+        }
+        function limparPainel() {
+            unsubscribers.forEach(u => { try { u(); } catch (e) {} }); unsubscribers = []; listenersOn = false;
+            orders = []; waiterCalls = []; products = []; closures = []; tableTokens = {};
+            config = { name: 'Bistrô Gourmet', whatsapp: '', googleUrl: '', downloadUrl: '' };
+            ['kitchenOrdersList', 'waiterCallsList', 'cashierTransactionsList', 'closuresList', 'adminMenuList',
+             'newOptionsList', 'editOptionsList']
+              .forEach(id => { const el = $(id); if (el) el.innerHTML = ''; });
+            /* config/caixa/cardapio: nenhum valor do dono fica na tela */
+            ['cfgStorePhone', 'cfgPix', 'cfgPixReceiver', 'cfgGoogleUrl', 'cfgDownloadUrl',
+             'cfgOpenTime', 'cfgCloseTime', 'cfgPastaHalf', 'cfgPastaFull', 'cfgPastaBacon',
+             'cfgPastaCarne', 'clientPanelLinkInput', 'menuSearch',
+             'newProdName', 'newProdPrice', 'newProdDesc', 'newProdFile',
+             'editProdId', 'editProdName', 'editProdPrice', 'editProdDesc', 'editProdFile']
+              .forEach(id => { const el = $(id); if (el) el.value = ''; });
+            ['cfgPastaOn', 'newProdHasOptions', 'editProdHasOptions']
+              .forEach(id => { const el = $(id); if (el) el.checked = false; });
+            ['cashTotalRevenue', 'cashOpenValue', 'cashAverageTicket',
+             'payPixTotal', 'payCreditTotal', 'payDebitTotal', 'payCashTotal', 'payOtherTotal']
+              .forEach(id => { const el = $(id); if (el) el.textContent = brl(0); });
+            ['cashTotalOrders', 'cashDeliveredOrders']
+              .forEach(id => { const el = $(id); if (el) el.textContent = '0'; });
+            const whats = $('admWhatsHeader'); if (whats) whats.textContent = 'não cadastrado';
+            const mc = $('menuCount'); if (mc) mc.textContent = '';
+            const qst = $('qrTokenStatus');
+            if (qst) qst.textContent = 'Códigos das mesas: carregando após o login…';
+            const qr = $('qrcode'); if (qr) qr.innerHTML = '';
+            const modal = $('editProductModal'); if (modal) modal.classList.add('hidden');
+            currentUser = null; currentRole = '';
+            updateBadges();
+        }
+        window.logoutAdmin = async function (motivo = '') {
+            await audit('logout', '', motivo || 'manual');
+            limparPainel();
             try { if (auth && authMod) await authMod.signOut(auth); } catch (e) {}
+            try {
+                if (db && fs?.terminate && fs?.clearPersistence) {
+                    await Promise.race([fs.terminate(db), new Promise(r => setTimeout(r, 2500))]);
+                    await Promise.race([fs.clearPersistence(db), new Promise(r => setTimeout(r, 2500))]);
+                }
+            } catch (e) { console.warn('limpar cache', e); }
             location.reload();
         };
+        let ultimaAtividade = Date.now();
+        ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+            document.addEventListener(ev, () => { ultimaAtividade = Date.now(); }, { passive: true }));
+        setInterval(() => {
+            if (currentUser && Date.now() - ultimaAtividade > 15 * 60 * 1000) {
+                ultimaAtividade = Date.now();
+                toast('Painel travado por inatividade. Entre de novo.', 'err');
+                logoutAdmin('inatividade');
+            }
+        }, 30000);
 
         (async function init() {
             setConn('wait');
@@ -1297,14 +1643,21 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                     if (e && e.code) mostrarGate('Não foi possível concluir o login (' + e.code + ').');
                 }
                 authMod.onAuthStateChanged(auth, user => {
-                    if (user && ADMIN_EMAILS.includes(String(user.email || '').toLowerCase())) {
+                    const email = String(user?.email || '').toLowerCase();
+                    if (user && ADMIN_EMAILS.includes(email) && user.emailVerified === true) {
+                        currentUser = user;
+                        currentRole = OWNER_EMAILS.includes(email) ? 'dono' : 'operador';
+                        ultimaAtividade = Date.now();
                         mostrarPainel();
+                        aplicarPapelUI();
                         if (!listenersOn) { listenersOn = true; startListeners(); }
                     } else if (user) {
-                        msgGatePendente = 'A conta ' + (user.email || '') + ' não é a administradora. Entre com a conta do restaurante.';
+                        limparPainel();
+                        msgGatePendente = 'A conta ' + (user.email || '') + ' não é a administradora. Entre com a conta autorizada.';
                         mostrarGate(msgGatePendente);
                         authMod.signOut(auth).catch(() => {});
                     } else {
+                        limparPainel();
                         mostrarGate(msgGatePendente || '');
                     }
                 });
