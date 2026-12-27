@@ -31,6 +31,9 @@ try{if(window.top!==window.self){try{window.top.location.replace(window.self.loc
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   body { overflow-x: hidden; }
   button, select, input, textarea { touch-action: manipulation; }
+  button { min-height: 44px; }
+  .modal button[aria-label="Fechar"] { min-width: 44px; }
+  #macarraoModal label:has(input) { min-height: 44px; }
   input, select, textarea { font-size: 16px; }
   @media (min-width: 640px) { input, select, textarea { font-size: 14px; } }
   .modal > div { max-height: 92dvh; }
@@ -114,6 +117,7 @@ try{if(window.top!==window.self){try{window.top.location.replace(window.self.loc
   .card-foto-vazia{display:flex;align-items:center;justify-content:center;font-size:44px;background:linear-gradient(135deg,#fde68a,#f59e0b)}
   .card-foto{width:112px;height:112px;border-radius:18px}
   @media(min-width:768px){.card-foto{width:128px;height:128px}}
+  .card-prod h3,.card-prod p,#cartItemsList strong,#trackContent li,#optModalList strong{overflow-wrap:anywhere}
   .card-preco{font-size:1.25rem;color:var(--terracota-esc);letter-spacing:-.01em}
   html.dark .card-preco{color:#fdba74}
   .btn-add{background:linear-gradient(120deg,var(--terracota),var(--terracota-esc))!important;
@@ -580,6 +584,21 @@ function toggleTheme() {
   syncThemeIcon();
 }
 syncThemeIcon();
+/* Botoes clicaveis antes do modulo carregar (rede lenta): aviso em vez de erro.
+   O modulo sobrescreve cada funcao ao carregar. */
+['openWaiterModal','closeWaiterModal','callWaiter','openCartModal','closeCartModal',
+ 'openProfileModal','closeProfileModal','openTrackModal','closeTrackModal','closeConfirmAndTrack',
+ 'loginWithGoogle','registerManualCustomer','saveProfileChanges','logoutCustomer','deleteMyData',
+ 'copyOnlineLink','copyPixKey','submitOrder','addMacarraoToCart','closeMacarraoModal',
+ 'closeOptionsModal','toggleOrderTypeFields','toggleChangeField','updateMacarraoPrice','clearTracker']
+ .forEach(function (nome) {
+   if (typeof window[nome] !== 'function') window[nome] = function () {
+     var t = document.getElementById('toast');
+     if (t) { t.textContent = 'Carregando o cardápio, só um instante...';
+       t.style.transform = 'translate(-50%, 0)'; t.style.opacity = '1';
+       setTimeout(function () { t.style.transform = 'translate(-50%, -6rem)'; t.style.opacity = '0'; }, 2000); }
+   };
+ });
 </script>
 <script type="module">
 let initializeApp, getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -880,7 +899,7 @@ window.loginWithGoogle = async function () {
     if (db) {
       try {
         const snap = await getDoc(doc(db, FB.customers, user.uid));
-        if (snap.exists()) existingData = snap.data();
+        if (snap.exists()) existingData = snap.data() || {};
       } catch (e) {}
     }
 
@@ -1047,6 +1066,7 @@ function checkFirstAccessAuth() {
 // =========================================================================
 
 function normalizeProduct(d, id) {
+  if (!d || typeof d !== 'object') d = {}; /* doc malformado nao derruba o cardapio */
   const rawOptions = Array.isArray(d.options) ? d.options : [];
   const options = rawOptions
     .filter(o => o && o.name && num(o.price) > 0)
@@ -1118,7 +1138,7 @@ function startSettingsSync() {
   if (!db) return;
   onSnapshot(doc(db, ...FB.settingsPath), snap => {
     setSync('config', '');
-    settings = snap.exists() ? snap.data() : {};
+    settings = snap.exists() && snap.data() && typeof snap.data() === 'object' ? snap.data() : {};
     applySettings();
   }, err => { console.warn('Erro ao sincronizar configurações', err); setSync('config', errMsg(err)); });
 }
@@ -1171,7 +1191,8 @@ function applySettings() {
   }
 
   if (repriceCart(true)) toast('Preços atualizados: confira seu carrinho.');
-  if (products.length) applyFilters();
+  if (products.length && menuSource !== 'loading') setProducts(products, menuSource); /* montavel liga/desliga na hora */
+  else if (products.length) applyFilters();
   updateCartUI();
 }
 
@@ -1231,7 +1252,7 @@ function refreshOpenState() {
 
 function init() {
   const params = new URLSearchParams(location.search);
-  tableFromQR = (params.get('mesa') || params.get('table') || '').replace(/[^0-9]/g, '').slice(0, 3);
+  tableFromQR = (params.get('mesa') || params.get('table') || '').trim();
   tableType = (params.get('tipo') || '').toLowerCase();
   /* QR impresso das mesas: ?mesa=N&qr=1 (sem codigo secreto, decisao do
      Fabio 27/12/2026 - QRs ja impressos, nao reimprimir). qr=1 exato
@@ -1240,9 +1261,10 @@ function init() {
   const mesaValida = /^\d{1,3}$/.test(tableFromQR) && mesaNum >= 1 && mesaNum <= 30;
   if (mesaValida) tableFromQR = String(mesaNum); /* 007 -> 7 */
   mesaDoQR = mesaValida && params.get('qr') === '1';
+  if (tableFromQR && !mesaValida) tableFromQR = ''; /* mesa fora de 1-30: sem badge/campo */
   if (mesaDoQR) {
     try { sessionStorage.setItem('bistro_table_qr', JSON.stringify({ mesa: tableFromQR, exp: Date.now() + 4 * 3600 * 1000 })); } catch (e) {}
-  } else if (!tableFromQR) {
+  } else if (!tableFromQR && !params.has('mesa') && !params.has('table')) {
     /* Reabrir sem ?mesa (PWA/atalho) restaura a mesa do QR da sessao (4h). */
     try { const s = JSON.parse(sessionStorage.getItem('bistro_table_qr') || 'null');
       const mesaSessao = String(s?.mesa || '');
@@ -1666,6 +1688,8 @@ async function submitOrder() {
   if (!foneOk(phone)) return invalid('custPhone', 'Informe um telefone válido com DDD.');
   if (type === 'Consumo na Mesa' && !(/^[1-9]$|^[12]\d$|^30$/.test(table))) return invalid('custTable', 'Informe o número da mesa (1 a 30).');
   if (payment === 'PIX' && !pixKeyAtual()) return toast('Pix indisponível no momento (chave não cadastrada ou inválida). Escolha cartão ou dinheiro.');
+  if (payment === 'Dinheiro' && change && !(num(change) >= cartTotal()))
+    return invalid('changeAmount', 'Troco inválido: informe um valor maior ou igual ao total (' + brl(cartTotal()) + ') ou deixe vazio.');
   if (cart.some(i => !validId(i.productId) || !(i.price > 0) || i.price > 10000 || i.qty < 1 || i.qty > 20)) return toast('Há um item inválido no carrinho. Remova e adicione de novo.');
   if (cartTotal() > 10000) return toast('Pedido acima do limite de R$ 10.000,00. Fale com o restaurante.');
 
@@ -1690,7 +1714,7 @@ async function submitOrder() {
     tableNum: type === 'Consumo na Mesa' ? formattedTableNumber : '',
     tableId: type === 'Consumo na Mesa' ? table : '',
     tableToken: '',
-    tableVerified: type === 'Consumo na Mesa',
+    tableVerified: mesaDoQR && type === 'Consumo na Mesa' && table === tableFromQR,
     payment, change: String(change).slice(0, 40), obs: String(obs).slice(0, 500), items,
     total: Math.round(total * 100) / 100, status: 1, schemaVersion: 2,
     timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
@@ -1714,6 +1738,12 @@ async function submitOrder() {
     } catch (e) { console.warn('Falha ao gravar pedido', e); setSync('pedido', errMsg(e)); docId = null; }
   }
 
+  if (!docId && !WHATS) { /* sem cozinha e sem WhatsApp: nao perde o pedido */
+    submitting = false;
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-brands fa-whatsapp text-xl"></i> Enviar pedido';
+    return toast('Não conseguimos enviar agora. Seu carrinho ficou guardado: confira a conexão e tente de novo.');
+  }
   tracker = { docId, id: orderNum, status: 1, total: orderData.total, createdAtMs: orderData.createdAtMs, items: items.map(i => ({ name: i.name, qty: i.qty })) };
   save('bistro_tracker', tracker);
   subscribeTracker();
@@ -1752,7 +1782,7 @@ function subscribeTracker() {
     let tentouStatus = true;
     const aoMudar = snap => {
       if (!snap.exists() || !tracker) return;
-      const status = Number(snap.data().status) || 1;
+      const status = Number(snap.data()?.status) || 1;
       if (status !== tracker.status) {
         tracker.status = status; save('bistro_tracker', tracker);
         if (status >= 2) {

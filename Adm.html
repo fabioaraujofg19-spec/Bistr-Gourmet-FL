@@ -79,6 +79,8 @@
         .serifada{font-family:Georgia,'Times New Roman',serif}
         .serifada em{font-style:italic;color:#fdba74}
         button{min-height:44px}
+        input,select{min-height:44px}
+        #kitchenOrdersList strong,#cashierTransactionsList strong,#waiterCallsList strong{overflow-wrap:anywhere}
         input,select,textarea{font-size:16px}
         @media(min-width:640px){input,select,textarea{font-size:14px}}
         #tabBar{display:grid;grid-template-columns:repeat(2,1fr);overflow:visible}
@@ -530,7 +532,7 @@
                 const name = r.querySelector('.opt-name').value.trim();
                 const price = parseFloat(r.querySelector('.opt-price').value);
                 if (name && !isNaN(price) && price > 0 && price <= 10000) {
-                    options.push({ name, price });
+                    options.push({ name: name.slice(0, 80), price });
                 }
             });
             return options;
@@ -724,6 +726,14 @@
             toast('Link da mesa copiado!');
         };
 
+        /* Botao do gate clicavel antes do modulo: aviso em vez de erro.
+           O modulo sobrescreve ao carregar. */
+        if (typeof window.loginAdminGoogle !== 'function') {
+            window.loginAdminGoogle = function () {
+                const el = $('admLoginMsg');
+                if (el) { el.textContent = 'Carregando o painel, só um instante...'; el.classList.remove('hidden'); }
+            };
+        }
         window.addEventListener('DOMContentLoaded', () => {
             const saved = localStorage.getItem('bistro_tab');
             switchAdminTab(TABS.includes(saved) ? saved : 'kitchen');
@@ -1072,11 +1082,12 @@
         window.advanceStatus = id => {
             const o = orders.find(x => x.firebaseId === id);
             if (!o || isDone(o) || !validId(id)) return;
-            safe(async () => { await gravarStatus(o, curStatus(o) + 1); await audit('pedido_avancou', id, 'status ' + (curStatus(o) + 1)); });
+            const novoStatus = curStatus(o) + 1;
+            safe(async () => { await gravarStatus(o, novoStatus); await audit('pedido_avancou', id, 'status ' + novoStatus); });
         };
         window.finishOrder = id => {
             const o = orders.find(x => x.firebaseId === id);
-            if (!o || !validId(id)) return;
+            if (!o || isDone(o) || !validId(id)) return;
             safe(async () => { await gravarStatus(o, maxStatus(o)); await audit('pedido_finalizou', id); });
         };
         window.clearFinishedOrders = async function () {
@@ -1229,7 +1240,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             if (!list) return;
             const semAcento = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             const q = semAcento(($('menuSearch')?.value || '').trim());
-            const filtered = products.filter(p => !q || semAcento(p.name).includes(q));
+            const filtered = products.filter(p => !q || semAcento(p.name + ' ' + (p.desc || '') + ' ' + p.category + ' ' + (CATEGORIES[p.category] || '')).includes(q));
             $('menuCount').textContent = `(${filtered.length})`;
             if (!filtered.length) { list.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Nenhum produto encontrado.</p>`; return; }
             const groups = {};
@@ -1277,7 +1288,13 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             if (!p) return;
             $('editProdId').value = p.firebaseId;
             $('editProdName').value = p.name || '';
-            $('editProdCat').value = p.category || 'drinks';
+            const catSel = $('editProdCat');
+            if (p.category && ![...catSel.options].some(o => o.value === p.category)) {
+                const opt = document.createElement('option');
+                opt.value = p.category; opt.textContent = p.category;
+                catSel.appendChild(opt);
+            }
+            catSel.value = p.category || 'drinks';
             $('editProdPrice').value = Number(p.price || 0).toFixed(2);
             $('editProdDesc').value = p.desc || '';
             $('editProdFile').value = '';
@@ -1302,9 +1319,9 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             const p = products.find(x => x.firebaseId === id);
             if (!p) return;
 
-            const name = $('editProdName').value.trim();
+            const name = $('editProdName').value.trim().slice(0, 160);
             const category = $('editProdCat').value;
-            const desc = $('editProdDesc').value.trim();
+            const desc = $('editProdDesc').value.trim().slice(0, 500);
             const hasOpts = $('editProdHasOptions').checked;
             const file = $('editProdFile').files?.[0];
 
@@ -1329,7 +1346,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                 const ok = await safe(async () => { await fs.updateDoc(fs.doc(db, COL.products, id), updateData); await audit('produto_editado', id, name); }, 'Item atualizado com sucesso!');
                 if (ok) closeEditProductModal();
             } catch (e) {
-                toast('Erro ao processar a imagem.', 'err');
+                toast(e.message || 'Erro ao processar a imagem.', 'err');
             }
             btn.disabled = false;
         };
@@ -1388,7 +1405,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                     $('newOptionsList').innerHTML = '';
                     toggleOptionsBuilder('new');
                 }
-            } catch (e) { toast('Erro ao processar a imagem.', 'err'); }
+            } catch (e) { toast(e.message || 'Erro ao processar a imagem.', 'err'); }
             btn.disabled = false;
         };
 
@@ -1454,16 +1471,19 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             const pasta = { enabled: $('cfgPastaOn').checked,
                 half: parseFloat($('cfgPastaHalf').value), full: parseFloat($('cfgPastaFull').value),
                 bacon: parseFloat($('cfgPastaBacon').value), carneSeca: parseFloat($('cfgPastaCarne').value) };
-            if (!(pasta.half > 0 && pasta.full > 0)) return toast('Preços do macarrão (meio/inteiro) maiores que zero.', 'err');
-            if (!(pasta.bacon >= 0 && pasta.carneSeca >= 0)) return toast('Adicionais do macarrão não podem ser negativos.', 'err');
+            if (!(pasta.half > 0 && pasta.half <= 10000 && pasta.full > 0 && pasta.full <= 10000)) return toast('Preços do macarrão (meio/inteiro) entre R$ 0,01 e R$ 10.000,00.', 'err');
+            if (!(pasta.bacon >= 0 && pasta.bacon <= 1000 && pasta.carneSeca >= 0 && pasta.carneSeca <= 1000)) return toast('Adicionais do macarrão entre R$ 0,00 e R$ 1.000,00.', 'err');
             const pixAntes = config.pixKey || config.chavePix || config.pix || '';
-            const whatsAntes = String(config.whatsapp || config.phone || config.telefone || '').replace(/\D/g, '');
+            let whatsAntes = String(config.whatsapp || config.phone || config.telefone || '').replace(/\D/g, '');
+            if (whatsAntes.length >= 10 && whatsAntes.length <= 11) whatsAntes = '55' + whatsAntes;
+            const recebedorAntes = String(config.pixReceiver || config.pixRecebedor || '').trim();
+            const recebedorNovo = $('cfgPixReceiver').value.trim().slice(0, 120);
             const mascaraPix = v => !v ? '(vazia)' : (v.length <= 6 ? v : v.slice(0, 3) + '…' + v.slice(-3));
-            if (pixNova !== pixAntes || whats !== whatsAntes) {
+            if (pixNova !== pixAntes || whats !== whatsAntes || recebedorNovo !== recebedorAntes) {
                 const okConf = await confirmarAcao('Confira a troca antes de salvar:\n\n' +
                   'WhatsApp: ' + (mascaraFone(whatsAntes) || '(vazio)') + ' → ' + (mascaraFone(whats) || '(vazio)') + '\n' +
                   'Chave Pix: ' + mascaraPix(pixAntes) + ' → ' + mascaraPix(pixNova) + '\n' +
-                  'Recebedor Pix: ' + ($('cfgPixReceiver').value.trim() || '(não informado)') + '\n\nSalvar assim?');
+                  'Recebedor Pix: ' + (recebedorAntes || '(não informado)') + ' → ' + (recebedorNovo || '(não informado)') + '\n\nSalvar assim?');
                 if (!okConf) return toast('Nada foi salvo. Confira os dados.', 'err');
             }
             const btn = $('saveCfgBtn'); btn.disabled = true;
@@ -1471,7 +1491,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                 /* merge:true preserva o resto da config do Bistrô (inclusive
                    bannerUrl/logoImg guardados, sem banner na tela). */
                 const data = { name: 'Bistrô Gourmet', whatsapp: whats,
-                    pixKey: pixNova, pixReceiver: $('cfgPixReceiver').value.trim().slice(0, 120),
+                    pixKey: pixNova, pixReceiver: recebedorNovo,
                     googleUrl: url, downloadUrl: downloadUrl,
                     openTime: $('cfgOpenTime').value || '', closeTime: $('cfgCloseTime').value || '',
                     pasta, updatedAt: fs.serverTimestamp() };
