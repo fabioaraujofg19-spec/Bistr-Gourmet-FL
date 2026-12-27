@@ -3,7 +3,7 @@
    sempre vem da rede; offline, o cardapio abre do cache e o pedido
    fica na fila do aparelho. NUNCA apaga armazenamento local. */
 'use strict';
-var CACHE = 'bistro-20261226-16';
+var CACHE = 'bistro-20261226-17';
 var NUCLEO = ['./', './index.html', './Adm.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
