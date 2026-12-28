@@ -592,12 +592,12 @@ try{if(window.top!==window.self){try{window.top.location.replace(window.self.loc
     <div class="p-4 overflow-y-auto flex-grow space-y-4 text-xs bg-gray-50">
       <div class="bg-white p-3.5 rounded-xl border border-gray-300 shadow-sm">
         <label class="font-extrabold text-amber-950 block text-xs uppercase mb-2 border-b pb-1">1. Tamanho *</label>
-        <div class="grid grid-cols-2 gap-3">
-          <label class="flex items-center justify-center gap-2 bg-amber-50 p-2.5 rounded-lg border-2 border-amber-300 cursor-pointer font-extrabold text-amber-900 has-[:checked]:bg-amber-200 has-[:checked]:border-amber-700">
-            <input type="radio" name="macSize" value="MEIO" checked onchange="updateMacarraoPrice()" class="accent-amber-900 w-4 h-4"> MEIO (<span class="pHalf">R$ 18,00</span>)
+        <div class="grid grid-cols-2 gap-2 sm:gap-3">
+          <label class="flex items-center justify-center gap-1.5 whitespace-nowrap bg-amber-50 px-1.5 py-2.5 rounded-lg border-2 border-amber-300 cursor-pointer font-extrabold text-amber-900 has-[:checked]:bg-amber-200 has-[:checked]:border-amber-700">
+            <input type="radio" name="macSize" value="MEIO" checked onchange="updateMacarraoPrice()" class="accent-amber-900 w-4 h-4 shrink-0"> <span class="whitespace-nowrap" style="font-size:clamp(10px,3.1vw,12px)">MEIO (<span class="pHalf">R$ 18,00</span>)</span>
           </label>
-          <label class="flex items-center justify-center gap-2 bg-amber-50 p-2.5 rounded-lg border-2 border-amber-300 cursor-pointer font-extrabold text-amber-900 has-[:checked]:bg-amber-200 has-[:checked]:border-amber-700">
-            <input type="radio" name="macSize" value="INTEIRO" onchange="updateMacarraoPrice()" class="accent-amber-900 w-4 h-4"> INTEIRO (<span class="pFull">R$ 22,00</span>)
+          <label class="flex items-center justify-center gap-1.5 whitespace-nowrap bg-amber-50 px-1.5 py-2.5 rounded-lg border-2 border-amber-300 cursor-pointer font-extrabold text-amber-900 has-[:checked]:bg-amber-200 has-[:checked]:border-amber-700">
+            <input type="radio" name="macSize" value="INTEIRO" onchange="updateMacarraoPrice()" class="accent-amber-900 w-4 h-4 shrink-0"> <span class="whitespace-nowrap" style="font-size:clamp(10px,3.1vw,12px)">INTEIRO (<span class="pFull">R$ 22,00</span>)</span>
           </label>
         </div>
       </div>
