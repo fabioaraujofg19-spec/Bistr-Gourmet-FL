@@ -545,7 +545,7 @@ try{if(window.top!==window.self){try{window.top.location.replace(window.self.loc
         </div>
       </div>
       <!-- Botão Login com Google -->
-      <button type="button" id="btnGoogleLogin" onclick="loginWithGoogle()" class="w-full bg-white hover:bg-gray-50 text-gray-800 border-2 border-gray-300 font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-3 shadow-sm transition active:scale-95">
+      <button type="button" id="btnGoogleLogin" onclick="loginWithGoogle('entrada')" class="w-full bg-white hover:bg-gray-50 text-gray-800 border-2 border-gray-300 font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-3 shadow-sm transition active:scale-95">
         <svg class="w-5 h-5" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
           <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -603,6 +603,31 @@ try{if(window.top!==window.self){try{window.top.location.replace(window.self.loc
         </div>
       </div>
 
+      <div id="profGoogleBox" class="space-y-2">
+        <p id="profGoogleIntro" class="text-[11px] text-gray-600 leading-relaxed">Conecte com o Google ou use o cadastro manual abaixo — você escolhe, nenhum é obrigatório.</p>
+        <button type="button" id="btnGoogleProfile" onclick="loginWithGoogle('perfil')" class="w-full min-h-[48px] bg-white hover:bg-gray-50 text-gray-800 border-2 border-gray-300 font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-3 shadow-sm transition active:scale-95">
+          <svg class="w-5 h-5 flex-none" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Conectar com Google</span>
+        </button>
+        <div id="profArquivoAviso" class="hidden bg-amber-50 border-2 border-amber-400 rounded-xl p-3 space-y-2" role="alert">
+          <p class="font-bold text-amber-950">Você abriu o arquivo baixado. O login do Google só funciona no link online do cardápio.</p>
+          <div class="flex gap-2">
+            <a class="flex-1 min-h-[44px] flex items-center justify-center text-center bg-amber-900 text-yellow-400 font-extrabold py-3 rounded-xl" href="https://fabioaraujofg19-spec.github.io/Bistr-Gourmet-FL/">Abrir cardápio online</a>
+            <button type="button" onclick="copyOnlineLink()" class="flex-1 min-h-[44px] bg-white border border-amber-300 text-amber-900 font-bold py-3 rounded-xl">Copiar link</button>
+          </div>
+        </div>
+      </div>
+      <div id="profGoogleConnected" class="hidden bg-green-50 border border-green-300 rounded-xl p-3" role="status">
+        <p class="font-extrabold text-green-800 flex items-center gap-2"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Conta Google conectada</p>
+        <p id="profGoogleEmail" class="text-green-700 truncate mt-1 font-medium"></p>
+      </div>
+      <p class="text-[11px] text-gray-500 leading-relaxed">Privacidade: com o Google, nome e e-mail servem só para identificar seu perfil e pedido; o WhatsApp continua sendo o que você informar aqui. Você pode sair ou excluir seus dados abaixo a qualquer hora.</p>
+
       <div class="space-y-3">
         <div>
           <label class="block font-bold text-gray-700 mb-1" for="profName">Nome Completo *</label>
@@ -615,16 +640,16 @@ try{if(window.top!==window.self){try{window.top.location.replace(window.self.loc
       </div>
 
       <div class="pt-2 flex flex-col gap-2">
-        <button type="button" onclick="saveProfileChanges()" class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 rounded-xl text-sm shadow transition">
+        <button type="button" id="profSaveBtn" onclick="saveProfileChanges()" class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 rounded-xl text-sm shadow transition">
           <i class="fa-solid fa-floppy-disk"></i> Salvar Dados do Perfil
         </button>
-        <button type="button" onclick="logoutCustomer()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 rounded-xl text-xs transition">
+        <button type="button" id="profLogoutBtn" onclick="logoutCustomer()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 rounded-xl text-xs transition">
           <i class="fa-solid fa-right-from-bracket"></i> Sair / Trocar Conta
         </button>
         <button type="button" id="deleteMyDataBtn" onclick="deleteMyData(this)" class="w-full bg-red-50 hover:bg-red-100 text-red-700 font-bold py-2.5 rounded-xl text-xs transition min-h-[44px]">
           Excluir meus dados deste aparelho e do cadastro
         </button>
-        <p class="text-[11px] text-gray-500">Excluir apaga perfil, carrinho e acompanhamento neste aparelho e, se você entrou com Google, o cadastro salvo. Pedidos já enviados ficam no restaurante pelo prazo legal/operacional.</p>
+        <p id="profDeleteNote" class="text-[11px] text-gray-500">Excluir apaga perfil, carrinho e acompanhamento neste aparelho e, se você entrou com Google, o cadastro salvo. Pedidos já enviados ficam no restaurante pelo prazo legal/operacional.</p>
       </div>
     </div>
   </div>
@@ -1114,28 +1139,41 @@ const errMsg = e => (e && (e.code || e.message)) || 'erro';
 // =========================================================================
 
 function syncProfileToUI() {
-  if (!customerProfile) {
-    $('headerProfileName').textContent = 'Entrar';
-    return;
+  const google = customerProfile?.authProvider === 'google';
+  $('headerProfileName').textContent = customerProfile
+    ? (customerProfile.name ? customerProfile.name.split(' ')[0] : 'Perfil') : 'Entrar';
+  if (customerProfile?.name) $('custName').value = customerProfile.name;
+  if (customerProfile?.phone) $('custPhone').value = customerProfile.phone;
+  /* Nao apaga o que a pessoa esta digitando no perfil/cadastro manual
+     ao sincronizar (ex.: conectar Google com WhatsApp recem-digitado). */
+  const digitandoPerfil = document.activeElement === $('profName') || document.activeElement === $('profPhone');
+  if (!digitandoPerfil) {
+    $('profName').value = customerProfile?.name || '';
+    $('profPhone').value = customerProfile?.phone || '';
   }
-  const firstName = customerProfile.name ? customerProfile.name.split(' ')[0] : 'Perfil';
-  $('headerProfileName').textContent = firstName;
-
-  // Preenche automaticamente os campos do checkout
-  if (customerProfile.name) $('custName').value = customerProfile.name;
-  if (customerProfile.phone) $('custPhone').value = customerProfile.phone;
-
-  // Preenche modal de perfil
-  $('profName').value = customerProfile.name || '';
-  $('profPhone').value = customerProfile.phone || '';
-  $('profEmailDisplay').textContent = customerProfile.email || 'Cadastro Rápido (Local)';
-  $('profBadgeType').textContent = customerProfile.authProvider === 'google' ? 'Conta Google Vinculada' : 'Perfil Cadastrado';
-  
+  $('profEmailDisplay').textContent = !customerProfile
+    ? 'Google ou cadastro manual — você escolhe'
+    : google ? (customerProfile.email || 'Conta Google')
+    : (customerProfile.email || 'Cadastro rápido (neste aparelho)');
+  $('profBadgeType').textContent = !customerProfile ? 'Sem cadastro'
+    : google ? 'Conta Google Vinculada' : 'Perfil Cadastrado';
+  $('profGoogleBox').classList.toggle('hidden', google);
+  $('profGoogleConnected').classList.toggle('hidden', !google);
+  $('profGoogleEmail').textContent = google ? (customerProfile.email || '') : '';
+  $('profGoogleIntro').textContent = !customerProfile
+    ? 'Escolha como quer se identificar: conecte com o Google ou faça o cadastro manual abaixo. Nenhum é obrigatório.'
+    : 'Conecte com o Google para vincular sua conta a este perfil. Seu nome e WhatsApp já cadastrados são mantidos.';
+  $('profSaveBtn').innerHTML = customerProfile
+    ? '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Salvar Dados do Perfil'
+    : '<i class="fa-solid fa-check-circle" aria-hidden="true"></i> Salvar cadastro manual';
+  $('profLogoutBtn').classList.toggle('hidden', !customerProfile);
+  $('deleteMyDataBtn').classList.toggle('hidden', !customerProfile);
+  $('profDeleteNote').classList.toggle('hidden', !customerProfile);
   const av = $('profAvatar');
-  if (customerProfile.photoURL && httpsOk(customerProfile.photoURL)) {
+  if (customerProfile?.photoURL && httpsOk(customerProfile.photoURL)) {
     av.innerHTML = `<img src="${esc(customerProfile.photoURL)}" alt="" class="w-full h-full object-cover">`;
   } else { /* avatar local: nome nunca sai para servico de avatar */
-    const ini = String(customerProfile.name || 'Cliente').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || 'BG';
+    const ini = String(customerProfile?.name || 'Cliente').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || 'BG';
     av.textContent = ini;
   }
 }
@@ -1159,67 +1197,76 @@ async function saveProfileToCloud(profile) {
   }
 }
 
-window.loginWithGoogle = async function () {
+function dadosDigitadosPerfil() {
+  /* Nome/WhatsApp ja digitados (perfil ou cadastro rapido) vencem o que
+     vier do Google/nuvem: conectar nao apaga o telefone da pessoa. */
+  const nome = limparNome($('profName').value) || limparNome($('regName').value) || limparNome(customerProfile?.name);
+  const fones = [$('profPhone').value, $('regPhone').value, customerProfile?.phone]
+    .map(v => limparFone(maskPhone(v || '')));
+  return { name: nome, phone: fones.find(f => foneOk(f)) || '' };
+}
+async function concluirLoginGoogle(user, origem, digitado) {
+  let existingData = {};
+  if (db) {
+    try {
+      const snap = await getDoc(doc(db, FB.customers, user.uid));
+      if (snap.exists()) existingData = snap.data() || {};
+    } catch (e) {}
+  }
+  const newProfile = {
+    uid: user.uid, /* customerUid do pedido sai so deste uid autenticado */
+    name: digitado?.name || limparNome(existingData.name) || user.displayName || 'Cliente',
+    email: user.email || '',
+    phone: digitado?.phone || limparFone(existingData.phone) || '',
+    address: '',
+    photoURL: user.photoURL || '',
+    authProvider: 'google',
+    createdAtMs: existingData.createdAtMs || customerProfile?.createdAtMs || Date.now()
+  };
+  await saveProfileToCloud(newProfile);
+  closeModal('authFirstAccessModal');
+  syncProfileToUI(); /* badge vira Conta Google Vinculada / conectado */
+  toast(`Bem-vindo(a), ${newProfile.name.split(' ')[0]}! Conta Google conectada ✔`);
+  if (!newProfile.phone) {
+    if (origem === 'perfil') toast('Complete seu WhatsApp no perfil para agilizar o pedido.');
+    else setTimeout(() => { toast('Complete seu WhatsApp no perfil para agilizar o pedido.'); openProfileModal(); }, 900);
+  }
+  return newProfile;
+}
+window.loginWithGoogle = async function (origem) {
+  const doPerfil = origem === 'perfil';
   if (ehArquivoBaixado()) {
     $('arquivoAviso').classList.remove('hidden');
-    return toast('O login do Google só funciona no link online. Use o botão acima ou o cadastro rápido.');
+    $('profArquivoAviso').classList.remove('hidden');
+    if (doPerfil) $('profArquivoAviso').scrollIntoView({ block: 'nearest' });
+    return toast('O login do Google só funciona no link online. Abra o cardápio online ou use o cadastro manual.');
   }
   if (!auth || !GoogleAuthProvider || !signInWithPopup) {
-    return toast('Autenticação Google indisponível neste ambiente. Use o cadastro rápido abaixo.');
+    return toast('Autenticação Google indisponível neste ambiente. Use o cadastro manual.');
   }
-  const btn = $('btnGoogleLogin');
+  const btn = $(doPerfil ? 'btnGoogleProfile' : 'btnGoogleLogin');
   const origHTML = btn.innerHTML;
+  const digitado = dadosDigitadosPerfil();
   btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Conectando ao Google...';
-
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Conectando ao Google...';
   try {
-    const provider = new GoogleAuthProvider();
-    const result = await signInWithPopup(auth, provider);
-    const user = result.user;
-
-    // Verifica se já existe perfil salvo no Firestore para este UID
-    let existingData = {};
-    if (db) {
-      try {
-        const snap = await getDoc(doc(db, FB.customers, user.uid));
-        if (snap.exists()) existingData = snap.data() || {};
-      } catch (e) {}
-    }
-
-    const newProfile = {
-      uid: user.uid,
-      name: existingData.name || user.displayName || 'Cliente',
-      email: user.email || '',
-      phone: existingData.phone || customerProfile?.phone || '',
-      address: '',
-      photoURL: user.photoURL || '',
-      authProvider: 'google',
-      createdAtMs: existingData.createdAtMs || Date.now()
-    };
-
-    await saveProfileToCloud(newProfile);
-    closeModal('authFirstAccessModal');
-    toast(`Bem-vindo(a), ${newProfile.name.split(' ')[0]}! Perfil ativado ✔`);
-
-    // Se a conta Google não retornou telefone, abre o perfil suavemente para completar o WhatsApp se desejar
-    if (!newProfile.phone) {
-      setTimeout(() => {
-        toast('Complete seu WhatsApp no perfil para agilizar o pedido.');
-        openProfileModal();
-      }, 900);
-    }
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    await concluirLoginGoogle(result.user, origem, digitado);
   } catch (e) {
     console.error('Erro no login Google:', e);
     const cod = e && e.code || '';
     if ((cod === 'auth/popup-blocked' || cod === 'auth/operation-not-supported-in-this-environment') && signInWithRedirect) {
+      /* Guarda o digitado p/ nao perder nome/WhatsApp na volta do redirect */
+      try { sessionStorage.setItem('bistro_google_pendente', JSON.stringify({ origem: origem || 'entrada', ...digitado })); } catch (e2) {}
       toast('Abrindo o Google para entrar...');
-      try { await signInWithRedirect(auth, new GoogleAuthProvider()); return; } catch (e2) {}
+      try { await signInWithRedirect(auth, new GoogleAuthProvider()); return; }
+      catch (e2) { try { sessionStorage.removeItem('bistro_google_pendente'); } catch (e3) {} }
     }
     toast(cod === 'auth/unauthorized-domain'
-      ? 'Este endereço ainda não foi autorizado no Firebase (auth/unauthorized-domain). Avise o restaurante.'
+      ? 'Este endereço ainda não foi autorizado no Firebase (auth/unauthorized-domain). Avise o restaurante ou use o cadastro manual.'
       : cod === 'auth/popup-closed-by-user' || cod === 'auth/cancelled-popup-request'
-      ? 'Login cancelado. Toque de novo para entrar com o Google.'
-      : 'Não foi possível entrar com o Google (' + (cod || 'erro') + '). Tente o cadastro rápido.');
+      ? 'Login cancelado. Toque de novo para conectar com o Google ou use o cadastro manual.'
+      : 'Não foi possível conectar com o Google (' + (cod || 'erro') + '). Tente de novo ou use o cadastro manual.');
   } finally {
     btn.disabled = false;
     btn.innerHTML = origHTML;
@@ -1268,10 +1315,8 @@ window.skipRegister = function () {
   toast('Sem cadastro: informe nome e telefone só ao enviar o pedido.');
 };
 window.openProfileModal = function () {
-  if (!customerProfile) {
-    openModal('authFirstAccessModal');
-    return;
-  }
+  /* Sem perfil tambem abre aqui: Conectar com Google OU cadastro
+     manual (nome + WhatsApp + salvar), sem obrigar nenhum. */
   syncProfileToUI();
   openModal('profileModal');
 };
@@ -1287,15 +1332,17 @@ window.saveProfileChanges = async function () {
   if (name.length < 2) return toast('Informe seu nome.');
   if (!foneOk(phone)) return toast('Informe um WhatsApp válido com DDD.');
 
+  const novo = !customerProfile;
   await saveProfileToCloud({
-    ...customerProfile,
+    ...(customerProfile || { uid: 'local_' + randomToken(12), email: '', photoURL: '',
+      authProvider: 'manual', createdAtMs: Date.now() }),
     name,
     phone,
     address: ''
   });
 
   closeProfileModal();
-  toast('Perfil atualizado com sucesso ✔');
+  toast(novo ? `Cadastro manual criado, ${name.split(' ')[0]}! ✔` : 'Perfil atualizado com sucesso ✔');
 };
 
 function limparDadosLocaisCliente() {
@@ -1584,8 +1631,15 @@ function init() {
   toggleOrderTypeFields();
 
   if (ehArquivoBaixado()) $('arquivoAviso').classList.remove('hidden');
-  if (auth && getRedirectResult) getRedirectResult(auth).catch(e => {
-    if (e && e.code) toast('Não foi possível concluir o login (' + e.code + ').');
+  if (auth && getRedirectResult) getRedirectResult(auth).then(async result => {
+    if (!result?.user) return;
+    let pendente = {};
+    try { pendente = JSON.parse(sessionStorage.getItem('bistro_google_pendente') || '{}'); } catch (e) {}
+    try { sessionStorage.removeItem('bistro_google_pendente'); } catch (e) {}
+    await concluirLoginGoogle(result.user, pendente.origem,
+      { name: limparNome(pendente.name), phone: foneOk(limparFone(pendente.phone)) ? limparFone(pendente.phone) : '' });
+  }).catch(e => {
+    if (e && e.code) toast('Não foi possível concluir o login com o Google (' + e.code + '). Use o cadastro manual.');
   });
   // Inicia verificação de perfil e primeiro acesso
   checkFirstAccessAuth();
