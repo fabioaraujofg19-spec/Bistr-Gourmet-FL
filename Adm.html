@@ -274,6 +274,33 @@
 
     <!-- Aba 4: Cardápio -->
     <div id="tab-menu" class="hidden space-y-5">
+        <!-- Monte seu Macarrão (29/12/2026): valores aqui, junto dos itens,
+             sincronizados com Dados & QR (mesma config pasta). -->
+        <div id="pastaMenuCard" class="bg-amber-50 border-2 border-amber-400 p-5 rounded-2xl shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="font-extrabold text-base text-amber-950">🍝 Monte seu Macarrão</h3>
+                <label class="flex items-center gap-2 cursor-pointer min-h-[44px]" title="Mostrar ou esconder o Monte seu Macarrão no cardápio do cliente">
+                    <span id="menuPastaOnLabel" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-red-600 text-white">OFF</span>
+                    <input type="checkbox" id="menuPastaOn" class="peer sr-only" aria-label="Monte seu Macarrão ativo no cardápio">
+                    <span aria-hidden="true" class="relative w-14 h-8 rounded-full bg-red-500 transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-6 after:h-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-green-600 peer-checked:after:translate-x-6"></span>
+                    <span class="text-xs font-bold text-amber-950">Ativo no cardápio</span>
+                </label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div><label class="block font-semibold mb-1" for="menuPastaHalf">Meio (R$)</label>
+                <input type="number" step="0.50" min="0" inputmode="decimal" id="menuPastaHalf" class="w-full p-2.5 min-h-[44px] border rounded-xl outline-none bg-white font-bold"></div>
+                <div><label class="block font-semibold mb-1" for="menuPastaFull">Inteiro (R$)</label>
+                <input type="number" step="0.50" min="0" inputmode="decimal" id="menuPastaFull" class="w-full p-2.5 min-h-[44px] border rounded-xl outline-none bg-white font-bold"></div>
+                <div><label class="block font-semibold mb-1" for="menuPastaBacon">Bacon (+R$)</label>
+                <input type="number" step="0.50" min="0" inputmode="decimal" id="menuPastaBacon" class="w-full p-2.5 min-h-[44px] border rounded-xl outline-none bg-white font-bold"></div>
+                <div><label class="block font-semibold mb-1" for="menuPastaCarne">Carne seca (+R$)</label>
+                <input type="number" step="0.50" min="0" inputmode="decimal" id="menuPastaCarne" class="w-full p-2.5 min-h-[44px] border rounded-xl outline-none bg-white font-bold"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" id="saveMenuPastaBtn" onclick="saveMenuPasta()" class="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-extrabold py-3 px-5 min-h-[44px] rounded-xl text-xs transition shadow">Salvar valores do macarrão</button>
+                <span class="text-[11px] text-amber-900">Os mesmos valores ficam em ⚙️ Dados &amp; QR — salvar aqui atualiza lá também.</span>
+            </div>
+        </div>
         <div id="newProductCard" class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
             <h3 class="font-bold text-sm text-amber-900 flex items-center gap-2"><i class="fa-solid fa-plus-circle"></i> Adicionar Item ao Cardápio</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -367,19 +394,20 @@
             </div>
             <p class="text-[11px] text-gray-500">Horário vazio = “horário não cadastrado” no cardápio (a loja não fecha sozinha). Se já houver horário por dia cadastrado, ele continua valendo.</p>
             <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-3">
-                <label class="flex items-center gap-2 cursor-pointer font-bold text-amber-950">
+                <h4 class="font-extrabold text-sm text-amber-950">🍝 Monte seu Macarrão — valores</h4>
+                <label class="flex items-center gap-2 cursor-pointer font-bold text-amber-950 min-h-[44px]">
                     <input type="checkbox" id="cfgPastaOn" class="w-5 h-5 accent-amber-900">
                     <span>Macarrão montável ativo no cardápio</span>
                 </label>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div><label class="block font-semibold mb-1" for="cfgPastaHalf">Meio (R$)</label>
-                    <input type="number" step="0.50" min="0" id="cfgPastaHalf" class="w-full p-2.5 border rounded-xl outline-none"></div>
+                    <input type="number" step="0.50" min="0" id="cfgPastaHalf" class="w-full p-2.5 min-h-[44px] border rounded-xl outline-none"></div>
                     <div><label class="block font-semibold mb-1" for="cfgPastaFull">Inteiro (R$)</label>
-                    <input type="number" step="0.50" min="0" id="cfgPastaFull" class="w-full p-2.5 border rounded-xl outline-none"></div>
+                    <input type="number" step="0.50" min="0" id="cfgPastaFull" class="w-full p-2.5 min-h-[44px] border rounded-xl outline-none"></div>
                     <div><label class="block font-semibold mb-1" for="cfgPastaBacon">Bacon + (R$)</label>
-                    <input type="number" step="0.50" min="0" id="cfgPastaBacon" class="w-full p-2.5 border rounded-xl outline-none"></div>
+                    <input type="number" step="0.50" min="0" id="cfgPastaBacon" class="w-full p-2.5 min-h-[44px] border rounded-xl outline-none"></div>
                     <div><label class="block font-semibold mb-1" for="cfgPastaCarne">Carne seca + (R$)</label>
-                    <input type="number" step="0.50" min="0" id="cfgPastaCarne" class="w-full p-2.5 border rounded-xl outline-none"></div>
+                    <input type="number" step="0.50" min="0" id="cfgPastaCarne" class="w-full p-2.5 min-h-[44px] border rounded-xl outline-none"></div>
                 </div>
             </div>
             <div>
@@ -1571,6 +1599,11 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             $('cfgPastaOn').checked = pasta.enabled === true;
             set('cfgPastaHalf', pasta.half ?? 18); set('cfgPastaFull', pasta.full ?? 22);
             set('cfgPastaBacon', pasta.bacon ?? 2); set('cfgPastaCarne', pasta.carneSeca ?? pasta.carne ?? 6);
+            /* Card do macarrão na aba Cardápio: mesmos valores */
+            if ($('menuPastaOn')) $('menuPastaOn').checked = pasta.enabled === true;
+            set('menuPastaHalf', pasta.half ?? 18); set('menuPastaFull', pasta.full ?? 22);
+            set('menuPastaBacon', pasta.bacon ?? 2); set('menuPastaCarne', pasta.carneSeca ?? pasta.carne ?? 6);
+            refreshPastaSwitchUI();
             refreshStatusUI();
         }
         const ST_ON = {
@@ -1596,6 +1629,64 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
         };
         refreshStatusUI();
 
+
+        /* ---- Monte seu Macarrão: card na aba Cardápio <-> Dados & QR ----
+           Os dois lados editam a MESMA config pasta; digitar/trocar num
+           lado espelha no outro na hora. Salvar pelo card grava só pasta
+           (merge), sem tocar Pix/WhatsApp/horários. */
+        const PASTA_PARES = [['menuPastaHalf', 'cfgPastaHalf'], ['menuPastaFull', 'cfgPastaFull'],
+            ['menuPastaBacon', 'cfgPastaBacon'], ['menuPastaCarne', 'cfgPastaCarne']];
+        function refreshPastaSwitchUI() {
+            const on = $('menuPastaOn') && $('menuPastaOn').checked;
+            const rot = $('menuPastaOnLabel');
+            if (rot) { rot.textContent = on ? 'ON' : 'OFF';
+                rot.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full text-white ' + (on ? 'bg-green-600' : 'bg-red-600'); }
+        }
+        function espelharPasta(origemId) {
+            for (const [a, b] of PASTA_PARES) {
+                if (origemId === a && $(b)) $(b).value = $(a).value;
+                if (origemId === b && $(a)) $(a).value = $(b).value;
+            }
+            if (origemId === 'menuPastaOn' && $('cfgPastaOn')) $('cfgPastaOn').checked = $('menuPastaOn').checked;
+            if (origemId === 'cfgPastaOn' && $('menuPastaOn')) $('menuPastaOn').checked = $('cfgPastaOn').checked;
+            refreshPastaSwitchUI();
+        }
+        ['menuPastaHalf', 'menuPastaFull', 'menuPastaBacon', 'menuPastaCarne',
+         'cfgPastaHalf', 'cfgPastaFull', 'cfgPastaBacon', 'cfgPastaCarne',
+         'menuPastaOn', 'cfgPastaOn'].forEach(id => {
+            const el = $(id); if (!el) return;
+            el.addEventListener('input', () => espelharPasta(id));
+            el.addEventListener('change', () => espelharPasta(id));
+        });
+        function lerPasta(prefixo) {
+            return { enabled: $(prefixo + 'PastaOn').checked,
+                half: parseFloat($(prefixo + 'PastaHalf').value), full: parseFloat($(prefixo + 'PastaFull').value),
+                bacon: parseFloat($(prefixo + 'PastaBacon').value), carneSeca: parseFloat($(prefixo + 'PastaCarne').value) };
+        }
+        function pastaValida(pasta) {
+            if (!(pasta.half > 0 && pasta.half <= 10000 && pasta.full > 0 && pasta.full <= 10000))
+                return toast('Preços do macarrão (meio/inteiro) entre R$ 0,01 e R$ 10.000,00.', 'err'), false;
+            if (!(pasta.bacon >= 0 && pasta.bacon <= 1000 && pasta.carneSeca >= 0 && pasta.carneSeca <= 1000))
+                return toast('Adicionais do macarrão entre R$ 0,00 e R$ 1.000,00.', 'err'), false;
+            return true;
+        }
+        window.saveMenuPasta = async function () {
+            if (!exigeDono()) return;
+            const pasta = lerPasta('menu');
+            if (!pastaValida(pasta)) return;
+            const btn = $('saveMenuPastaBtn'); btn.disabled = true;
+            try {
+                const salvou = await safe(async () => {
+                    await fs.setDoc(fs.doc(db, COL.settings[0], COL.settings[1]),
+                        { pasta, updatedAt: fs.serverTimestamp() }, { merge: true });
+                    await audit('config_salva', '', 'macarrao ' + (pasta.enabled ? 'ativo' : 'inativo') +
+                        ' meio ' + pasta.half + ' inteiro ' + pasta.full);
+                }, 'Valores do Monte seu Macarrão salvos: meio ' + brl(pasta.half) + ', inteiro ' + brl(pasta.full) + '.');
+                if (salvou) { config = { ...config, pasta }; applyConfigUI(); if (window.uimSalvo) window.uimSalvo(btn); }
+            } catch (e) { toast(e.message || 'Erro ao salvar.', 'err'); }
+            btn.disabled = false;
+        };
+
         window.saveStoreConfigData = async function () {
             if (!exigeDono()) return;
             const url = $('cfgGoogleUrl').value.trim();
@@ -1607,11 +1698,8 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             if (whats && !/^55[1-9][0-9]9\d{8}$/.test(whats)) return toast('WhatsApp inválido: informe DDD + celular com 9 dígitos (ou deixe vazio).', 'err');
             const pixNova = $('cfgPix').value.trim();
             if (pixNova && !pixValida(pixNova)) return toast('Chave Pix em formato inválido. Confira e tente de novo (ou deixe vazia).', 'err');
-            const pasta = { enabled: $('cfgPastaOn').checked,
-                half: parseFloat($('cfgPastaHalf').value), full: parseFloat($('cfgPastaFull').value),
-                bacon: parseFloat($('cfgPastaBacon').value), carneSeca: parseFloat($('cfgPastaCarne').value) };
-            if (!(pasta.half > 0 && pasta.half <= 10000 && pasta.full > 0 && pasta.full <= 10000)) return toast('Preços do macarrão (meio/inteiro) entre R$ 0,01 e R$ 10.000,00.', 'err');
-            if (!(pasta.bacon >= 0 && pasta.bacon <= 1000 && pasta.carneSeca >= 0 && pasta.carneSeca <= 1000)) return toast('Adicionais do macarrão entre R$ 0,00 e R$ 1.000,00.', 'err');
+            const pasta = lerPasta('cfg');
+            if (!pastaValida(pasta)) return;
             const pixAntes = config.pixKey || config.chavePix || config.pix || '';
             let whatsAntes = String(config.whatsapp || config.phone || config.telefone || '').replace(/\D/g, '');
             if (whatsAntes.length >= 10 && whatsAntes.length <= 11) whatsAntes = '55' + whatsAntes;
@@ -1637,7 +1725,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                 const salvou = await safe(async () => { await fs.setDoc(fs.doc(db, COL.settings[0], COL.settings[1]), data, { merge: true });
                     await audit('config_salva', '', 'whatsapp ' + (whats ? 'preenchido' : 'vazio') + ', pix ' + (pixNova ? 'preenchida' : 'vazia')); },
                     'Dados salvos: WhatsApp ' + (mascaraFone(whats) || '(vazio)') + ', Pix ' + mascaraPix(pixNova) + '.');
-                if (salvou) { config = { ...config, ...data }; if (window.uimSalvo) window.uimSalvo(btn); }
+                if (salvou) { config = { ...config, ...data }; applyConfigUI(); if (window.uimSalvo) window.uimSalvo(btn); }
             } catch (e) { toast(e.message || 'Erro ao salvar.', 'err'); }
             btn.disabled = false;
         };
@@ -1682,6 +1770,7 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
                 if (['cashier', 'config'].includes(b.dataset.tab)) b.classList.toggle('hidden', !dono);
             });
             const novo = $('newProductCard'); if (novo) novo.classList.toggle('hidden', !dono);
+            const cardPasta = $('pastaMenuCard'); if (cardPasta) cardPasta.classList.toggle('hidden', !dono);
             const st = $('storeStatusBox'); if (st) st.classList.toggle('hidden', !dono);
             if (!dono && (!$('tab-cashier').classList.contains('hidden')
                 || !$('tab-config').classList.contains('hidden'))) switchAdminTab('kitchen');
@@ -1697,17 +1786,19 @@ ${open.length} pedido(s) em andamento serão mantidos.` : '');
             /* config/caixa/cardapio: nenhum valor do dono fica na tela */
             ['cfgStorePhone', 'cfgPix', 'cfgPixReceiver', 'cfgGoogleUrl', 'cfgDownloadUrl',
              'cfgOpenTime', 'cfgCloseTime', 'cfgPastaHalf', 'cfgPastaFull', 'cfgPastaBacon',
-             'cfgPastaCarne', 'clientPanelLinkInput', 'menuSearch',
+             'cfgPastaCarne', 'menuPastaHalf', 'menuPastaFull', 'menuPastaBacon', 'menuPastaCarne',
+             'clientPanelLinkInput', 'menuSearch',
              'newProdName', 'newProdPrice', 'newProdDesc', 'newProdFile',
              'editProdId', 'editProdName', 'editProdPrice', 'editProdDesc', 'editProdFile']
               .forEach(id => { const el = $(id); if (el) el.value = ''; });
-            ['cfgPastaOn', 'newProdHasOptions', 'editProdHasOptions']
+            ['cfgPastaOn', 'menuPastaOn', 'newProdHasOptions', 'editProdHasOptions']
               .forEach(id => { const el = $(id); if (el) el.checked = false; });
             ['cashTotalRevenue', 'cashOpenValue', 'cashAverageTicket',
              'payPixTotal', 'payCreditTotal', 'payDebitTotal', 'payCashTotal', 'payOtherTotal']
               .forEach(id => { const el = $(id); if (el) el.textContent = brl(0); });
             ['cashTotalOrders', 'cashDeliveredOrders']
               .forEach(id => { const el = $(id); if (el) el.textContent = '0'; });
+            refreshPastaSwitchUI();
             const whats = $('admWhatsHeader'); if (whats) whats.textContent = 'não cadastrado';
             const mc = $('menuCount'); if (mc) mc.textContent = '';
             const qr = $('qrcode'); if (qr) qr.innerHTML = '';
