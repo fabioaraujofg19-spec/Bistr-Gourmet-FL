@@ -4,7 +4,7 @@
    so e guardado se o proprio aparelho abrir o painel online.
    Nunca cacheia Firebase/pedidos/POST nem terceiros/opacos. */
 'use strict';
-var CACHE = 'bistro-20261229-9';
+var CACHE = 'bistro-20261229-10';
 var NUCLEO = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];

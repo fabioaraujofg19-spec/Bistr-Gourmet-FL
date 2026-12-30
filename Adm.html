@@ -424,6 +424,49 @@
             </button>
         </div>
 
+
+        <!-- Impressora de pedidos 58mm Bluetooth/USB (Fabio 29/12/2026).
+             Configuracao DO APARELHO (localStorage): nao vai p/ Firebase. -->
+        <div id="printerCard" class="bg-white p-5 rounded-2xl border-2 border-amber-400 space-y-4 text-xs shadow-sm">
+            <div class="border-b pb-2">
+                <h3 class="font-extrabold text-sm text-amber-950">🖨️ Impressora de pedidos (58mm)</h3>
+                <p class="text-gray-500 text-[11px] mt-1">Impressora térmica 58mm Bluetooth + USB (bobina 57mm), <strong>sem Wi-Fi</strong>: ela não imprime pela rede. Caminhos que funcionam: <strong>Bluetooth direto neste aparelho</strong> (tablet/celular Android com Chrome, se a impressora for Bluetooth BLE), <strong>USB num computador Windows</strong> com a impressora instalada, ou a <strong>impressão pelo navegador</strong> como reserva. iPhone/Safari não tem Bluetooth para impressora no navegador.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span id="printerDot" class="w-3 h-3 rounded-full bg-red-500 inline-block" aria-hidden="true"></span>
+                <strong id="printerStatus" class="text-sm text-gray-800">Impressora não conectada</strong>
+                <span id="printerName" class="text-gray-500 font-semibold"></span>
+            </div>
+            <p id="printerMsg" class="hidden bg-amber-50 border border-amber-300 text-amber-950 font-bold rounded-xl p-3" role="alert" aria-live="polite"></p>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" id="btnPrinterConnect" onclick="connectPrinter()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-extrabold py-3 px-5 min-h-[44px] rounded-xl text-xs transition shadow">Adicionar impressora Bluetooth</button>
+                <button type="button" id="btnPrinterTest" onclick="printPrinterTest()" class="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-extrabold py-3 px-5 min-h-[44px] rounded-xl text-xs transition shadow">Imprimir teste</button>
+                <button type="button" id="btnPrinterDisconnect" onclick="disconnectPrinter()" class="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 text-gray-800 font-extrabold py-3 px-5 min-h-[44px] rounded-xl text-xs transition">Desconectar</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                    <label class="block font-semibold mb-1" for="printerWidth">Largura do papel</label>
+                    <select id="printerWidth" onchange="printerWidthChange()" class="w-full p-2.5 min-h-[44px] border rounded-xl outline-none bg-white font-bold">
+                        <option value="58" selected>58mm (32 colunas)</option>
+                        <option value="80">80mm (48 colunas)</option>
+                    </select>
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer min-h-[44px]" title="Quando um pedido novo chegar com o painel aberto, imprime a comanda sozinho">
+                    <span id="printerAutoLabel" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-red-600 text-white">OFF</span>
+                    <input type="checkbox" id="printerAuto" class="peer sr-only" aria-label="Imprimir pedido novo automaticamente" onchange="printerToggleChange()">
+                    <span aria-hidden="true" class="relative w-14 h-8 shrink-0 rounded-full bg-red-500 transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-6 after:h-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-green-600 peer-checked:after:translate-x-6"></span>
+                    <span class="font-bold text-gray-800">Imprimir pedido novo automaticamente</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer min-h-[44px]" title="Abre a gaveta de dinheiro ligada no RJ11 da impressora ao imprimir">
+                    <span id="printerDrawerLabel" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-red-600 text-white">OFF</span>
+                    <input type="checkbox" id="printerDrawer" class="peer sr-only" aria-label="Abrir gaveta RJ11 ao imprimir" onchange="printerToggleChange()">
+                    <span aria-hidden="true" class="relative w-14 h-8 shrink-0 rounded-full bg-red-500 transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-6 after:h-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-green-600 peer-checked:after:translate-x-6"></span>
+                    <span class="font-bold text-gray-800">Abrir gaveta (RJ11) ao imprimir</span>
+                </label>
+            </div>
+            <p class="text-[11px] text-gray-500">Esta configuração é <strong>deste aparelho</strong> (fica salva aqui, não vai para a nuvem nem para outro aparelho). No tablet do balcão: ligue a impressora, toque em <strong>Adicionar impressora Bluetooth</strong>, escolha ela na lista e toque em <strong>Imprimir teste</strong>. Se ela não aparecer na lista, ela pode ser só Bluetooth clássico — aí use o cabo USB num computador Windows ou a impressão pelo navegador.</p>
+        </div>
+
         <div class="bg-white p-5 rounded-2xl border space-y-4 text-xs shadow-sm">
             <div class="border-b pb-2">
                 <h3 class="font-bold text-sm text-amber-900 flex items-center gap-2">
@@ -978,6 +1021,7 @@
                         if (ch.type === 'added' && !ch.doc.metadata.hasPendingWrites) {
                             beep(880); toast(`Novo pedido: PR #${ch.doc.data()?.id ?? ''} - ${ch.doc.data()?.name ?? ''}`);
                             window.__flashId = ch.doc.id;
+                            setTimeout(() => maybeAutoPrint(ch.doc.id), 900);
                         }
                     });
                 }
@@ -1185,7 +1229,7 @@
                 await audit('pedidos_arquivados', '', ids.length + ' pedido(s)');
             }, 'Pedidos finalizados arquivados (não apagados).');
         };
-        window.printOrder = function (id) {
+        function printOrderBrowser(id) {
             const o = orders.find(x => x.firebaseId === id);
             if (!o) return;
             const w = window.open('', '_blank', 'width=380,height=600');
@@ -1199,6 +1243,279 @@
                 <script>window.onload=()=>{window.print();window.close()}<\/script></body></html>`);
             w.document.close();
         };
+
+
+        /* ===== Impressora termica 58mm Bluetooth ESC/POS (29/12/2026) =====
+           Sem Wi-Fi: Bluetooth BLE neste aparelho (Android/Chrome), USB
+           num PC Windows ou navegador como reserva. iPhone/Safari nao
+           tem Web Bluetooth. Config DO APARELHO (localStorage). */
+        const PRINTER_LS = 'bistro_printer_v1';
+        const PRINTER_SERVICES = [0x18f0, 0xff00, 0xffe0, 0xfff0, 0xfee7,
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+            'e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
+        let printerCfg = { width: 58, auto: false, drawer: false, name: '', deviceId: '' };
+        try { printerCfg = { ...printerCfg, ...(JSON.parse(localStorage.getItem(PRINTER_LS) || '{}') || {}) }; } catch (e) {}
+        if (printerCfg.width !== 80) printerCfg.width = 58;
+        printerCfg.auto = printerCfg.auto === true; printerCfg.drawer = printerCfg.drawer === true;
+        let printerDevice = null, printerChar = null, printerConnected = false;
+        const printedOrderIds = new Set();
+        let printerQueue = Promise.resolve();
+        const printerCols = () => printerCfg.width === 80 ? 48 : 32;
+        function printerSave() { try { localStorage.setItem(PRINTER_LS, JSON.stringify(printerCfg)); } catch (e) {} }
+        function printerMsg(txt) {
+            const el = $('printerMsg'); if (!el) return;
+            el.textContent = txt || ''; el.classList.toggle('hidden', !txt);
+        }
+        function printerUI() {
+            const dot = $('printerDot'), st = $('printerStatus'), nm = $('printerName');
+            if (!dot || !st) return;
+            dot.className = 'w-3 h-3 rounded-full inline-block ' + (printerConnected ? 'bg-green-500' : 'bg-red-500');
+            st.textContent = printerConnected ? 'Impressora conectada' : 'Impressora não conectada';
+            if (nm) nm.textContent = printerConnected && printerCfg.name ? '— ' + printerCfg.name : '';
+            const bc = $('btnPrinterConnect'), bd = $('btnPrinterDisconnect'), bt = $('btnPrinterTest');
+            if (bc) bc.textContent = printerConnected ? 'Trocar impressora Bluetooth' : 'Adicionar impressora Bluetooth';
+            if (bd) bd.disabled = !printerConnected;
+            if (bt) bt.disabled = !printerConnected;
+            const w = $('printerWidth'); if (w) w.value = String(printerCfg.width);
+            [['printerAuto', 'printerAutoLabel', printerCfg.auto],
+             ['printerDrawer', 'printerDrawerLabel', printerCfg.drawer]].forEach(([id, lid, on]) => {
+                const inp = $(id), rot = $(lid);
+                if (inp) inp.checked = on === true;
+                if (rot) { rot.textContent = on ? 'ON' : 'OFF';
+                    rot.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full text-white ' + (on ? 'bg-green-600' : 'bg-red-600'); }
+            });
+        }
+        window.printerWidthChange = function () {
+            printerCfg.width = $('printerWidth').value === '80' ? 80 : 58;
+            printerSave(); printerUI();
+            toast('Largura da impressora: ' + printerCfg.width + 'mm (' + printerCols() + ' colunas), salva neste aparelho.');
+        };
+        window.printerToggleChange = function () {
+            printerCfg.auto = $('printerAuto').checked === true;
+            printerCfg.drawer = $('printerDrawer').checked === true;
+            printerSave(); printerUI();
+            toast('Impressora: automático ' + (printerCfg.auto ? 'ON' : 'OFF') +
+                ', gaveta RJ11 ' + (printerCfg.drawer ? 'ON' : 'OFF') + ' (salvo neste aparelho).');
+        };
+        function printerErro(e, contexto) {
+            const nome = e && e.name, msg = String((e && e.message) || e || '');
+            if (nome === 'NotFoundError')
+                return 'Nenhuma impressora escolhida. Se ela não apareceu na lista, ligue a impressora e deixe perto do aparelho; se continuar sem aparecer, ela pode ser só Bluetooth clássico — nesse caso use o cabo USB num computador Windows ou a impressão pelo navegador.';
+            if (nome === 'SecurityError')
+                return 'O navegador bloqueou o Bluetooth. Abra o painel pelo link online (https) no Chrome do Android e toque de novo em Adicionar impressora Bluetooth.';
+            if (nome === 'NetworkError' || /disconnected|not connected|gatt/i.test(msg))
+                return 'A impressora desconectou ou está fora de alcance/desligada. Ligue, aproxime do aparelho e toque em Adicionar impressora Bluetooth de novo.';
+            if (nome === 'NotSupportedError')
+                return 'Esta impressora não expôs o canal de impressão Bluetooth (BLE). Ela pode ser só Bluetooth clássico — use o cabo USB num computador Windows ou a impressão pelo navegador.';
+            return (contexto || 'Não foi possível usar a impressora') + ': ' + (msg || nome || 'erro desconhecido') +
+                '. Confira se ela está ligada e perto; a impressão pelo navegador continua disponível.';
+        }
+        async function printerFindChar(server) {
+            const tentar = async servico => {
+                try {
+                    const chars = await servico.getCharacteristics();
+                    return chars.find(c => c.properties && (c.properties.writeWithoutResponse || c.properties.write)) || null;
+                } catch (e) { return null; }
+            };
+            try {
+                const servicos = await server.getPrimaryServices();
+                for (const sv of servicos) { const c = await tentar(sv); if (c) return c; }
+            } catch (e) {}
+            for (const uuid of PRINTER_SERVICES) {
+                try { const c = await tentar(await server.getPrimaryService(uuid)); if (c) return c; } catch (e) {}
+            }
+            return null;
+        }
+        async function printerAttach(device) {
+            if (!device || !device.gatt) throw Object.assign(new Error('sem GATT'), { name: 'NotSupportedError' });
+            const server = await device.gatt.connect();
+            const ch = await printerFindChar(server);
+            if (!ch) throw Object.assign(new Error('sem canal de escrita'), { name: 'NotSupportedError' });
+            printerDevice = device; printerChar = ch; printerConnected = true;
+            printerCfg.name = String(device.name || 'Impressora Bluetooth').slice(0, 80);
+            printerCfg.deviceId = String(device.id || '');
+            printerSave();
+            try { device.addEventListener('gattserverdisconnected', () => {
+                printerConnected = false; printerChar = null; printerUI();
+                printerMsg('A impressora desconectou (desligada ou fora de alcance). Toque em Adicionar impressora Bluetooth para reconectar.');
+            }); } catch (e) {}
+            printerUI(); printerMsg('');
+            return true;
+        }
+        window.connectPrinter = async function () {
+            if (!navigator.bluetooth || !navigator.bluetooth.requestDevice) {
+                const txt = 'Este navegador não tem Bluetooth para impressora (iPhone/Safari não tem). Use o tablet/celular Android com Chrome, ou a impressora no cabo USB num computador Windows, ou a impressão pelo navegador.';
+                printerMsg(txt); return toast(txt, 'err');
+            }
+            const btn = $('btnPrinterConnect'); if (btn) btn.disabled = true;
+            try {
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true, optionalServices: PRINTER_SERVICES });
+                await printerAttach(device);
+                toast('Impressora conectada: ' + printerCfg.name + '. Toque em Imprimir teste para conferir.');
+            } catch (e) {
+                printerConnected = false; printerChar = null; printerUI();
+                const txt = printerErro(e, 'Não foi possível conectar a impressora');
+                printerMsg(txt); toast(txt, 'err');
+            } finally { if (btn) btn.disabled = false; printerUI(); }
+        };
+        window.disconnectPrinter = function () {
+            try { if (printerDevice && printerDevice.gatt && printerDevice.gatt.connected) printerDevice.gatt.disconnect(); } catch (e) {}
+            printerConnected = false; printerChar = null; printerDevice = null;
+            printerUI(); printerMsg('Impressora desconectada neste aparelho. Para usar de novo, toque em Adicionar impressora Bluetooth.');
+            toast('Impressora desconectada.');
+        };
+        /* Texto seguro sem acento (qualquer tabela da impressora imprime) */
+        const escPosTxt = v => String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+            .replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim();
+        function escPosWrap(txt, cols, indent = '') {
+            const palavras = escPosTxt(txt).split(' ').filter(Boolean);
+            const linhas = []; let atual = indent;
+            palavras.forEach(pal => {
+                while (pal.length > cols - indent.length) {
+                    if (atual.trim()) { linhas.push(atual); atual = indent; }
+                    linhas.push(indent + pal.slice(0, cols - indent.length));
+                    pal = pal.slice(cols - indent.length);
+                }
+                if ((atual + (atual.trim() ? ' ' : '') + pal).length > cols) { linhas.push(atual); atual = indent + pal; }
+                else atual += (atual.trim() ? ' ' : '') + pal;
+            });
+            if (atual.trim() || !linhas.length) linhas.push(atual);
+            return linhas.map(l => l.slice(0, cols));
+        }
+        const escPosCentro = (txt, cols) => escPosWrap(txt, cols).map(l =>
+            ' '.repeat(Math.max(0, Math.floor((cols - l.length) / 2))) + l);
+        function escPosLR(esq, dir, cols) {
+            esq = escPosTxt(esq); dir = escPosTxt(dir);
+            if (esq.length + 1 + dir.length <= cols) return [esq + ' '.repeat(cols - esq.length - dir.length) + dir];
+            return [...escPosWrap(esq, cols), ' '.repeat(Math.max(0, cols - dir.length)) + dir];
+        }
+        const escPosBrl = n => 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',');
+        function escPosBytes(linhas, titulo) {
+            const cols = printerCols(); const b = [];
+            const push = (...ns) => ns.forEach(n => b.push(n & 0xff));
+            const texto = t => { for (const ch of String(t)) push(ch.charCodeAt(0)); push(10); };
+            push(0x1b, 0x40); /* ESC @ inicializa */
+            push(0x1b, 0x61, 1); push(0x1b, 0x45, 1); /* centro + negrito */
+            escPosCentro(titulo || 'BISTRO GOURMET', cols).forEach(texto);
+            push(0x1b, 0x45, 0); push(0x1b, 0x61, 0);
+            linhas.forEach(l => texto(String(l).slice(0, cols)));
+            push(0x1b, 0x64, 3); /* avanca papel */
+            if (printerCfg.drawer) push(0x1b, 0x70, 0, 25, 250); /* ESC p gaveta RJ11 */
+            push(0x1d, 0x56, 66, 0); /* GS V corte parcial */
+            return new Uint8Array(b);
+        }
+        function linhasTeste() {
+            const cols = printerCols();
+            return [...escPosCentro('TESTE DE IMPRESSAO', cols), '-'.repeat(cols),
+                ...escPosWrap('Impressora conectada neste aparelho.', cols),
+                ...escPosLR('Papel:', printerCfg.width + 'mm / ' + cols + ' col', cols),
+                ...escPosLR('Data:', new Date().toLocaleString('pt-BR'), cols),
+                '-'.repeat(cols), ...escPosCentro('Se leu ate aqui, esta pronta', cols),
+                ...escPosCentro('para imprimir os pedidos.', cols)];
+        }
+        function linhasPedido(o) {
+            const cols = printerCols(); const L = [];
+            L.push(...escPosCentro('COMANDA DO PEDIDO', cols), '-'.repeat(cols));
+            L.push(...escPosLR('Pedido: PR #' + escPosTxt(o.id), o.createdAtMs
+                ? new Date(o.createdAtMs).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '', cols));
+            L.push(...escPosWrap(o.tableNum || o.deliveryType || 'Retirada', cols));
+            L.push(...escPosWrap('Cliente: ' + (o.name || 'Cliente'), cols));
+            if (o.phone) L.push(...escPosWrap('Telefone: ' + o.phone, cols));
+            L.push('-'.repeat(cols));
+            (o.items || []).forEach(i => {
+                L.push(...escPosWrap(i.qty + 'x ' + i.name, cols));
+                if (i.detail) L.push(...escPosWrap(i.detail, cols, '   '));
+                L.push(...escPosLR('', escPosBrl(i.price * i.qty), cols));
+            });
+            L.push('-'.repeat(cols));
+            if (o.obs) { L.push(...escPosWrap('Obs: ' + o.obs, cols)); L.push('-'.repeat(cols)); }
+            L.push(...escPosLR('Pagamento:', o.payment || '-', cols));
+            L.push(...escPosLR('TOTAL:', escPosBrl(o.total), cols));
+            L.push('-'.repeat(cols), ...escPosCentro('Obrigado!', cols));
+            return L;
+        }
+        async function printerWrite(bytes) {
+            if (!printerConnected || !printerChar) throw Object.assign(new Error('desconectada'), { name: 'NetworkError' });
+            const escrever = async (trecho) => {
+                if (printerChar.writeValueWithoutResponse) await printerChar.writeValueWithoutResponse(trecho);
+                else await printerChar.writeValue(trecho);
+            };
+            for (let i = 0; i < bytes.length; i += 100) {
+                const trecho = bytes.slice(i, i + 100);
+                try { await escrever(trecho); }
+                catch (e) { /* alguns BLE so aceitam pacote menor */
+                    for (let j = 0; j < trecho.length; j += 20) await escrever(trecho.slice(j, j + 20));
+                }
+                await new Promise(r => setTimeout(r, 15));
+            }
+        }
+        function printerEnfileirar(bytes) {
+            const job = printerQueue.then(() => printerWrite(bytes));
+            printerQueue = job.catch(() => {});
+            return job;
+        }
+        window.printPrinterTest = async function () {
+            if (!printerConnected) {
+                const txt = 'Impressora não conectada. Toque primeiro em Adicionar impressora Bluetooth.';
+                printerMsg(txt); return toast(txt, 'err');
+            }
+            try {
+                await printerEnfileirar(escPosBytes(linhasTeste()));
+                printerMsg(''); toast('Teste enviado para a impressora ' + printerCfg.name + '.');
+            } catch (e) {
+                const txt = printerErro(e, 'Não foi possível imprimir o teste');
+                printerMsg(txt); toast(txt, 'err'); printerUI();
+            }
+        };
+        window.printOrder = async function (id) {
+            const o = orders.find(x => x.firebaseId === id);
+            if (!o) return;
+            if (printerConnected) {
+                try {
+                    await printerEnfileirar(escPosBytes(linhasPedido(o)));
+                    printedOrderIds.add(id); printerMsg('');
+                    return toast('Comanda do pedido PR #' + o.id + ' impressa na ' + printerCfg.name + '.');
+                } catch (e) {
+                    const txt = printerErro(e, 'Falha na impressora Bluetooth') + ' Abrindo a impressão pelo navegador.';
+                    printerMsg(txt); toast(txt, 'err'); printerUI();
+                }
+            } else {
+                toast('Impressora Bluetooth não conectada: abrindo a impressão pelo navegador. Para conectar, vá em Dados & QR > Impressora de pedidos.', 'err');
+            }
+            printOrderBrowser(id);
+        };
+        function maybeAutoPrint(id) {
+            if (!printerCfg.auto || printedOrderIds.has(id)) return;
+            const o = orders.find(x => x.firebaseId === id);
+            if (!o || isCancelled(o)) return;
+            if (!printerConnected) {
+                toast('Pedido novo PR #' + o.id + ' não impresso: impressora desconectada (automático está ON).', 'err');
+                return;
+            }
+            printedOrderIds.add(id); /* marca antes: nunca imprime 2x o mesmo */
+            printerEnfileirar(escPosBytes(linhasPedido(o)))
+                .then(() => toast('Pedido novo PR #' + o.id + ' impresso automaticamente.'))
+                .catch(e => { const txt = printerErro(e, 'Falha ao imprimir pedido novo automaticamente');
+                    printerMsg(txt); toast(txt, 'err'); printerUI(); });
+        }
+        window.bistroPrinterState = () => ({ connected: printerConnected, name: printerCfg.name,
+            width: printerCfg.width, auto: printerCfg.auto, drawer: printerCfg.drawer,
+            printed: [...printedOrderIds] });
+        printerUI();
+        /* Reconectar sozinho se o navegador ja conhece a impressora */
+        (async () => {
+            try {
+                if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+                const devices = await navigator.bluetooth.getDevices();
+                const alvo = devices.find(d => (printerCfg.deviceId && d.id === printerCfg.deviceId) ||
+                    (printerCfg.name && d.name === printerCfg.name));
+                if (alvo) await printerAttach(alvo);
+            } catch (e) {
+                if (printerCfg.name) printerMsg('Impressora ' + printerCfg.name +
+                    ' conhecida neste aparelho, mas não reconectou sozinha. Toque em Adicionar impressora Bluetooth.');
+            }
+        })();
 
         window.renderWaiterCalls = function () {
             const c = $('waiterCallsList');
